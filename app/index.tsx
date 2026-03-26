@@ -1,15 +1,41 @@
-import { Text, View } from "react-native";
+import { Image, Text, TouchableOpacity, View } from "react-native";
+import { styles } from "../styles/index.styles";
 
 export default function Index() {
   return (
-    <View
-      style={{
-        flex: 1,
-        justifyContent: "center",
-        alignItems: "center",
-      }}
-    >
-      <Text>Edit app/index.tsx to edit this screen.</Text>
+    <View style={styles.container}>
+      <View style={styles.maxlogo}>
+      <View style={styles.image}>
+        <Image
+          source={require("../assets/images/Load Lifter colour_full.png")}
+          style={styles.logo}
+        />
+      </View>
+
+      <View style={styles.header}>
+        <Text style={styles.title}>Load Lifter</Text>
+        <Text style={styles.subtitle}>The mental load, handled.</Text>
+      </View>
+      </View>
+
+      <View style={styles.spacerSmall} />
+
+      <View style={styles.buttonContainer}>
+        <TouchableOpacity activeOpacity={0.9} style={styles.button}>
+          <Text>Log In</Text>
+        </TouchableOpacity>
+        <TouchableOpacity activeOpacity={0.9} style={styles.button}>
+          <Text>Sign Up</Text>
+        </TouchableOpacity>
+      </View>
+
+      <View style={styles.spacerLarge} />
+
+      <View style={styles.footer}>
+        <Text>Need a hand? We're here to help.</Text>
+        <Text>Contact Us and we'll sort it out together.</Text>
+        <Text style={styles.footerText}>T&Cs associated with signing up.</Text>
+      </View>
     </View>
   );
 }
