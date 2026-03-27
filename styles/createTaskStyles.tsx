@@ -22,41 +22,33 @@ export const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: palette.background,
   },
-  flex: {
-    flex: 1,
-  },
   scrollContent: {
     paddingHorizontal: 24,
-    paddingVertical: 32,
-    paddingBottom: 48,
+    paddingVertical: 30,
     gap: 32,
   },
   introSection: {
-    gap: 12,
+    gap: 26,
   },
   pageGreeting: {
-    fontSize: 30,
-    fontFamily: fonts.semibold,
+    fontSize: 26,
+    fontFamily: fonts.bold,
     color: palette.primaryDark,
   },
   pageSubtitle: {
     fontSize: 20,
-    lineHeight: 24,
     fontFamily: fonts.regular,
     color: palette.neutralDark,
-    marginTop: 10,
   },
   pageTitle: {
-    fontSize: 34,
-    lineHeight: 40,
-    marginTop: 20,
+    fontSize: 30,
     marginBottom: 8,
     fontFamily: fonts.bold,
     textAlign: "center",
     color: palette.primaryDark,
   },
   formStack: {
-    gap: 16,
+    gap: 14,
   },
   questionRow: {
     flexDirection: "row",
@@ -68,8 +60,8 @@ export const styles = StyleSheet.create({
     maxWidth: 170,
     borderRadius: 20,
     backgroundColor: palette.primaryDark,
-    paddingHorizontal: 16,
-    paddingVertical: 16,
+    paddingHorizontal: 10,
+    paddingVertical: 12,
     justifyContent: "center",
   },
   questionLabelText: {
