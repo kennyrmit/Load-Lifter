@@ -1,0 +1,145 @@
+import { useState } from 'react';
+import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+
+const OPTIONS = [
+    { id: 'age_21', label: '21 years' },
+    { id: 'age_21_30', label: '21-30 years' },
+    { id: 'age_31_45', label: '31-45 years' },
+    { id: 'age_46_60', label: '46-60 years' },
+    { id: 'age_60_plus', label: '60+ years' },
+    { id: 'prefer_not_to_say', label: 'Prefer not to say' },
+];
+
+// TODO: Are Icons required?
+export default function Q7() {
+    const [selected, setSelected] = useState<string[]>([]);
+
+    const toggle = (id: string) => {
+        setSelected(prev => prev.includes(id) ? prev.filter(i => i !== id) : [...prev, id]);
+    };
+
+    return (
+        <SafeAreaView style={styles.container}>
+        
+        {/* Progress */}
+        <Text style={styles.progress}>Question 7 of 8</Text>
+        <View style={styles.progressBarBg}>
+            <View style={styles.progressBarFill} />
+        </View>
+
+        {/* Question */}
+        <Text style={styles.question}>
+            7. What is your age bracket?
+        </Text>
+        <Text style={styles.hint}>
+            This helps us surface age-relevant health and life admin tasks.
+        </Text>
+
+        {/* Options */}
+        <View style={styles.options}>
+            {OPTIONS.map(opt => (
+            <TouchableOpacity
+                key={opt.id}
+                style={[styles.option, selected.includes(opt.id) && styles.optionSelected]}
+                onPress={() => toggle(opt.id)}
+            >
+                <Text style={[styles.optionText, selected.includes(opt.id) && styles.optionTextSelected]}>
+                {opt.label}
+                </Text>
+            </TouchableOpacity>
+            ))}
+        </View>
+
+        {/* Next */}
+        <TouchableOpacity style={styles.nextButton}>
+            <Text style={styles.nextButtonText}>Next</Text>
+        </TouchableOpacity>
+
+        </SafeAreaView>
+    );
+}
+
+// TODO: Separate this into it's own stylesheet for onboarding?
+// TODO: Add fonts/weighting according to Typography
+// TODO: Check other devices
+const styles = StyleSheet.create({
+    container: {
+        flex: 1,
+        backgroundColor: '#FAFAFA',
+        paddingHorizontal: 24,
+        paddingTop: 16,
+    },
+    progress: {
+        fontSize: 14,
+        color: '#4A4A4A',
+        marginBottom: 8,
+        textAlign: 'center',
+    },
+    progressBarBg: {
+        height: 10,
+        backgroundColor: '#EDEDED',
+        borderRadius: 3,
+        marginBottom: 32,
+    },
+    progressBarFill: {
+        height: 10,
+        width: '87.5%', // 7 of 8
+        backgroundColor: '#1A2A42',
+        borderRadius: 3,
+    },
+    question: {
+        fontSize: 20,
+        fontWeight: '600',
+        color: '#1A2A42',
+        marginBottom: 8,
+    },
+    subtext: {
+        fontSize: 15,
+        color: '#1A2A42',
+        marginBottom: 8,
+    },
+    hint: {
+        fontSize: 14,
+        fontStyle: 'italic',
+        color: '#4A4A4A',
+        marginBottom: 40,
+    },
+    options: {
+        gap: 15,
+        marginBottom: 50,
+    },
+    option: {
+        backgroundColor: '#5AB9A8',
+        paddingVertical: 12,
+        paddingHorizontal: 20,
+        borderRadius: 20,
+        alignItems: 'center',
+        alignSelf: 'center',
+        width: '90%',
+    },
+    optionSelected: {
+        backgroundColor: '#3b756b',
+    },
+    optionText: {
+        color: '#FAFAFA',
+        fontSize: 16,
+        fontWeight: '600',
+    },
+    optionTextSelected: {
+        color: '#FAFAFA',
+    },
+    nextButton: {
+        backgroundColor: '#1A2A42',
+        paddingVertical: 18,
+        borderRadius: 20,
+        alignItems: 'center',
+        alignSelf: 'center',
+        width: '90%',
+    },
+    nextButtonText: {
+        color: '#FAFAFA',
+        fontSize: 16,
+        fontWeight: '600',
+    },
+});
