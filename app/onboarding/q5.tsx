@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { useRouter } from 'expo-router';
+import { Ionicons } from '@expo/vector-icons';
 
 const OPTIONS = [
     { id: 'yes', label: 'Yes' },
@@ -9,15 +11,21 @@ const OPTIONS = [
 
 // TODO: Are Icons required?
 export default function Q5() {
-    const [selected, setSelected] = useState<string[]>([]);
+    const router = useRouter();
+    const [selected, setSelected] = useState<string | null>(null);
 
     const toggle = (id: string) => {
-        setSelected(prev => prev.includes(id) ? prev.filter(i => i !== id) : [...prev, id]);
+        setSelected(prev => prev === id ? null : id);
     };
 
     return (
         <SafeAreaView style={styles.container}>
         
+        {/* Back */}
+        <TouchableOpacity style={styles.backButton} onPress={() => router.back()}>
+            <Ionicons name="arrow-back" size={24} color="#1A2A42" />
+        </TouchableOpacity>
+
         {/* Progress */}
         <Text style={styles.progress}>Question 5 of 8</Text>
         <View style={styles.progressBarBg}>
@@ -37,10 +45,10 @@ export default function Q5() {
             {OPTIONS.map(opt => (
             <TouchableOpacity
                 key={opt.id}
-                style={[styles.option, selected.includes(opt.id) && styles.optionSelected]}
+                style={[styles.option, selected === opt.id && styles.optionSelected]}
                 onPress={() => toggle(opt.id)}
             >
-                <Text style={[styles.optionText, selected.includes(opt.id) && styles.optionTextSelected]}>
+                <Text style={[styles.optionText, selected === opt.id && styles.optionTextSelected]}>
                 {opt.label}
                 </Text>
             </TouchableOpacity>
@@ -48,7 +56,7 @@ export default function Q5() {
         </View>
 
         {/* Next */}
-        <TouchableOpacity style={styles.nextButton}>
+        <TouchableOpacity style={styles.nextButton} onPress={() => router.push('/onboarding/q7')}>
             <Text style={styles.nextButtonText}>Next</Text>
         </TouchableOpacity>
 
@@ -124,6 +132,12 @@ const styles = StyleSheet.create({
     },
     optionTextSelected: {
         color: '#FAFAFA',
+    },
+    backButton: {
+        alignSelf: 'flex-start',
+        padding: 8,
+        marginBottom: 8,
+        marginLeft: -8,
     },
     nextButton: {
         backgroundColor: '#1A2A42',

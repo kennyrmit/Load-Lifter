@@ -1,9 +1,11 @@
+import { Ionicons } from '@expo/vector-icons';
+import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 const OPTIONS = [
-    { id: 'age_21', label: '21 years' },
+    { id: 'age_less_than_21', label: '<21 years' },
     { id: 'age_21_30', label: '21-30 years' },
     { id: 'age_31_45', label: '31-45 years' },
     { id: 'age_46_60', label: '46-60 years' },
@@ -13,15 +15,21 @@ const OPTIONS = [
 
 // TODO: Are Icons required?
 export default function Q7() {
-    const [selected, setSelected] = useState<string[]>([]);
+    const router = useRouter();
+    const [selected, setSelected] = useState<string | null>(null);
 
     const toggle = (id: string) => {
-        setSelected(prev => prev.includes(id) ? prev.filter(i => i !== id) : [...prev, id]);
+        setSelected(prev => prev === id ? null : id);
     };
 
     return (
         <SafeAreaView style={styles.container}>
         
+        {/* Back */}
+        <TouchableOpacity style={styles.backButton} onPress={() => router.back()}>
+            <Ionicons name="arrow-back" size={24} color="#1A2A42" />
+        </TouchableOpacity>
+
         {/* Progress */}
         <Text style={styles.progress}>Question 7 of 8</Text>
         <View style={styles.progressBarBg}>
@@ -41,10 +49,10 @@ export default function Q7() {
             {OPTIONS.map(opt => (
             <TouchableOpacity
                 key={opt.id}
-                style={[styles.option, selected.includes(opt.id) && styles.optionSelected]}
+                style={[styles.option, selected === opt.id && styles.optionSelected]}
                 onPress={() => toggle(opt.id)}
             >
-                <Text style={[styles.optionText, selected.includes(opt.id) && styles.optionTextSelected]}>
+                <Text style={[styles.optionText, selected === opt.id && styles.optionTextSelected]}>
                 {opt.label}
                 </Text>
             </TouchableOpacity>
@@ -128,6 +136,12 @@ const styles = StyleSheet.create({
     },
     optionTextSelected: {
         color: '#FAFAFA',
+    },
+    backButton: {
+        alignSelf: 'flex-start',
+        padding: 8,
+        marginBottom: 8,
+        marginLeft: -8,
     },
     nextButton: {
         backgroundColor: '#1A2A42',

@@ -1,3 +1,4 @@
+import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -12,7 +13,9 @@ const OPTIONS = [
 ];
 
 // TODO: Are Icons required?
+// TODO: Route to correct page
 export default function Q1() {
+    const router = useRouter();
     const [selected, setSelected] = useState<string[]>([]);
 
     const toggle = (id: string) => {
@@ -57,7 +60,7 @@ export default function Q1() {
         </View>
 
         {/* Next */}
-        <TouchableOpacity style={styles.nextButton}>
+        <TouchableOpacity style={styles.nextButton} onPress={() => router.push('/onboarding/q5')}>
             <Text style={styles.nextButtonText}>Next</Text>
         </TouchableOpacity>
 
