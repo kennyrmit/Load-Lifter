@@ -6,12 +6,20 @@ export const styles = StyleSheet.create({
     justifyContent: "flex-start",
     alignItems: "center",
     paddingTop: 80,
-    paddingBottom: 20,
+    paddingBottom: 40,
   },
   maxlogo: {
     justifyContent: "center",
     alignItems: "center",
     gap: 12 ,
+  },
+  cornerlogo: {
+    flexDirection: "row",
+    alignItems: "center",
+  },
+  miniLogo: {
+    width: 80,
+    height: 80,
   },
   header: {
     justifyContent: "center",
@@ -48,7 +56,7 @@ export const styles = StyleSheet.create({
   footer: {
     alignItems: "center",
     gap: 4,
-    paddingBottom: 40,
+    paddingTop: 20,
   },
   footerText: {
     fontSize: 12,
@@ -56,6 +64,10 @@ export const styles = StyleSheet.create({
   },
   spacerLarge: {
     height: 150,
+    flexShrink: 1,
+  },
+  spacerLarge2: {
+    height: 350,
     flexShrink: 1,
   },
   spacerSmall: {

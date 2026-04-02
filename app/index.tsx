@@ -1,7 +1,10 @@
+import { useRouter } from "expo-router";
 import { Image, Text, TouchableOpacity, View } from "react-native";
 import { styles } from "../styles/index.styles";
 
 export default function Index() {
+  const router = useRouter();
+  
   return (
     <View style={styles.container}>
       <View style={styles.maxlogo}>
@@ -21,21 +24,23 @@ export default function Index() {
       <View style={styles.spacerSmall} />
 
       <View style={styles.buttonContainer}>
-        <TouchableOpacity activeOpacity={0.9} style={styles.button}>
+        <TouchableOpacity activeOpacity={0.9} style={styles.button} onPress={() => router.push("/login")}>
           <Text>Log In</Text>
         </TouchableOpacity>
-        <TouchableOpacity activeOpacity={0.9} style={styles.button}>
+        <TouchableOpacity activeOpacity={0.9} style={styles.button} onPress={() => router.push("/signup")}>
           <Text>Sign Up</Text>
         </TouchableOpacity>
       </View>
 
-      <View style={styles.spacerLarge} />
-
       <View style={styles.footer}>
         <Text>Need a hand? We're here to help.</Text>
         <Text>Contact Us and we'll sort it out together.</Text>
-        <Text style={styles.footerText}>T&Cs associated with signing up.</Text>
       </View>
+
+      <View style={styles.spacerLarge} />
+
+      <Text style={styles.footerText}>T&Cs associated with signing up.</Text>
+      
     </View>
   );
 }
