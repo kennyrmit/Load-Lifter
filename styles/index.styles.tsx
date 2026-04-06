@@ -53,6 +53,20 @@ export const styles = StyleSheet.create({
     width: 200,
     alignItems: "center",
   },
+  primaryButton: {
+    backgroundColor: "#5AB9A8",
+    paddingVertical: 14,
+    paddingHorizontal: 30,
+    borderRadius: 8,
+    width: 200,
+    alignItems: "center",
+    marginTop: 20,
+  },
+  primaryButtonText: {
+    color: "white",
+    fontSize: 16,
+    fontWeight: "bold",
+  },
   footer: {
     alignItems: "center",
     gap: 4,
@@ -73,5 +87,42 @@ export const styles = StyleSheet.create({
   spacerSmall: {
     height: 100,
     flexShrink: 1,
+  },
+  inputRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    marginBottom: 15,
+  },
+  inputLabel: {
+    width: 100,
+    fontSize: 14,
+  },
+  input: {
+    flex: 1,
+    borderWidth: 1,
+    borderColor: "#ccc",
+    borderRadius: 8,
+    padding: 10,
+    backgroundColor: "white",
+  },
+  inputCompact: {
+    borderWidth: 1,
+    borderColor: "#ccc",
+    borderRadius: 8,
+    padding: 10,
+    backgroundColor: "white",
+    width: 180,
+  },
+  formContainer: {
+    width: "85%",
+  },
+  errorText: {
+    color: "red",
+    fontSize: 14,
+    textAlign: "center",
+    marginTop: 10,
+  },
+  buttonWrapper: {
+    alignItems: "center",
   },
 });
