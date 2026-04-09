@@ -1,8 +1,8 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
-import { useState } from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { useOnboarding } from './context';
 
 const OPTIONS = [
     { id: 'age_less_than_21', label: '<21 years' },
@@ -16,10 +16,11 @@ const OPTIONS = [
 // TODO: Are Icons required?
 export default function Q7() {
     const router = useRouter();
-    const [selected, setSelected] = useState<string | null>(null);
+    const { data, setField } = useOnboarding();
+    const selected = data.ageBracket;
 
     const toggle = (id: string) => {
-        setSelected(prev => prev === id ? null : id);
+        setField('ageBracket', selected === id ? null : id);
     };
 
     return (
@@ -60,7 +61,7 @@ export default function Q7() {
         </View>
 
         {/* Next */}
-        <TouchableOpacity style={styles.nextButton}>
+        <TouchableOpacity style={styles.nextButton} onPress={() => router.push('/onboarding/results')}>
             <Text style={styles.nextButtonText}>Next</Text>
         </TouchableOpacity>
 

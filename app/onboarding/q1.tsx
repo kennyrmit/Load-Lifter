@@ -1,7 +1,7 @@
 import { useRouter } from 'expo-router';
-import { useState } from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { useOnboarding } from './context';
 
 const OPTIONS = [
     { id: 'me', label: 'Me' },
@@ -16,10 +16,14 @@ const OPTIONS = [
 // TODO: Route to correct page
 export default function Q1() {
     const router = useRouter();
-    const [selected, setSelected] = useState<string[]>([]);
+    const { data, setField } = useOnboarding();
+    const selected = data.mentalLoadFor;
 
     const toggle = (id: string) => {
-        setSelected(prev => prev.includes(id) ? prev.filter(i => i !== id) : [...prev, id]);
+        const next = selected.includes(id)
+            ? selected.filter(i => i !== id)
+            : [...selected, id];
+        setField('mentalLoadFor', next);
     };
 
     return (

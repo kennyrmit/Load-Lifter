@@ -1,8 +1,8 @@
-import { useState } from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
+import { useOnboarding } from './context';
 
 const OPTIONS = [
     { id: 'yes', label: 'Yes' },
@@ -12,10 +12,11 @@ const OPTIONS = [
 // TODO: Are Icons required?
 export default function Q5() {
     const router = useRouter();
-    const [selected, setSelected] = useState<string | null>(null);
+    const { data, setField } = useOnboarding();
+    const selected = data.livesInAustralia;
 
     const toggle = (id: string) => {
-        setSelected(prev => prev === id ? null : id);
+        setField('livesInAustralia', selected === id ? null : id);
     };
 
     return (
