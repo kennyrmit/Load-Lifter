@@ -1,5 +1,4 @@
-import { router } from "expo-router";
-import { Button, View } from "react-native";
+import { View } from "react-native";
 
 export default function Index() {
   return (
@@ -9,8 +8,6 @@ export default function Index() {
         justifyContent: "center",
         alignItems: "center",
       }}
-    >
-      <Button title="Create Task" onPress={() => router.push("/create-task")} />
-    </View>
+    ></View>
   );
 }

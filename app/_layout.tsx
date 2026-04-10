@@ -1,4 +1,5 @@
 import {
+  Inter_300Light,
   Inter_400Regular,
   Inter_500Medium,
   Inter_600SemiBold,
@@ -9,6 +10,7 @@ import { Stack } from "expo-router";
 
 export default function RootLayout() {
   const [fontsLoaded] = useFonts({
+    Inter_300Light,
     Inter_400Regular,
     Inter_500Medium,
     Inter_600SemiBold,
@@ -22,7 +24,7 @@ export default function RootLayout() {
   return (
     <Stack>
       <Stack.Screen
-        name="create-task"
+        name="tasks/create"
         options={{
           headerShown: false,
         }}
