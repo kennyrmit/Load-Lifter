@@ -12,11 +12,11 @@ export const taskCreationCopy = {
   dueDatePlaceholder: "",
   notesLabel: "Notes",
   notesPlaceholder: "eg. Remember to get new referral from GP first",
-  createButton: "Add Task",
+  addTaskButton: "Add Task",
   saved: "Saved",
   requiredTaskName: "Task name is required.",
   noInternet: "No internet connection",
   saveFailed: "Something went wrong. Please try again.",
-  clear: "Clear",
+  // clear: "Clear",
   done: "Done",
 } as const;

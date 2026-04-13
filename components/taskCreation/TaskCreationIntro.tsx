@@ -35,6 +35,7 @@ const styles = StyleSheet.create({
     color: taskCreationPalette.secondary,
   },
   screenTitle: {
+    paddingTop: 10,
     fontFamily: taskCreationFonts.bold,
     fontSize: 30,
     color: taskCreationPalette.primary,
