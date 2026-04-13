@@ -20,7 +20,12 @@ export function TaskCreationPickerSheet<TValue extends string>({
   onClose,
 }: TaskCreationPickerSheetProps<TValue>) {
   return (
-    <Modal animationType="fade" transparent visible={visible}>
+    <Modal
+      animationType="fade"
+      transparent
+      visible={visible}
+      onRequestClose={onClose}
+    >
       <View style={styles.overlay}>
         <Pressable onPress={onClose} style={StyleSheet.absoluteFill} />
         <View style={styles.sheet}>

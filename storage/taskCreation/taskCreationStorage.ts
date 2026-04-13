@@ -16,7 +16,7 @@ export function toTaskRecord(draft: TaskFormData): TaskRecord {
     Applies_To: draft.appliesTo,
     Default_Due_Date_Rule: draft.dueDate ? draft.dueDate.toISOString() : null,
     Notes_Default: draft.notes.trim() || null,
-    Reminder_Type: taskCreationDefaults.Reminder_Type,
+    Reminder_Type: taskCreationDefaults.Default_Reminder_Type,
     Created_At: timestamp,
   };
 }
