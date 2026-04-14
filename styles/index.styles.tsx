@@ -8,6 +8,12 @@ export const styles = StyleSheet.create({
     paddingTop: 80,
     paddingBottom: 40,
   },
+  center: {
+    flex: 1,
+    justifyContent: "center",
+    alignItems: "center",
+    paddingTop: 160,
+  },
   maxlogo: {
     justifyContent: "center",
     alignItems: "center",

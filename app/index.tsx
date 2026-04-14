@@ -25,10 +25,10 @@ export default function Index() {
 
       <View style={styles.buttonContainer}>
         <TouchableOpacity activeOpacity={0.9} style={styles.button} onPress={() => router.push("/login")}>
-          <Text>Log In</Text>
+          <Text style={styles.primaryButtonText}>Log In</Text>
         </TouchableOpacity>
         <TouchableOpacity activeOpacity={0.9} style={styles.button} onPress={() => router.push("/signup")}>
-          <Text>Sign Up</Text>
+          <Text style={styles.primaryButtonText}>Sign Up</Text>
         </TouchableOpacity>
       </View>
 

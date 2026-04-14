@@ -1,6 +1,6 @@
+import { useRouter } from "expo-router";
 import { useState } from "react";
 import { Image, Text, TextInput, TouchableOpacity, View } from "react-native";
-import { useRouter } from "expo-router";
 import { styles } from "../styles/index.styles";
 
 interface User {
@@ -55,43 +55,45 @@ export default function Login() {
 
       <View style={styles.spacerSmall} />
 
-      <View>
-        <View style={styles.inputRow}>
-          <Text style={styles.inputLabel}>Email address</Text>
-          <TextInput
-            placeholder="Enter email address"
-            placeholderTextColor="#999"
-            value={email}
-            onChangeText={setEmail}
-            autoCapitalize="none"
-            keyboardType="email-address"
-            style={styles.inputCompact}
-          />
-        </View>
-        <View style={styles.inputRow}>
-          <Text style={styles.inputLabel}>Password</Text>
-          <TextInput
-            placeholder="Enter password"
-            placeholderTextColor="#999"
-            value={password}
-            onChangeText={setPassword}
-            secureTextEntry
-            style={styles.inputCompact}
-          />
+      <View style={styles.center}>
+        <View>
+          <View style={styles.inputRow}>
+            <Text style={styles.inputLabel}>Email address</Text>
+            <TextInput
+              placeholder="Enter email address"
+              placeholderTextColor="#999"
+              value={email}
+              onChangeText={setEmail}
+              autoCapitalize="none"
+              keyboardType="email-address"
+              style={styles.inputCompact}
+            />
+          </View>
+          <View style={styles.inputRow}>
+            <Text style={styles.inputLabel}>Password</Text>
+            <TextInput
+              placeholder="Enter password"
+              placeholderTextColor="#999"
+              value={password}
+              onChangeText={setPassword}
+              secureTextEntry
+              style={styles.inputCompact}
+            />
+          </View>
+
+          {error ? <Text style={styles.errorText}>{error}</Text> : null}
+
+          <View style={styles.buttonWrapper}>
+            <TouchableOpacity activeOpacity={0.9} style={styles.primaryButton} onPress={handleLogin}>
+              <Text style={styles.primaryButtonText}>Log In</Text>
+            </TouchableOpacity>
+          </View>
         </View>
 
-        {error ? <Text style={styles.errorText}>{error}</Text> : null}
-
-        <View style={styles.buttonWrapper}>
-          <TouchableOpacity activeOpacity={0.9} style={styles.primaryButton} onPress={handleLogin}>
-            <Text style={styles.primaryButtonText}>Log In</Text>
-          </TouchableOpacity>
+        <View style={styles.footer}>
+          <Text>Forgot your username or password?</Text>
+          <Text>Tap here to reset.</Text>
         </View>
-      </View>
-
-      <View style={styles.footer}>
-        <Text>Forgot your username or password?</Text>
-        <Text>Tap here to reset.</Text>
       </View>
 
       <View style={styles.spacerLarge2} />
