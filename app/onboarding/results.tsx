@@ -18,11 +18,26 @@ export default function Results() {
                 {data.mentalLoadFor.length > 0 ? data.mentalLoadFor.join(', ') : '(none)'}
             </Text>
 
+            <Text style={styles.label}>Q2 — Has car:</Text>
+            <Text style={styles.value}>{data.hasCar ?? '(none)'}</Text>
+
+            <Text style={styles.label}>Q3 — Home type:</Text>
+            <Text style={styles.value}>{data.homeType ?? '(none)'}</Text>
+
+            <Text style={styles.label}>Q4 — Home ownership:</Text>
+            <Text style={styles.value}>{data.homeOwnership ?? '(none)'}</Text>
+
             <Text style={styles.label}>Q5 — Lives in Australia:</Text>
             <Text style={styles.value}>{data.livesInAustralia ?? '(none)'}</Text>
 
+            <Text style={styles.label}>Q6 — Gender:</Text>
+            <Text style={styles.value}>{data.gender ?? '(none)'}</Text>
+
             <Text style={styles.label}>Q7 — Age bracket:</Text>
             <Text style={styles.value}>{data.ageBracket ?? '(none)'}</Text>
+
+            <Text style={styles.label}>Q8 — Additional notes:</Text>
+            <Text style={styles.value}>{data.additionalNotes || '(none)'}</Text>
         </SafeAreaView>
     );
 }
