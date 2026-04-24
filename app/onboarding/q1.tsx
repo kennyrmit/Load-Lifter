@@ -64,7 +64,7 @@ export default function Q1() {
         </View>
 
         {/* Next */}
-        <TouchableOpacity style={styles.nextButton} onPress={() => router.push('/onboarding/q5')}>
+        <TouchableOpacity style={styles.nextButton} onPress={() => router.push('/onboarding/q2')}>
             <Text style={styles.nextButtonText}>Next</Text>
         </TouchableOpacity>
 

@@ -1,7 +1,7 @@
+import { Ionicons } from '@expo/vector-icons';
+import { useRouter } from 'expo-router';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { useRouter } from 'expo-router';
-import { Ionicons } from '@expo/vector-icons';
 import { useOnboarding } from './context';
 
 const OPTIONS = [
@@ -57,7 +57,7 @@ export default function Q5() {
         </View>
 
         {/* Next */}
-        <TouchableOpacity style={styles.nextButton} onPress={() => router.push('/onboarding/q7')}>
+        <TouchableOpacity style={styles.nextButton} onPress={() => router.push('/onboarding/q6')}>
             <Text style={styles.nextButtonText}>Next</Text>
         </TouchableOpacity>
 
