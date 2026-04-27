@@ -11,6 +11,7 @@ export default function Index() {
       }}
     >
       <Button title="View Tasks" onPress= {() => router.push("/view-tasks")} />
+      <Button title="Lets make it personal" onPress={() => router.push("/personal")}/>
     </View>
   );
 }
