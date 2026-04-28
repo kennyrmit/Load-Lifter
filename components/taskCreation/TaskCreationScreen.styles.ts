@@ -1,6 +1,6 @@
-import { taskCreationFonts } from "@/constants/taskCreation/taskCreationFonts";
-import { taskCreationPalette } from "@/constants/taskCreation/taskCreationPalette";
-import { Platform, StyleSheet } from "react-native";
+import { fonts } from "@/constants/fonts";
+import { palette } from "@/constants/palette";
+import { StyleSheet } from "react-native";
 
 export const styles = StyleSheet.create({
   screenViewport: {
@@ -9,8 +9,7 @@ export const styles = StyleSheet.create({
   screen: {
     flex: 1,
     width: "100%",
-    maxWidth: Platform.OS === "web" ? 430 : undefined,
-    backgroundColor: taskCreationPalette.background,
+    backgroundColor: palette.background,
     alignSelf: "center",
   },
   formContent: {
@@ -21,34 +20,34 @@ export const styles = StyleSheet.create({
   taskNameInput: {
     height: 75,
     borderRadius: 16,
-    backgroundColor: taskCreationPalette.responseCard,
+    backgroundColor: palette.responseCard,
     paddingHorizontal: 16,
     paddingVertical: 12,
-    color: taskCreationPalette.primary,
+    color: palette.primary,
     fontSize: 16,
     lineHeight: 22,
-    fontFamily: taskCreationFonts.regular,
+    fontFamily: fonts.regular,
   },
   responseCard: {
     minHeight: 75,
     justifyContent: "center",
     borderRadius: 16,
-    backgroundColor: taskCreationPalette.responseCard,
+    backgroundColor: palette.responseCard,
     paddingHorizontal: 18,
     paddingVertical: 12,
   },
 
   centeredResponseText: {
-    color: taskCreationPalette.primary,
+    color: palette.primary,
     fontSize: 16,
     lineHeight: 22,
-    fontFamily: taskCreationFonts.regular,
+    fontFamily: fonts.regular,
   },
   placeholderText: {
-    color: taskCreationPalette.muted,
+    color: palette.muted,
     fontSize: 16,
     lineHeight: 22,
-    fontFamily: taskCreationFonts.regular,
+    fontFamily: fonts.regular,
   },
   dueDateGroup: {
     gap: 10,
@@ -57,27 +56,27 @@ export const styles = StyleSheet.create({
     gap: 8,
   },
   notesLabel: {
-    color: taskCreationPalette.primary,
+    color: palette.primary,
     fontSize: 16,
     lineHeight: 22,
-    fontFamily: taskCreationFonts.medium,
+    fontFamily: fonts.medium,
   },
   notesInput: {
     minHeight: 78,
     borderRadius: 16,
-    backgroundColor: taskCreationPalette.responseCard,
+    backgroundColor: palette.responseCard,
     paddingHorizontal: 16,
     paddingVertical: 14,
-    color: taskCreationPalette.primary,
+    color: palette.primary,
     fontSize: 16,
     lineHeight: 22,
-    fontFamily: taskCreationFonts.regular,
+    fontFamily: fonts.regular,
   },
   saveError: {
-    color: taskCreationPalette.error,
+    color: palette.error,
     fontSize: 14,
     lineHeight: 20,
-    fontFamily: taskCreationFonts.regular,
+    fontFamily: fonts.regular,
     paddingHorizontal: 14,
   },
   addTaskButton: {
@@ -85,22 +84,22 @@ export const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     borderRadius: 16,
-    backgroundColor: taskCreationPalette.success,
+    backgroundColor: palette.success,
   },
   addTaskButtonText: {
-    color: taskCreationPalette.surface,
+    color: palette.surface,
     fontSize: 18,
-    fontFamily: taskCreationFonts.semibold,
+    fontFamily: fonts.semibold,
   },
   modalOverlay: {
     flex: 1,
     justifyContent: "flex-end",
-    backgroundColor: taskCreationPalette.overlay,
+    backgroundColor: palette.overlay,
   },
   modalCard: {
     borderTopLeftRadius: 28,
     borderTopRightRadius: 28,
-    backgroundColor: taskCreationPalette.surface,
+    backgroundColor: palette.surface,
     paddingHorizontal: 24,
     paddingTop: 8,
     paddingBottom: 28,
@@ -110,8 +109,8 @@ export const styles = StyleSheet.create({
     justifyContent: "flex-end",
   },
   modalAction: {
-    color: taskCreationPalette.primary,
+    color: palette.primary,
     fontSize: 16,
-    fontFamily: taskCreationFonts.semibold,
+    fontFamily: fonts.semibold,
   },
 });

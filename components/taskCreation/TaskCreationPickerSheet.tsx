@@ -1,6 +1,6 @@
 import { taskCreationCopy } from "@/constants/taskCreation/taskCreationCopy";
-import { taskCreationFonts } from "@/constants/taskCreation/taskCreationFonts";
-import { taskCreationPalette } from "@/constants/taskCreation/taskCreationPalette";
+import { fonts } from "@/constants/fonts";
+import { palette } from "@/constants/palette";
 import { Picker } from "@react-native-picker/picker";
 import { Modal, Pressable, StyleSheet, Text, View } from "react-native";
 
@@ -58,12 +58,12 @@ const styles = StyleSheet.create({
   overlay: {
     flex: 1,
     justifyContent: "flex-end",
-    backgroundColor: taskCreationPalette.overlay,
+    backgroundColor: palette.overlay,
   },
   sheet: {
     borderTopLeftRadius: 28,
     borderTopRightRadius: 28,
-    backgroundColor: taskCreationPalette.surface,
+    backgroundColor: palette.surface,
     paddingHorizontal: 24,
     paddingTop: 8,
     paddingBottom: 28,
@@ -73,15 +73,15 @@ const styles = StyleSheet.create({
     marginBottom: 8,
   },
   action: {
-    color: taskCreationPalette.primary,
+    color: palette.primary,
     fontSize: 16,
-    fontFamily: taskCreationFonts.semibold,
+    fontFamily: fonts.semibold,
   },
   picker: {
     width: "100%",
   },
   pickerItem: {
-    color: taskCreationPalette.primary,
-    fontFamily: taskCreationFonts.medium,
+    color: palette.primary,
+    fontFamily: fonts.medium,
   },
 });

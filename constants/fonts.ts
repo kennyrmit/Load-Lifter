@@ -1,4 +1,4 @@
-export const taskCreationFonts = {
+export const fonts = {
   light: "Inter_300Light",
   regular: "Inter_400Regular",
   medium: "Inter_500Medium",

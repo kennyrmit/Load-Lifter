@@ -1,20 +1,19 @@
 import { TaskCreationIntro } from "@/components/taskCreation/TaskCreationIntro";
 import { TaskCreationQuestionRow } from "@/components/taskCreation/TaskCreationQuestionRow";
 import { styles } from "@/components/taskCreation/TaskCreationScreen.styles";
+import { palette } from "@/constants/palette";
 import { taskCreationCopy } from "@/constants/taskCreation/taskCreationCopy";
 import {
   taskCreationAppliesToOptions,
   taskCreationDefaults,
   taskCreationFrequencyOptions,
 } from "@/constants/taskCreation/taskCreationOptions";
-import { taskCreationPalette } from "@/constants/taskCreation/taskCreationPalette";
 import { saveTask } from "@/storage/taskCreation/taskCreationStorage";
 import type {
   AppliesTo,
   Frequency,
 } from "@/types/taskCreation/taskCreationTypes";
 import DateTimePicker from "@react-native-community/datetimepicker";
-import { router } from "expo-router";
 import type { ChangeEvent, CSSProperties } from "react";
 import { useRef, useState } from "react";
 import {
@@ -231,9 +230,9 @@ export default function TaskCreationScreen() {
     border: "none",
     outline: "none",
     borderRadius: 14,
-    backgroundColor: taskCreationPalette.responseCard,
+    backgroundColor: palette.responseCard,
     padding: "12px 18px",
-    color: taskCreationPalette.primary,
+    color: palette.primary,
     fontSize: 16,
     lineHeight: "22px",
     fontFamily: "inherit",
@@ -266,7 +265,7 @@ export default function TaskCreationScreen() {
             <TextInput
               multiline
               placeholder={taskCreationCopy.taskNamePlaceholder}
-              placeholderTextColor={taskCreationPalette.muted}
+              placeholderTextColor={palette.muted}
               style={styles.taskNameInput}
               value={taskName}
               onChangeText={(value) => {
@@ -338,7 +337,7 @@ export default function TaskCreationScreen() {
               onChangeText={setNotes}
               onFocus={handleNotesFocus}
               placeholder={taskCreationCopy.notesPlaceholder}
-              placeholderTextColor={taskCreationPalette.muted}
+              placeholderTextColor={palette.muted}
               style={styles.notesInput}
               value={notes}
             />
