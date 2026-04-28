@@ -4,6 +4,7 @@ import { QuestionColumn } from "@/components/personalise/shared/questionColumn";
 import { fonts } from "@/constants/fonts";
 import { palette } from "@/constants/palette";
 import { childrenScreenCopy } from "@/constants/personalise/screenCopy/childrenCopy";
+import { supabase } from "@/lib/supabase";
 import {
   DateTimePickerAndroid,
   type DateTimePickerEvent,
@@ -11,7 +12,9 @@ import {
 import { Picker } from "@react-native-picker/picker";
 import { useState } from "react";
 
+import { router } from "expo-router";
 import {
+  Alert,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -35,28 +38,44 @@ type ChildDetails = {
   birthdate: Date | null;
 };
 
-// Create 4 empty child details
-function createEmptyChildrenDetails(): ChildDetails[] {
-  return Array.from({ length: 4 }, () => ({ name: "", birthdate: null }));
+function createEmptyChild(): ChildDetails {
+  return { name: "", birthdate: null };
 }
 
 export default function Children() {
-  // defualt to 1 child
-  const [childrenCount, setChildrenCount] = useState<ChildrenCountValue>("1");
-  const [childrenDetails, setChildrenDetails] = useState<ChildDetails[]>(() =>
-    createEmptyChildrenDetails(),
-  );
+  const [childrenDetails, setChildrenDetails] = useState<ChildDetails[]>(() => [
+    createEmptyChild(),
+  ]);
+  const [isSaving, setIsSaving] = useState(false);
 
-  // Show the number of children based on the children count
-  const visibleChildrenCount = Number(childrenCount);
-
-  // Update child details
   const updateChild = (index: number, patch: Partial<ChildDetails>) => {
     setChildrenDetails((current) =>
       current.map((child, childIndex) =>
         childIndex === index ? { ...child, ...patch } : child,
       ),
     );
+  };
+
+  // Resize children array based on the number of children selected
+  const resizeChildren = (nextCount: ChildrenCountValue) => {
+    const count = Number(nextCount);
+
+    setChildrenDetails((current) => {
+      if (current.length === count) {
+        return current;
+      }
+
+      if (current.length > count) {
+        return current.slice(0, count);
+      }
+
+      return [
+        ...current,
+        ...Array.from({ length: count - current.length }, () =>
+          createEmptyChild(),
+        ),
+      ];
+    });
   };
 
   function getTodayEnd() {
@@ -89,6 +108,111 @@ export default function Children() {
     updateChild(index, { birthdate: selectedDate });
   }
 
+  // Format date for Supabase
+  function formatDateForSupabase(date: Date) {
+    return date.toISOString().slice(0, 10);
+  }
+
+  // Get or create a session
+  async function getOrCreateSession() {
+    const {
+      data: { session },
+      error: sessionError,
+    } = await supabase.auth.getSession();
+
+    if (sessionError) {
+      throw sessionError;
+    }
+
+    if (session) {
+      // Session already exists, return it
+      return session;
+    }
+
+    // Create an anonymous session
+    const { data, error: anonymousError } =
+      await supabase.auth.signInAnonymously();
+
+    if (anonymousError) {
+      throw anonymousError;
+    }
+
+    if (!data.session) {
+      throw new Error("Unable to create a test session.");
+    }
+
+    return data.session;
+  }
+
+  // Save children details
+  async function handleSaveChildren() {
+    if (isSaving) {
+      return;
+    }
+
+    // Check if any children are missing details
+    const hasIncompleteChild = childrenDetails.some(
+      (child) => !child.name.trim() || !child.birthdate,
+    );
+
+    if (hasIncompleteChild) {
+      Alert.alert(
+        "Missing details",
+        "Please complete name and birthdate for all children.",
+      );
+      return;
+    }
+
+    setIsSaving(true);
+
+    try {
+      // Get or create a session
+      const session = await getOrCreateSession();
+
+      // Get user ID from session
+      const userId = session.user.id;
+      // Filter children details to only include children with a name and birthdate and format the birthdate for Supabase
+      const rows = childrenDetails
+        .filter((child) => child.name.trim() && child.birthdate)
+        .map((child) => ({
+          user_id: userId,
+          name: child.name.trim(),
+          birthdate: formatDateForSupabase(child.birthdate!),
+        }));
+
+      // Delete existing children details, to prevent duplicates
+      const { error: deleteError } = await supabase
+        .from("children")
+        .delete()
+        .eq("user_id", userId);
+
+      // If error deleting existing children details, throw it
+      if (deleteError) {
+        throw deleteError;
+      }
+
+      // Insert children details
+      if (rows.length > 0) {
+        const { error: insertError } = await supabase
+          .from("children")
+          .insert(rows);
+
+        if (insertError) {
+          throw insertError;
+        }
+      }
+
+      // Navigate to pets screen
+      router.push("/personalise/pets");
+    } catch (error) {
+      const message =
+        error instanceof Error ? error.message : "Failed to save children.";
+      Alert.alert("Unable to save", message);
+    } finally {
+      setIsSaving(false);
+    }
+  }
+
   return (
     <SafeAreaView style={styles.safeArea}>
       <ScrollView
@@ -109,10 +233,12 @@ export default function Children() {
               <Picker
                 dropdownIconColor={palette.primary}
                 mode="dropdown"
-                selectedValue={childrenCount}
+                selectedValue={
+                  String(childrenDetails.length) as ChildrenCountValue
+                }
                 style={styles.picker}
                 onValueChange={(value) =>
-                  setChildrenCount(value as ChildrenCountValue)
+                  resizeChildren(value as ChildrenCountValue)
                 }
               >
                 {CHILDREN_COUNT_OPTIONS.map((option) => (
@@ -127,9 +253,7 @@ export default function Children() {
             </View>
           </QuestionColumn>
 
-          {/* Dynamically render child details rows */}
-          {Array.from({ length: visibleChildrenCount }, (_, index) => {
-            const child = childrenDetails[index];
+          {childrenDetails.map((child, index) => {
             const childNumber = index + 1;
 
             return (
@@ -176,12 +300,9 @@ export default function Children() {
           footerText={childrenScreenCopy.footer}
           nextButtonText={childrenScreenCopy.nextButton}
           skipButtonText={childrenScreenCopy.skipButton}
-          // TODO: Add navigation
-          onNext={() => {
-            // router.push("/personalise/pets");
-          }}
+          onNext={handleSaveChildren}
           onSkip={() => {
-            // router.push("/personalise/pets");
+            router.push("/personalise/pets");
           }}
         />
       </ScrollView>
