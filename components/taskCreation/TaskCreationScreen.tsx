@@ -1,6 +1,6 @@
 import { TaskCreationIntro } from "@/components/taskCreation/TaskCreationIntro";
 import { TaskCreationQuestionRow } from "@/components/taskCreation/TaskCreationQuestionRow";
-import { styles } from "@/components/taskCreation/TaskCreationScreen.styles";
+import { fonts } from "@/constants/fonts";
 import { palette } from "@/constants/palette";
 import { taskCreationCopy } from "@/constants/taskCreation/taskCreationCopy";
 import {
@@ -8,18 +8,18 @@ import {
   taskCreationDefaults,
   taskCreationFrequencyOptions,
 } from "@/constants/taskCreation/taskCreationOptions";
-import { saveTask } from "@/storage/taskCreation/taskCreationStorage";
 import type {
   AppliesTo,
   Frequency,
 } from "@/types/taskCreation/taskCreationTypes";
-import DateTimePicker from "@react-native-community/datetimepicker";
-import type { ChangeEvent, CSSProperties } from "react";
-import { useRef, useState } from "react";
+import {
+  DateTimePickerAndroid,
+  type DateTimePickerEvent,
+} from "@react-native-community/datetimepicker";
+import { Picker } from "@react-native-picker/picker";
+import { useState } from "react";
 import {
   Alert,
-  Modal,
-  Platform,
   Pressable,
   StyleSheet,
   Text,
@@ -28,7 +28,6 @@ import {
 } from "react-native";
 import { KeyboardAwareScrollView } from "react-native-keyboard-aware-scroll-view";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { TaskCreationPickerSheet } from "./TaskCreationPickerSheet";
 
 export default function TaskCreationScreen() {
   /* Get the start of the today */
@@ -47,22 +46,6 @@ export default function TaskCreationScreen() {
     return normalizedDate < minimumDate ? minimumDate : normalizedDate;
   }
 
-  /* web only: format the date for input */
-  function formatInputDate(date: Date) {
-    const localDate = clampDueDate(date);
-    const year = localDate.getFullYear();
-    const month = String(localDate.getMonth() + 1).padStart(2, "0");
-    const day = String(localDate.getDate()).padStart(2, "0");
-
-    return `${year}-${month}-${day}`;
-  }
-
-  /* web only: parse the input date */
-  function parseInputDate(value: string) {
-    const parsedDate = new Date(value);
-    return Number.isNaN(parsedDate.getTime()) ? null : parsedDate;
-  }
-
   const [taskName, setTaskName] = useState("");
   // default to one_off
   const [frequency, setFrequency] = useState<Frequency>(
@@ -74,52 +57,21 @@ export default function TaskCreationScreen() {
   );
   const [dueDate, setDueDate] = useState(() => getTodayStart());
   const [notes, setNotes] = useState("");
-  const [activePicker, setActivePicker] = useState<
-    "frequency" | "appliesTo" | null
-  >(null);
-  const [showDatePicker, setShowDatePicker] = useState(false);
   const [taskNameError, setTaskNameError] = useState("");
-  const [saveError, setSaveError] = useState("");
-  // refs for the scroll view and notes input
-  const scrollViewRef = useRef<KeyboardAwareScrollView | null>(null);
-  const notesInputRef = useRef<TextInput | null>(null);
 
-  // check current user from local storage if on web
-  let currentUser = null;
-  if (Platform.OS === "web") {
-    const currentUserStr = localStorage.getItem("currentUser");
-    currentUser = currentUserStr ? JSON.parse(currentUserStr) : null;
-  }
-  // avoid errors on mobile by defaulting to Sarah
-  const currentUserFirstName = currentUser?.firstName ?? "Sarah";
+  const currentUserFirstName = "Sarah";
   const minimumDueDate = getTodayStart();
 
-  /* Get the label for an option: frequency, applies to */
-  function getOptionLabel<TValue extends string>(
-    value: TValue,
-    options: { label: string; value: TValue }[],
-  ) {
-    return options.find((option) => option.value === value)?.label ?? value;
-  }
-
-  /**
-   * Handle opening the date picker:
-   * - On iOS, open the date picker modal
-   * - On web, do nothing
-   */
   function handleOpenDatePicker() {
-    setDueDate(clampDueDate(dueDate));
-    setShowDatePicker(true);
-  }
+    const nextDate = clampDueDate(dueDate);
+    setDueDate(nextDate);
 
-  /**
-   * Handle confirming the date on iOS:
-   * - Set the due date to the clamped date
-   * - Close the date picker modal
-   */
-  function handleConfirmIosDate() {
-    setDueDate(clampDueDate(dueDate));
-    setShowDatePicker(false);
+    DateTimePickerAndroid.open({
+      value: nextDate,
+      mode: "date",
+      minimumDate: minimumDueDate,
+      onChange: handleDateChange,
+    });
   }
 
   /* Reset the form to default values */
@@ -130,16 +82,8 @@ export default function TaskCreationScreen() {
     setDueDate(getTodayStart());
     setNotes("");
     setTaskNameError("");
-    setSaveError("");
-    setActivePicker(null);
-    setShowDatePicker(false);
   }
 
-  /**
-   * Handle saving the task:
-   * - On iOS, show a saved alert and reset the form
-   * - On web, save the task and show a saved alert, awaiting task view screen to be connected
-   */
   function handleSaveTask() {
     const normalizedTaskName = taskName.trim();
     if (!normalizedTaskName) {
@@ -147,263 +91,205 @@ export default function TaskCreationScreen() {
       return;
     }
 
-    // show saved alert on iOS
-    if (Platform.OS === "ios") {
-      Alert.alert(taskCreationCopy.saved, undefined, [
-        {
-          text: "OK",
-          onPress: resetForm,
-        },
-      ]);
-      return;
-    }
-
-    // save task on web, awaiting task view screen to be connected
-    if (Platform.OS === "web") {
-      setTaskNameError("");
-      setSaveError("");
-
-      saveTask({
-        taskName: normalizedTaskName,
-        frequency,
-        appliesTo,
-        dueDate,
-        notes,
-      });
-
-      // show saved alert on web
-      window.alert("Task saved");
-      resetForm();
-      // router.replace("/task-view"); // awaiting task view screen to be connected
-    }
+    setTaskNameError("");
+    Alert.alert(taskCreationCopy.saved, undefined, [
+      {
+        text: "OK",
+        onPress: resetForm,
+      },
+    ]);
   }
 
-  /**
-   * Handle changing the date:
-   * - Return to today (start of the day) if no date is selected
-   * - Clamp the date to the start of the day
-   * - Set the due date to the clamped date
-   */
-  function handleDateChange(_event: unknown, selectedDate?: Date) {
-    if (!selectedDate) {
+  function handleDateChange(event: DateTimePickerEvent, selectedDate?: Date) {
+    if (event.type === "dismissed" || !selectedDate) {
       return;
     }
 
     setDueDate(clampDueDate(selectedDate));
   }
 
-  /**
-   * Handle changing the date on web:
-   * - Parse the input date
-   * - Return to today (start of the day) if no date is selected
-   * - Set the due date to the parsed date
-   */
-  function handleWebDateChange(event: ChangeEvent<HTMLInputElement>) {
-    const nextDate = parseInputDate(event.target.value);
-    if (!nextDate) {
-      return;
-    }
-
-    setDueDate(nextDate);
-  }
-
-  /**
-   * Handle focusing the notes input:
-   * - On iOS, scroll to the notes input
-   * - On web, do nothing
-   */
-  function handleNotesFocus() {
-    if (Platform.OS !== "ios") {
-      return;
-    }
-    scrollViewRef.current?.scrollToFocusedInput(
-      notesInputRef.current as any,
-      75,
-      0,
-    );
-  }
-
-  /* web only: style the date input */
-  const webDateInputStyle: CSSProperties = {
-    minHeight: 75,
-    width: "100%",
-    border: "none",
-    outline: "none",
-    borderRadius: 14,
-    backgroundColor: palette.responseCard,
-    padding: "12px 18px",
-    color: palette.primary,
-    fontSize: 16,
-    lineHeight: "22px",
-    fontFamily: "inherit",
-    boxSizing: "border-box",
-  };
-
   return (
-    /**
-     * Viewport for the screen:
-     * - On web, center the screen
-     * - On mobile, do nothing
-     */
-    <View style={styles.screenViewport}>
-      <SafeAreaView style={styles.screen}>
-        <KeyboardAwareScrollView
-          ref={scrollViewRef}
-          contentContainerStyle={styles.formContent}
-          showsVerticalScrollIndicator={false}
+    <SafeAreaView style={styles.screen}>
+      <KeyboardAwareScrollView
+        contentContainerStyle={styles.formContent}
+        showsVerticalScrollIndicator={false}
+      >
+        {/* Intro section */}
+        <TaskCreationIntro userName={currentUserFirstName} />
+
+        {/* ------------------------ Task question section -------------------------------- */}
+
+        {/* Task Name */}
+        <TaskCreationQuestionRow
+          error={taskNameError}
+          question={taskCreationCopy.taskNamePrompt}
         >
-          {/* Intro section */}
-          <TaskCreationIntro userName={currentUserFirstName} />
+          <TextInput
+            multiline
+            placeholder={taskCreationCopy.taskNamePlaceholder}
+            placeholderTextColor={palette.muted}
+            style={styles.taskNameInput}
+            value={taskName}
+            onChangeText={(value) => {
+              setTaskName(value);
+              // clear error if task name is valid
+              if (taskNameError && value.trim()) {
+                setTaskNameError("");
+              }
+            }}
+          />
+        </TaskCreationQuestionRow>
 
-          {/* ------------------------ Task question section -------------------------------- */}
-
-          {/* Task Name */}
-          <TaskCreationQuestionRow
-            error={taskNameError}
-            question={taskCreationCopy.taskNamePrompt}
-          >
-            <TextInput
-              multiline
-              placeholder={taskCreationCopy.taskNamePlaceholder}
-              placeholderTextColor={palette.muted}
-              style={styles.taskNameInput}
-              value={taskName}
-              onChangeText={(value) => {
-                setTaskName(value);
-                // clear error if task name is valid
-                if (taskNameError && value.trim()) {
-                  setTaskNameError("");
-                }
-              }}
-            />
-          </TaskCreationQuestionRow>
-
-          {/* Frequency - default to one_off */}
-          <TaskCreationQuestionRow question={taskCreationCopy.frequencyPrompt}>
-            <Pressable
-              onPress={() => setActivePicker("frequency")}
-              style={styles.responseCard}
+        {/* Frequency - default to one_off */}
+        <TaskCreationQuestionRow question={taskCreationCopy.frequencyPrompt}>
+          <View style={styles.pickerCard}>
+            <Picker
+              dropdownIconColor={palette.primary}
+              mode="dropdown"
+              selectedValue={frequency}
+              onValueChange={(value) => setFrequency(value as Frequency)}
             >
-              <Text style={styles.centeredResponseText}>
-                {getOptionLabel(frequency, taskCreationFrequencyOptions)}
-              </Text>
-            </Pressable>
-          </TaskCreationQuestionRow>
-
-          {/* Applies To - default to household */}
-          <TaskCreationQuestionRow question={taskCreationCopy.appliesToPrompt}>
-            <Pressable
-              onPress={() => setActivePicker("appliesTo")}
-              style={styles.responseCard}
-            >
-              <Text style={styles.centeredResponseText}>
-                {getOptionLabel(appliesTo, taskCreationAppliesToOptions)}
-              </Text>
-            </Pressable>
-          </TaskCreationQuestionRow>
-
-          {/* Due Date - default to today */}
-          <TaskCreationQuestionRow question={taskCreationCopy.dueDatePrompt}>
-            <View style={styles.dueDateGroup}>
-              {/* Web only: show the date input */}
-              {Platform.OS === "web" ? (
-                <input
-                  min={formatInputDate(minimumDueDate)}
-                  style={webDateInputStyle}
-                  type="date"
-                  value={formatInputDate(dueDate)}
-                  onChange={handleWebDateChange}
+              {taskCreationFrequencyOptions.map((option) => (
+                <Picker.Item
+                  key={option.value}
+                  color={palette.primary}
+                  label={option.label}
+                  value={option.value}
                 />
-              ) : (
-                /* iOS only: show the date picker button */
-                <Pressable
-                  onPress={handleOpenDatePicker}
-                  style={styles.responseCard}
-                >
-                  <Text style={styles.centeredResponseText}>
-                    {dueDate.toLocaleDateString("en-AU")}
-                  </Text>
-                </Pressable>
-              )}
-            </View>
-          </TaskCreationQuestionRow>
-
-          {/* Notes - optional, default to empty string */}
-          <View style={styles.notesSection}>
-            <Text style={styles.notesLabel}>{taskCreationCopy.notesLabel}</Text>
-            <TextInput
-              ref={notesInputRef}
-              multiline
-              onChangeText={setNotes}
-              onFocus={handleNotesFocus}
-              placeholder={taskCreationCopy.notesPlaceholder}
-              placeholderTextColor={palette.muted}
-              style={styles.notesInput}
-              value={notes}
-            />
+              ))}
+            </Picker>
           </View>
+        </TaskCreationQuestionRow>
 
-          {saveError ? <Text style={styles.saveError}>{saveError}</Text> : null}
+        {/* Applies To - default to household */}
+        <TaskCreationQuestionRow question={taskCreationCopy.appliesToPrompt}>
+          <View style={styles.pickerCard}>
+            <Picker
+              dropdownIconColor={palette.primary}
+              mode="dropdown"
+              selectedValue={appliesTo}
+              onValueChange={(value) => setAppliesTo(value as AppliesTo)}
+            >
+              {taskCreationAppliesToOptions.map((option) => (
+                <Picker.Item
+                  key={option.value}
+                  color={palette.primary}
+                  label={option.label}
+                  value={option.value}
+                />
+              ))}
+            </Picker>
+          </View>
+        </TaskCreationQuestionRow>
 
-          {/* Save Button */}
-          <Pressable onPress={handleSaveTask} style={styles.addTaskButton}>
-            <Text style={styles.addTaskButtonText}>
-              {taskCreationCopy.addTaskButton}
+        {/* Due Date - default to today */}
+        <TaskCreationQuestionRow question={taskCreationCopy.dueDatePrompt}>
+          <Pressable onPress={handleOpenDatePicker} style={styles.responseCard}>
+            <Text style={styles.responseText}>
+              {dueDate.toLocaleDateString("en-AU")}
             </Text>
           </Pressable>
-        </KeyboardAwareScrollView>
+        </TaskCreationQuestionRow>
 
-        {/* Frequency Picker */}
-        <TaskCreationPickerSheet
-          options={taskCreationFrequencyOptions}
-          selectedValue={frequency}
-          visible={activePicker === "frequency"}
-          onClose={() => setActivePicker(null)}
-          onValueChange={setFrequency}
-        />
+        {/* Notes - optional, default to empty string */}
+        <View style={styles.notesSection}>
+          <Text style={styles.notesLabel}>{taskCreationCopy.notesLabel}</Text>
+          <TextInput
+            multiline
+            onChangeText={setNotes}
+            placeholder={taskCreationCopy.notesPlaceholder}
+            placeholderTextColor={palette.muted}
+            style={styles.notesInput}
+            value={notes}
+          />
+        </View>
 
-        {/* Applies To Picker */}
-        <TaskCreationPickerSheet
-          options={taskCreationAppliesToOptions}
-          selectedValue={appliesTo}
-          visible={activePicker === "appliesTo"}
-          onClose={() => setActivePicker(null)}
-          onValueChange={setAppliesTo}
-        />
-
-        {/* Date Picker display modal - iOS only */}
-        {showDatePicker && (
-          <Modal
-            animationType="fade"
-            onRequestClose={() => setShowDatePicker(false)}
-            transparent
-            visible={showDatePicker}
-          >
-            <View style={styles.modalOverlay}>
-              <Pressable
-                onPress={() => setShowDatePicker(false)}
-                style={StyleSheet.absoluteFill}
-              />
-              <View style={styles.modalCard}>
-                <View style={styles.modalHeader}>
-                  <Pressable onPress={handleConfirmIosDate}>
-                    <Text style={styles.modalAction}>
-                      {taskCreationCopy.done}
-                    </Text>
-                  </Pressable>
-                </View>
-                <DateTimePicker
-                  display="spinner"
-                  minimumDate={minimumDueDate}
-                  mode="date"
-                  onChange={handleDateChange}
-                  value={dueDate}
-                />
-              </View>
-            </View>
-          </Modal>
-        )}
-      </SafeAreaView>
-    </View>
+        {/* Save Button */}
+        <Pressable onPress={handleSaveTask} style={styles.addTaskButton}>
+          <Text style={styles.addTaskButtonText}>
+            {taskCreationCopy.addTaskButton}
+          </Text>
+        </Pressable>
+      </KeyboardAwareScrollView>
+    </SafeAreaView>
   );
 }
+
+const styles = StyleSheet.create({
+  screen: {
+    flex: 1,
+    width: "100%",
+    backgroundColor: palette.background,
+    alignSelf: "center",
+  },
+  formContent: {
+    gap: 28,
+    paddingTop: 14,
+    paddingHorizontal: 20,
+  },
+  taskNameInput: {
+    height: 75,
+    borderRadius: 16,
+    backgroundColor: palette.responseCard,
+    paddingHorizontal: 16,
+    paddingVertical: 12,
+    color: palette.primary,
+    fontSize: 16,
+    lineHeight: 22,
+    fontFamily: fonts.regular,
+  },
+  responseCard: {
+    minHeight: 75,
+    justifyContent: "center",
+    borderRadius: 16,
+    backgroundColor: palette.responseCard,
+    paddingHorizontal: 16,
+    paddingVertical: 12,
+  },
+  pickerCard: {
+    minHeight: 75,
+    justifyContent: "center",
+    borderRadius: 16,
+    backgroundColor: palette.responseCard,
+    overflow: "hidden",
+    paddingHorizontal: 8,
+  },
+  responseText: {
+    color: palette.primary,
+    fontSize: 16,
+    lineHeight: 22,
+    fontFamily: fonts.regular,
+  },
+  notesSection: {
+    gap: 8,
+  },
+  notesLabel: {
+    color: palette.primary,
+    fontSize: 16,
+    lineHeight: 22,
+    fontFamily: fonts.medium,
+  },
+  notesInput: {
+    minHeight: 78,
+    borderRadius: 16,
+    backgroundColor: palette.responseCard,
+    paddingHorizontal: 16,
+    paddingVertical: 14,
+    color: palette.primary,
+    fontSize: 16,
+    lineHeight: 22,
+    fontFamily: fonts.regular,
+  },
+  addTaskButton: {
+    minHeight: 56,
+    alignItems: "center",
+    justifyContent: "center",
+    borderRadius: 16,
+    backgroundColor: palette.success,
+  },
+  addTaskButtonText: {
+    color: palette.surface,
+    fontSize: 18,
+    fontFamily: fonts.semibold,
+  },
+});
