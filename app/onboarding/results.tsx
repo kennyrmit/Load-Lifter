@@ -3,7 +3,7 @@
 import { useRouter } from 'expo-router';
 import { StyleSheet, Text } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { useOnboarding } from './context';
+import { useOnboarding } from '@/lib/onboarding-context';
 
 export default function Results() {
     const router = useRouter();

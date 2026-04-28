@@ -2,7 +2,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { useOnboarding } from './context';
+import { useOnboarding } from '@/lib/onboarding-context';
 
 const OPTIONS = [
     { id: 'own_mortgage', label: 'Own / Mortgage' },

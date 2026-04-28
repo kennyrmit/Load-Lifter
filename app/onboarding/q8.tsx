@@ -1,12 +1,26 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
-import { StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { useState } from 'react';
+import { ActivityIndicator, Alert, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { useOnboarding } from './context';
+import { useOnboarding } from '@/lib/onboarding-context';
 
 export default function Q8() {
     const router = useRouter();
-    const { data, setField } = useOnboarding();
+    const { data, setField, saveToSupabase } = useOnboarding();
+    const [loading, setLoading] = useState(false);
+
+    async function handleNext() {
+        setLoading(true);
+        try {
+            await saveToSupabase();
+            router.push('/onboarding/results');
+        } catch {
+            Alert.alert('Error', 'Failed to save your answers. Please try again.');
+        } finally {
+            setLoading(false);
+        }
+    }
 
     return (
         <SafeAreaView style={styles.container}>
@@ -43,8 +57,11 @@ export default function Q8() {
         />
 
         {/* Next */}
-        <TouchableOpacity style={styles.nextButton} onPress={() => router.push('/onboarding/results')}>
-            <Text style={styles.nextButtonText}>Next</Text>
+        <TouchableOpacity style={styles.nextButton} onPress={handleNext} disabled={loading}>
+            {loading
+                ? <ActivityIndicator color="#FAFAFA" />
+                : <Text style={styles.nextButtonText}>Next</Text>
+            }
         </TouchableOpacity>
 
         </SafeAreaView>
