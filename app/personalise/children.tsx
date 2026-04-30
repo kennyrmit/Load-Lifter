@@ -13,6 +13,7 @@ import { Picker } from "@react-native-picker/picker";
 import { useState } from "react";
 
 import { numberOfOptions } from "@/constants/personalise/shared/dropdownOption";
+import { getOrCreateSession } from "@/services/auth";
 import { router } from "expo-router";
 import {
   Alert,
@@ -107,37 +108,6 @@ export default function Children() {
     return date.toISOString().slice(0, 10);
   }
 
-  // Get or create a session
-  async function getOrCreateSession() {
-    const {
-      data: { session },
-      error: sessionError,
-    } = await supabase.auth.getSession();
-
-    if (sessionError) {
-      throw sessionError;
-    }
-
-    if (session) {
-      // Session already exists, return it
-      return session;
-    }
-
-    // Create an anonymous session
-    const { data, error: anonymousError } =
-      await supabase.auth.signInAnonymously();
-
-    if (anonymousError) {
-      throw anonymousError;
-    }
-
-    if (!data.session) {
-      throw new Error("Unable to create a test session.");
-    }
-
-    return data.session;
-  }
-
   // Save children details
   async function handleSaveChildren() {
     if (isSaving) {
@@ -161,7 +131,7 @@ export default function Children() {
 
     try {
       // Get or create a session
-      const session = await getOrCreateSession();
+      const session = await getOrCreateSession(supabase);
 
       // Get user ID from session
       const userId = session.user.id;
