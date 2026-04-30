@@ -2,13 +2,7 @@ import { useState } from "react";
 import { View, Text, TextInput, TouchableOpacity, Image } from "react-native";
 import { useRouter } from "expo-router";
 import { styles } from "../styles/index.styles";
-
-interface User {
-  firstName: string;
-  lastName: string;
-  email: string;
-  password: string;
-}
+import { supabase } from "../lib/supabase";
 
 export default function SignUp() {
   const router = useRouter();
@@ -18,8 +12,9 @@ export default function SignUp() {
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
 
-  const handleSignUp = () => {
+  const handleSignUp = async () => {
     setError("");
 
     if (!firstName || !lastName || !email || !password || !confirmPassword) {
@@ -37,23 +32,18 @@ export default function SignUp() {
       return;
     }
 
-    try {
-      const usersJson = localStorage.getItem("users");
-      const users: User[] = usersJson ? JSON.parse(usersJson) : [];
+    setLoading(true);
+    const { error } = await supabase.auth.signUp({
+      email,
+      password,
+      options: { data: { first_name: firstName, last_name: lastName } },
+    });
+    setLoading(false);
 
-      const emailExists = users.some((u) => u.email.toLowerCase() === email.toLowerCase());
-      if (emailExists) {
-        setError("An account with this email already exists");
-        return;
-      }
-
-      const newUser: User = { firstName, lastName, email, password };
-      users.push(newUser);
-      localStorage.setItem("users", JSON.stringify(users));
-
+    if (error) {
+      setError(error.message);
+    } else {
       router.replace("/login");
-    } catch (e) {
-      setError("An error occurred. Please try again.");
     }
   };
 
@@ -128,8 +118,8 @@ export default function SignUp() {
         {error ? <Text style={styles.errorText}>{error}</Text> : null}
 
         <View style={styles.buttonWrapper}>
-          <TouchableOpacity activeOpacity={0.9} style={styles.primaryButton} onPress={handleSignUp}>
-            <Text style={styles.primaryButtonText}>Sign Up</Text>
+          <TouchableOpacity activeOpacity={0.9} style={styles.primaryButton} onPress={handleSignUp} disabled={loading}>
+            <Text style={styles.primaryButtonText}>{loading ? "Signing up..." : "Sign Up"}</Text>
           </TouchableOpacity>
         </View>
       </View>
