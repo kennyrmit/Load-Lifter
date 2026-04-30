@@ -5,7 +5,6 @@ import { useState } from 'react';
 import { ActivityIndicator, Alert, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-//TODO: Change the routing to dashboard? Currently goes to results which is just for testing purposes.
 export default function Q8() {
     const router = useRouter();
     const { data, setField, saveToSupabase } = useOnboarding();
@@ -15,7 +14,7 @@ export default function Q8() {
         setLoading(true);
         try {
             await saveToSupabase();
-            router.push('/onboarding/results');
+            router.push('/placeholderDash'); //TODO: Change this to dashboard or whatever page we want to direct users to after login.
         } catch {
             Alert.alert('Error', 'Failed to save your answers. Please try again.');
         } finally {
