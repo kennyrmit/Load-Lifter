@@ -1,14 +1,8 @@
-import { useState } from "react";
-import { View, Text, TextInput, TouchableOpacity, Image } from "react-native";
 import { useRouter } from "expo-router";
+import { useState } from "react";
+import { Image, Text, TextInput, TouchableOpacity, View } from "react-native";
 import { styles } from "../styles/index.styles";
 
-interface User {
-  firstName: string;
-  lastName: string;
-  email: string;
-  password: string;
-}
 
 export default function SignUp() {
   const router = useRouter();
@@ -37,24 +31,7 @@ export default function SignUp() {
       return;
     }
 
-    try {
-      const usersJson = localStorage.getItem("users");
-      const users: User[] = usersJson ? JSON.parse(usersJson) : [];
-
-      const emailExists = users.some((u) => u.email.toLowerCase() === email.toLowerCase());
-      if (emailExists) {
-        setError("An account with this email already exists");
-        return;
-      }
-
-      const newUser: User = { firstName, lastName, email, password };
-      users.push(newUser);
-      localStorage.setItem("users", JSON.stringify(users));
-
-      router.replace("/login");
-    } catch (e) {
-      setError("An error occurred. Please try again.");
-    }
+    router.replace("/onboarding/welcome");
   };
 
   return (
