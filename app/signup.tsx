@@ -4,6 +4,9 @@ import { Image, Text, TextInput, TouchableOpacity, View } from "react-native";
 import { supabase } from "../lib/supabase";
 import { styles } from "../styles/index.styles";
 
+//TODO: -Check verification of signup
+//      - Welcome email
+
 export default function SignUp() {
   const router = useRouter();
   const [firstName, setFirstName] = useState("");
