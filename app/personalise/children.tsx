@@ -12,6 +12,7 @@ import {
 import { Picker } from "@react-native-picker/picker";
 import { useState } from "react";
 
+import { numberOfOptions } from "@/constants/personalise/shared/dropdownOption";
 import { router } from "expo-router";
 import {
   Alert,
@@ -24,14 +25,7 @@ import {
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
-const CHILDREN_COUNT_OPTIONS = [
-  { label: "1", value: "1" },
-  { label: "2", value: "2" },
-  { label: "3", value: "3" },
-  { label: "4+", value: "4" }, // maximum 4 children for now
-] as const;
-
-type ChildrenCountValue = (typeof CHILDREN_COUNT_OPTIONS)[number]["value"];
+type ChildrenCountValue = (typeof numberOfOptions)[number]["value"];
 
 type ChildDetails = {
   name: string;
@@ -241,7 +235,7 @@ export default function Children() {
                   resizeChildren(value as ChildrenCountValue)
                 }
               >
-                {CHILDREN_COUNT_OPTIONS.map((option) => (
+                {numberOfOptions.map((option) => (
                   <Picker.Item
                     key={option.value}
                     color={palette.primary}
