@@ -244,9 +244,7 @@ export default function Children() {
                     style={styles.responseCard}
                   >
                     {child.birthdate ? (
-                      <Text style={styles.responseText}>
-                        {child.birthdate.toLocaleDateString("en-AU")}
-                      </Text>
+                      <Text>{child.birthdate.toLocaleDateString("en-AU")}</Text>
                     ) : (
                       <Text style={styles.placeholderText}>
                         {childrenScreenCopy.datePickerPlaceholder}
@@ -310,12 +308,6 @@ const styles = StyleSheet.create({
   },
   childBlock: {
     gap: 26,
-  },
-  responseText: {
-    color: palette.primary,
-    fontSize: 16,
-    lineHeight: 22,
-    fontFamily: fonts.regular,
   },
   placeholderText: {
     color: palette.muted,
