@@ -1,8 +1,8 @@
-import { useState } from "react";
-import { View, Text, TextInput, TouchableOpacity, Image } from "react-native";
 import { useRouter } from "expo-router";
-import { styles } from "../styles/index.styles";
+import { useState } from "react";
+import { Image, Text, TextInput, TouchableOpacity, View } from "react-native";
 import { supabase } from "../lib/supabase";
+import { styles } from "../styles/index.styles";
 
 export default function SignUp() {
   const router = useRouter();
@@ -43,7 +43,7 @@ export default function SignUp() {
     if (error) {
       setError(error.message);
     } else {
-      router.replace("/login");
+      router.replace("/onboarding/q1");
     }
   };
 
