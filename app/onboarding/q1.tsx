@@ -1,19 +1,18 @@
+import { useOnboarding } from '@/lib/onboarding-context';
+import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { useOnboarding } from '@/lib/onboarding-context';
 
 const OPTIONS = [
-    { id: 'me', label: 'Me' },
-    { id: 'partner', label: 'Partner' },
-    { id: 'children', label: 'Children' },
-    { id: 'pets', label: 'Pets' },
-    { id: 'household', label: 'Household' },
-    { id: 'ageing_parents', label: 'Ageing Parents' },
+    { id: 'me',             label: 'Me',             icon: 'person-outline' },
+    { id: 'partner',        label: 'Partner',         icon: 'heart-outline' },
+    { id: 'children',       label: 'Children',        icon: 'people-outline' },
+    { id: 'pets',           label: 'Pets',            icon: 'paw-outline' },
+    { id: 'household',      label: 'Household',       icon: 'home-outline' },
+    { id: 'ageing_parents', label: 'Ageing Parents',  icon: 'walk-outline' },
 ];
 
-// TODO: Are Icons required?
-// TODO: Route to correct page
 export default function Q1() {
     const router = useRouter();
     const { data, setField } = useOnboarding();
@@ -57,8 +56,13 @@ export default function Q1() {
                 onPress={() => toggle(opt.id)}
             >
                 <Text style={[styles.optionText, selected.includes(opt.id) && styles.optionTextSelected]}>
-                {opt.label}
+                    {opt.label}
                 </Text>
+                <Ionicons
+                    name={opt.icon as any}
+                    size={20}
+                    color="#FAFAFA"
+                />
             </TouchableOpacity>
             ))}
         </View>
@@ -126,7 +130,9 @@ const styles = StyleSheet.create({
         paddingVertical: 12,
         paddingHorizontal: 20,
         borderRadius: 20,
+        flexDirection: 'row',
         alignItems: 'center',
+        justifyContent: 'space-between',
         alignSelf: 'center',
         width: '90%',
     },
