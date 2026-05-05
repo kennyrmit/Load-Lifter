@@ -1,37 +1,16 @@
-import { supabase } from '@/lib/supabase';
 import { useRouter } from 'expo-router';
-import { useState } from 'react';
-import { ActivityIndicator, Alert, StyleSheet, Text, TouchableOpacity } from 'react-native';
+import { StyleSheet, Text, TouchableOpacity } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-
-// TODO: This is temporary until the login/sign up is connected to the database
-// Delete this when merging with main login/signup, this is a placeholder for user creation + onboarding flow.  
 
 export default function Welcome() {
     const router = useRouter();
-    const [loading, setLoading] = useState(false);
-
-    async function handleGetStarted() {
-        setLoading(true);
-        const { error } = await supabase.auth.signInAnonymously();
-        if (error) {
-            Alert.alert('Error', 'Could not create a session. Please try again.');
-            setLoading(false);
-            return;
-        }
-        router.push('/onboarding/q1');
-        setLoading(false);
-    }
 
     return (
         <SafeAreaView style={styles.container}>
             <Text style={styles.title}>Load Lifter</Text>
             <Text style={styles.subtitle}>Let's get you set up.</Text>
-            <TouchableOpacity style={styles.button} onPress={handleGetStarted} disabled={loading}>
-                {loading
-                    ? <ActivityIndicator color="#FAFAFA" />
-                    : <Text style={styles.buttonText}>Get Started</Text>
-                }
+            <TouchableOpacity style={styles.button} onPress={() => router.push('/onboarding/q1')}>
+                <Text style={styles.buttonText}>Get Started</Text>
             </TouchableOpacity>
         </SafeAreaView>
     );

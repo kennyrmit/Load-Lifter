@@ -46,7 +46,7 @@ export default function SignUp() {
     if (error) {
       setError(error.message);
     } else {
-      router.replace("/onboarding/q1");
+      router.replace("/onboarding/welcome");
     }
   };
 
