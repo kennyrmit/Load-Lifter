@@ -1,4 +1,4 @@
-import { StyleSheet, Platform } from 'react-native';
+import { StyleSheet, Platform, StatusBar } from 'react-native';
 
 export const colors = {
   background: '#F5F5F0',
@@ -37,7 +37,7 @@ export const shadows = {
 export const dashboardStyles = StyleSheet.create({
 
   // ── Container ──
-  safeArea:      { flex: 1, backgroundColor: colors.background },
+  safeArea:      { flex: 1, backgroundColor: colors.background, paddingTop: Platform.OS === 'android' ? (StatusBar.currentHeight ?? 24) : 0 },
   scrollContent: { flexGrow: 1, paddingBottom: spacing.xxl },
 
   // ── Header ──
@@ -283,3 +283,5 @@ export const dashboardStyles = StyleSheet.create({
   filterOptionText:       { flex: 1, fontSize: 15, color: colors.textPrimary, fontFamily: fonts.body, fontWeight: '500' },
   filterOptionTextActive: { color: colors.white },
 });
+
+export default function DashboardStyles() { return null; }

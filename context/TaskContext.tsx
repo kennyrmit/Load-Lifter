@@ -1,6 +1,14 @@
-import React, { createContext, useContext, useState, ReactNode } from 'react';
+import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
+import { supabase } from '../lib/supabase';
 
 export type QuadrantId = 'do-now' | 'plan-ahead' | 'good-to-know' | 'for-later';
+
+const DB_QUADRANT_MAP: Record<string, QuadrantId> = {
+  ongoing:   'do-now',
+  do_soon:   'plan-ahead',
+  good_tk:   'good-to-know',
+  for_later: 'for-later',
+};
 
 export type Task = {
   id: string;
@@ -28,6 +36,37 @@ const TaskContext = createContext<TaskContextType | null>(null);
 export function TaskProvider({ children }: { children: ReactNode }) {
   const [tasks, setTasks]                   = useState<Task[]>([]);
   const [completedTasks, setCompletedTasks] = useState<CompletedTask[]>([]);
+
+  useEffect(() => {
+    const fetchTasks = async () => {
+      const { data, error } = await supabase
+        .from('user_tasks')
+        .select('id, title, quadrant, due_date, created_at');
+      if (error) { console.error('Supabase fetch error:', JSON.stringify(error)); return; }
+      if (!data || data.length === 0) { console.warn('user_tasks returned no rows'); return; }
+      console.log('Fetched rows:', JSON.stringify(data));
+      const loaded: Task[] = data
+        .filter(row => DB_QUADRANT_MAP[row.quadrant])
+        .map(row => ({
+          id:        String(row.id),
+          label:     row.title,
+          quadrant:  DB_QUADRANT_MAP[row.quadrant],
+          dueDate:   row.due_date ? new Date(row.due_date) : null,
+          createdAt: row.created_at ? new Date(row.created_at) : new Date(),
+        }));
+      setTasks(loaded);
+    };
+
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+      if (session) {
+        fetchTasks();
+      } else {
+        setTasks([]);
+      }
+    });
+
+    return () => subscription.unsubscribe();
+  }, []);
 
   const addTask = (label: string, quadrant: QuadrantId, dueDate: Date | null) => {
     setTasks(prev => [...prev, {
