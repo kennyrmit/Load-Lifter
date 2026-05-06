@@ -1,6 +1,6 @@
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { colors } from '../styles/dashboardStyles';
+import { colors } from '../styles/tailortaskStyles';
 import { TaskProvider } from '../context/TaskContext';
 
 export default function RootLayout() {
