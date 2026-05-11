@@ -15,31 +15,28 @@ export type AppliesTo =
   | "aging_parent"
   | "sports_hobbies";
 
-export type ReminderType = "none" | "in_app" | "push_notification";
+export type Quadrant = "ongoing" | "do_soon" | "for_later" | "do_now";
 
-// export type Quadrant = "ongoing" | "do_soon" | "for_later" | "do_now";
-
-// Record for a task (stored in the storage)
-export type TaskRecord = {
-  Task_ID: string;
-  Task_Name: string;
-  // Category_ID: string;
-  // Category_Name: string;
-  Applies_To: AppliesTo;
-  Default_Frequency: Frequency;
-  Default_Due_Date_Rule: string | null;
-  Reminder_Type: ReminderType;
-  Notes_Default: string | null;
-  // Visibility_Rule;
-  // Quadrant_Default;
-  Created_At: string;
+export type UserTaskInsert = {
+  user_id: string;
+  library_task_id: string | null;
+  title: string;
+  notes: string | null;
+  category_name: string | null;
+  quadrant: Quadrant;
+  frequency: Frequency;
+  applies_to: AppliesTo;
+  entity_type: string | null;
+  entity_id: string | null;
+  due_date: string;
+  completed_at: string | null;
+  is_dismissed: boolean;
 };
 
-// Form data for a task (input from the user)
 export type TaskFormData = {
   taskName: string;
   frequency: Frequency;
   appliesTo: AppliesTo;
-  dueDate: Date | null;
+  dueDate: Date;
   notes: string;
 };
