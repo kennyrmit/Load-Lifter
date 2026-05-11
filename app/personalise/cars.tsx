@@ -1,17 +1,17 @@
-import { ActionFooter } from "@/components/personalise/shared/ActionFooter";
-import { Intro } from "@/components/personalise/shared/Intro";
+import { formStyles } from "@/components/personalise/shared/formStyles";
+import { PersonaliseScreenLayout } from "@/components/personalise/shared/PersonaliseScreenLayout";
 import { QuestionColumn } from "@/components/personalise/shared/questionColumn";
-import { palette } from "@/constants/palette";
+import { SelectField } from "@/components/personalise/shared/SelectField";
 import { supabase } from "@/lib/supabase";
-import { Picker } from "@react-native-picker/picker";
 import { useState } from "react";
 
+import { palette } from "@/constants/palette";
 import { carsScreenCopy } from "@/constants/personalise/screenCopy/carsCopy";
 import { numberOfOptions } from "@/constants/personalise/shared/dropdownOption";
+import { useResizableList } from "@/hooks/useResizableList";
 import { getOrCreateSession } from "@/services/auth";
 import { router } from "expo-router";
-import { Alert, ScrollView, StyleSheet, TextInput, View } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import { Alert, TextInput, View } from "react-native";
 
 type CarsCountValue = (typeof numberOfOptions)[number]["value"];
 type CarDetails = {
@@ -25,35 +25,12 @@ function createEmptyCar(): CarDetails {
 }
 
 export default function Cars() {
-  const [carsDetails, setCarsDetails] = useState<CarDetails[]>(() => [
-    createEmptyCar(),
-  ]);
+  const {
+    items: carsDetails,
+    updateItem: updateCar,
+    resizeItems: resizeCars,
+  } = useResizableList<CarDetails>({ createEmptyItem: createEmptyCar });
   const [isSaving, setIsSaving] = useState(false);
-  const updateCar = (index: number, patch: Partial<CarDetails>) => {
-    setCarsDetails((current) =>
-      current.map((car, carIndex) =>
-        carIndex === index ? { ...car, ...patch } : car,
-      ),
-    );
-  };
-  // Resize cars array based on the number of cars selected
-  const resizeCars = (nextCount: CarsCountValue) => {
-    const count = Number(nextCount);
-    setCarsDetails((current) => {
-      if (current.length === count) {
-        return current;
-      }
-      if (current.length > count) {
-        return current.slice(0, count);
-      }
-      return [
-        ...current,
-        ...Array.from({ length: count - current.length }, () =>
-          createEmptyCar(),
-        ),
-      ];
-    });
-  };
 
   // Save cars details
   async function handleSaveCars() {
@@ -132,140 +109,69 @@ export default function Cars() {
   }
 
   return (
-    <SafeAreaView style={styles.safeArea}>
-      <ScrollView
-        contentContainerStyle={styles.content}
-        keyboardShouldPersistTaps="handled"
-        showsVerticalScrollIndicator={false}
-      >
-        <View style={styles.formBody}>
-          {/* Intro */}
-          <Intro title={carsScreenCopy.title} intro={carsScreenCopy.intro} />
+    <PersonaliseScreenLayout
+      title={carsScreenCopy.title}
+      intro={carsScreenCopy.intro}
+      footerText={carsScreenCopy.footer}
+      nextButtonText={carsScreenCopy.nextButton}
+      skipButtonText={carsScreenCopy.skipButton}
+      onNext={handleSaveCars}
+      onSkip={() => {
+        router.push("/personalise/partner");
+      }}
+    >
+      <SelectField<CarsCountValue>
+        question={carsScreenCopy.carsCountLabel}
+        selectedValue={String(carsDetails.length) as CarsCountValue}
+        options={numberOfOptions}
+        onValueChange={resizeCars}
+      />
 
-          {/* Cars count */}
-          <QuestionColumn question={carsScreenCopy.carsCountLabel}>
-            <View style={styles.pickerCard}>
-              <Picker
-                dropdownIconColor={palette.primary}
-                mode="dropdown"
-                selectedValue={String(carsDetails.length) as CarsCountValue}
-                style={styles.picker}
-                onValueChange={(value) => resizeCars(value as CarsCountValue)}
-              >
-                {numberOfOptions.map((option) => (
-                  <Picker.Item
-                    key={option.value}
-                    color={palette.primary}
-                    label={option.label}
-                    value={option.value}
-                  />
-                ))}
-              </Picker>
-            </View>
-          </QuestionColumn>
+      {carsDetails.map((car, index) => {
+        const carNumber = index + 1;
 
-          {carsDetails.map((car, index) => {
-            const carNumber = index + 1;
+        return (
+          <View key={carNumber} style={formStyles.itemBlock}>
+            <QuestionColumn question={carsScreenCopy.carMakeLabel(carNumber)}>
+              <TextInput
+                style={formStyles.responseCard}
+                value={car.make}
+                onChangeText={(text) => updateCar(index, { make: text })}
+                placeholder={carsScreenCopy.carMakePlaceholder}
+                placeholderTextColor={palette.muted}
+              />
+            </QuestionColumn>
 
-            return (
-              <View key={carNumber} style={styles.carBlock}>
-                {/* Car make */}
-                <QuestionColumn
-                  question={carsScreenCopy.carMakeLabel(carNumber)}
-                >
-                  <TextInput
-                    style={styles.responseCard}
-                    value={car.make}
-                    onChangeText={(text) => updateCar(index, { make: text })}
-                    placeholder={carsScreenCopy.carMakePlaceholder}
-                    placeholderTextColor={palette.muted}
-                  />
-                </QuestionColumn>
+            <QuestionColumn
+              question={carsScreenCopy.carRegistrationLabel(carNumber)}
+            >
+              <TextInput
+                style={formStyles.responseCard}
+                value={car.registration_due}
+                onChangeText={(text) =>
+                  updateCar(index, { registration_due: text })
+                }
+                placeholder={carsScreenCopy.carRegistrationPlaceholder}
+                placeholderTextColor={palette.muted}
+              />
+            </QuestionColumn>
 
-                {/* Car registration */}
-                <QuestionColumn
-                  question={carsScreenCopy.carRegistrationLabel(carNumber)}
-                >
-                  <TextInput
-                    style={styles.responseCard}
-                    value={car.registration_due}
-                    onChangeText={(text) =>
-                      updateCar(index, { registration_due: text })
-                    }
-                    placeholder={carsScreenCopy.carRegistrationPlaceholder}
-                    placeholderTextColor={palette.muted}
-                  />
-                </QuestionColumn>
-
-                {/* Car insurance */}
-                <QuestionColumn
-                  question={carsScreenCopy.carInsuranceLabel(carNumber)}
-                >
-                  <TextInput
-                    style={styles.responseCard}
-                    value={car.insurance_due}
-                    onChangeText={(text) =>
-                      updateCar(index, { insurance_due: text })
-                    }
-                    placeholder={carsScreenCopy.carInsurancePlaceholder}
-                    placeholderTextColor={palette.muted}
-                  />
-                </QuestionColumn>
-              </View>
-            );
-          })}
-        </View>
-
-        {/* Action footer */}
-        <ActionFooter
-          footerText={carsScreenCopy.footer}
-          nextButtonText={carsScreenCopy.nextButton}
-          skipButtonText={carsScreenCopy.skipButton}
-          onNext={handleSaveCars}
-          onSkip={() => {
-            router.push("/personalise/partner");
-          }}
-        />
-      </ScrollView>
-    </SafeAreaView>
+            <QuestionColumn
+              question={carsScreenCopy.carInsuranceLabel(carNumber)}
+            >
+              <TextInput
+                style={formStyles.responseCard}
+                value={car.insurance_due}
+                onChangeText={(text) =>
+                  updateCar(index, { insurance_due: text })
+                }
+                placeholder={carsScreenCopy.carInsurancePlaceholder}
+                placeholderTextColor={palette.muted}
+              />
+            </QuestionColumn>
+          </View>
+        );
+      })}
+    </PersonaliseScreenLayout>
   );
 }
-
-const styles = StyleSheet.create({
-  safeArea: {
-    flex: 1,
-    backgroundColor: palette.background,
-    paddingTop: 30,
-    paddingHorizontal: 24,
-  },
-  content: {
-    flexGrow: 1,
-    justifyContent: "space-between",
-    paddingBottom: 32,
-  },
-  formBody: {
-    gap: 26,
-  },
-  responseCard: {
-    height: 50,
-    justifyContent: "center",
-    borderRadius: 16,
-    backgroundColor: palette.responseCard,
-    paddingHorizontal: 16,
-    paddingVertical: 12,
-  },
-  pickerCard: {
-    height: 50,
-    justifyContent: "center",
-    borderRadius: 16,
-    backgroundColor: palette.responseCard,
-    overflow: "hidden",
-    paddingHorizontal: 8,
-  },
-  picker: {
-    color: palette.primary,
-  },
-  carBlock: {
-    gap: 26,
-  },
-});

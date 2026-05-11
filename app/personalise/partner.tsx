@@ -1,9 +1,6 @@
-import { ActionFooter } from "@/components/personalise/shared/ActionFooter";
-import { Intro } from "@/components/personalise/shared/Intro";
-import { QuestionColumn } from "@/components/personalise/shared/questionColumn";
-import { palette } from "@/constants/palette";
+import { PersonaliseScreenLayout } from "@/components/personalise/shared/PersonaliseScreenLayout";
+import { SelectField } from "@/components/personalise/shared/SelectField";
 import { supabase } from "@/lib/supabase";
-import { Picker } from "@react-native-picker/picker";
 import { useState } from "react";
 
 import { partnerScreenCopy } from "@/constants/personalise/screenCopy/partnerCopy";
@@ -13,8 +10,7 @@ import {
 } from "@/constants/personalise/shared/dropdownOption";
 import { getOrCreateSession } from "@/services/auth";
 import { router } from "expo-router";
-import { Alert, ScrollView, StyleSheet, View } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import { Alert } from "react-native";
 
 type PartnerGenderValue = (typeof partnerGenderOptions)[number]["value"];
 type AgeBracketValue = (typeof ageBracketOptions)[number]["value"];
@@ -96,113 +92,31 @@ export default function Partner() {
   }
 
   return (
-    <SafeAreaView style={styles.safeArea}>
-      <ScrollView
-        contentContainerStyle={styles.content}
-        keyboardShouldPersistTaps="handled"
-        showsVerticalScrollIndicator={false}
-      >
-        <View style={styles.formBody}>
-          {/* Intro */}
-          <Intro
-            title={partnerScreenCopy.title}
-            intro={partnerScreenCopy.intro}
-          />
-          <QuestionColumn question={partnerScreenCopy.partnerAgeBracketLabel}>
-            <View style={styles.pickerCard}>
-              <Picker
-                dropdownIconColor={palette.primary}
-                mode="dropdown"
-                selectedValue={partnerDetails.age_bracket}
-                style={styles.picker}
-                onValueChange={(value) =>
-                  updatePartner({ age_bracket: value as AgeBracketValue })
-                }
-              >
-                <Picker.Item
-                  color={palette.muted}
-                  label={partnerScreenCopy.ageBracketPlaceholder}
-                  value=""
-                />
-                {ageBracketOptions.map((option) => (
-                  <Picker.Item
-                    key={option.value}
-                    color={palette.primary}
-                    label={option.label}
-                    value={option.value}
-                  />
-                ))}
-              </Picker>
-            </View>
-          </QuestionColumn>
-          <QuestionColumn question={partnerScreenCopy.partnerGenderLabel}>
-            <View style={styles.pickerCard}>
-              <Picker
-                dropdownIconColor={palette.primary}
-                mode="dropdown"
-                selectedValue={partnerDetails.gender}
-                style={styles.picker}
-                onValueChange={(value) =>
-                  updatePartner({ gender: value as PartnerGenderValue })
-                }
-              >
-                <Picker.Item
-                  color={palette.muted}
-                  label={partnerScreenCopy.genderPlaceholder}
-                  value=""
-                />
-                {partnerGenderOptions.map((option) => (
-                  <Picker.Item
-                    key={option.value}
-                    color={palette.primary}
-                    label={option.label}
-                    value={option.value}
-                  />
-                ))}
-              </Picker>
-            </View>
-          </QuestionColumn>
-        </View>
-
-        {/* Action footer */}
-        <ActionFooter
-          footerText={partnerScreenCopy.footer}
-          nextButtonText={partnerScreenCopy.nextButton}
-          skipButtonText={partnerScreenCopy.skipButton}
-          onNext={handleSavePartner}
-          onSkip={() => {
-            router.push("/personalise/parents");
-          }}
-        />
-      </ScrollView>
-    </SafeAreaView>
+    <PersonaliseScreenLayout
+      title={partnerScreenCopy.title}
+      intro={partnerScreenCopy.intro}
+      footerText={partnerScreenCopy.footer}
+      nextButtonText={partnerScreenCopy.nextButton}
+      skipButtonText={partnerScreenCopy.skipButton}
+      onNext={handleSavePartner}
+      onSkip={() => {
+        router.push("/personalise/parents");
+      }}
+    >
+      <SelectField<AgeBracketValue>
+        question={partnerScreenCopy.partnerAgeBracketLabel}
+        selectedValue={partnerDetails.age_bracket as AgeBracketValue}
+        options={ageBracketOptions}
+        placeholderLabel={partnerScreenCopy.ageBracketPlaceholder}
+        onValueChange={(value) => updatePartner({ age_bracket: value })}
+      />
+      <SelectField<PartnerGenderValue>
+        question={partnerScreenCopy.partnerGenderLabel}
+        selectedValue={partnerDetails.gender as PartnerGenderValue}
+        options={partnerGenderOptions}
+        placeholderLabel={partnerScreenCopy.genderPlaceholder}
+        onValueChange={(value) => updatePartner({ gender: value })}
+      />
+    </PersonaliseScreenLayout>
   );
 }
-
-const styles = StyleSheet.create({
-  safeArea: {
-    flex: 1,
-    backgroundColor: palette.background,
-    paddingTop: 30,
-    paddingHorizontal: 24,
-  },
-  content: {
-    flexGrow: 1,
-    justifyContent: "space-between",
-    paddingBottom: 32,
-  },
-  formBody: {
-    gap: 26,
-  },
-  pickerCard: {
-    height: 50,
-    justifyContent: "center",
-    borderRadius: 16,
-    backgroundColor: palette.responseCard,
-    overflow: "hidden",
-    paddingHorizontal: 8,
-  },
-  picker: {
-    color: palette.primary,
-  },
-});

@@ -1,7 +1,3 @@
-import { ActionFooter } from "@/components/personalise/shared/ActionFooter";
-import { Intro } from "@/components/personalise/shared/Intro";
-import { QuestionColumn } from "@/components/personalise/shared/questionColumn";
-import { fonts } from "@/constants/fonts";
 import { palette } from "@/constants/palette";
 import { childrenScreenCopy } from "@/constants/personalise/screenCopy/childrenCopy";
 import { supabase } from "@/lib/supabase";
@@ -9,22 +5,17 @@ import {
   DateTimePickerAndroid,
   type DateTimePickerEvent,
 } from "@react-native-community/datetimepicker";
-import { Picker } from "@react-native-picker/picker";
 import { useState } from "react";
 
+import { formStyles } from "@/components/personalise/shared/formStyles";
+import { PersonaliseScreenLayout } from "@/components/personalise/shared/PersonaliseScreenLayout";
+import { QuestionColumn } from "@/components/personalise/shared/questionColumn";
+import { SelectField } from "@/components/personalise/shared/SelectField";
 import { numberOfOptions } from "@/constants/personalise/shared/dropdownOption";
+import { useResizableList } from "@/hooks/useResizableList";
 import { getOrCreateSession } from "@/services/auth";
 import { router } from "expo-router";
-import {
-  Alert,
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  Text,
-  TextInput,
-  View,
-} from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import { Alert, Pressable, Text, TextInput, View } from "react-native";
 
 type ChildrenCountValue = (typeof numberOfOptions)[number]["value"];
 
@@ -38,40 +29,14 @@ function createEmptyChild(): ChildDetails {
 }
 
 export default function Children() {
-  const [childrenDetails, setChildrenDetails] = useState<ChildDetails[]>(() => [
-    createEmptyChild(),
-  ]);
+  const {
+    items: childrenDetails,
+    updateItem: updateChild,
+    resizeItems: resizeChildren,
+  } = useResizableList<ChildDetails>({
+    createEmptyItem: createEmptyChild,
+  });
   const [isSaving, setIsSaving] = useState(false);
-
-  const updateChild = (index: number, patch: Partial<ChildDetails>) => {
-    setChildrenDetails((current) =>
-      current.map((child, childIndex) =>
-        childIndex === index ? { ...child, ...patch } : child,
-      ),
-    );
-  };
-
-  // Resize children array based on the number of children selected
-  const resizeChildren = (nextCount: ChildrenCountValue) => {
-    const count = Number(nextCount);
-
-    setChildrenDetails((current) => {
-      if (current.length === count) {
-        return current;
-      }
-
-      if (current.length > count) {
-        return current.slice(0, count);
-      }
-
-      return [
-        ...current,
-        ...Array.from({ length: count - current.length }, () =>
-          createEmptyChild(),
-        ),
-      ];
-    });
-  };
 
   function getTodayEnd() {
     const today = new Date();
@@ -178,140 +143,63 @@ export default function Children() {
   }
 
   return (
-    <SafeAreaView style={styles.safeArea}>
-      <ScrollView
-        contentContainerStyle={styles.content}
-        keyboardShouldPersistTaps="handled"
-        showsVerticalScrollIndicator={false}
-      >
-        <View style={styles.formBody}>
-          {/* Intro */}
-          <Intro
-            title={childrenScreenCopy.title}
-            intro={childrenScreenCopy.intro}
-          />
+    <PersonaliseScreenLayout
+      title={childrenScreenCopy.title}
+      intro={childrenScreenCopy.intro}
+      footerText={childrenScreenCopy.footer}
+      nextButtonText={childrenScreenCopy.nextButton}
+      skipButtonText={childrenScreenCopy.skipButton}
+      onNext={handleSaveChildren}
+      onSkip={() => {
+        router.push("/personalise/pets");
+      }}
+    >
+      {/* Children count */}
+      <SelectField
+        question={childrenScreenCopy.childrenCountLabel}
+        options={numberOfOptions}
+        selectedValue={String(childrenDetails.length) as ChildrenCountValue}
+        onValueChange={resizeChildren}
+      />
 
-          {/* Children count */}
-          <QuestionColumn question={childrenScreenCopy.childrenCountLabel}>
-            <View style={styles.pickerCard}>
-              <Picker
-                dropdownIconColor={palette.primary}
-                mode="dropdown"
-                selectedValue={
-                  String(childrenDetails.length) as ChildrenCountValue
-                }
-                style={styles.picker}
-                onValueChange={(value) =>
-                  resizeChildren(value as ChildrenCountValue)
-                }
+      {childrenDetails.map((child, index) => {
+        const childNumber = index + 1;
+
+        return (
+          <View key={childNumber} style={formStyles.itemBlock}>
+            {/* Child name */}
+            <QuestionColumn
+              question={childrenScreenCopy.childNameLabel(childNumber)}
+            >
+              <TextInput
+                style={formStyles.responseCard}
+                value={child.name}
+                onChangeText={(text) => updateChild(index, { name: text })}
+                placeholder={childrenScreenCopy.childNamePlaceholder}
+                placeholderTextColor={palette.muted}
+              />
+            </QuestionColumn>
+
+            {/* Child birthdate */}
+            <QuestionColumn
+              question={childrenScreenCopy.childBirthdateLabel(childNumber)}
+            >
+              <Pressable
+                onPress={() => handleOpenBirthdatePicker(index)}
+                style={formStyles.responseCard}
               >
-                {numberOfOptions.map((option) => (
-                  <Picker.Item
-                    key={option.value}
-                    color={palette.primary}
-                    label={option.label}
-                    value={option.value}
-                  />
-                ))}
-              </Picker>
-            </View>
-          </QuestionColumn>
-
-          {childrenDetails.map((child, index) => {
-            const childNumber = index + 1;
-
-            return (
-              <View key={childNumber} style={styles.childBlock}>
-                {/* Child name */}
-                <QuestionColumn
-                  question={childrenScreenCopy.childNameLabel(childNumber)}
-                >
-                  <TextInput
-                    style={styles.responseCard}
-                    value={child.name}
-                    onChangeText={(text) => updateChild(index, { name: text })}
-                    placeholder={childrenScreenCopy.childNamePlaceholder}
-                    placeholderTextColor={palette.muted}
-                  />
-                </QuestionColumn>
-
-                {/* Child birthdate */}
-                <QuestionColumn
-                  question={childrenScreenCopy.childBirthdateLabel(childNumber)}
-                >
-                  <Pressable
-                    onPress={() => handleOpenBirthdatePicker(index)}
-                    style={styles.responseCard}
-                  >
-                    {child.birthdate ? (
-                      <Text>{child.birthdate.toLocaleDateString("en-AU")}</Text>
-                    ) : (
-                      <Text style={styles.placeholderText}>
-                        {childrenScreenCopy.datePickerPlaceholder}
-                      </Text>
-                    )}
-                  </Pressable>
-                </QuestionColumn>
-              </View>
-            );
-          })}
-        </View>
-
-        {/* Action footer */}
-        <ActionFooter
-          footerText={childrenScreenCopy.footer}
-          nextButtonText={childrenScreenCopy.nextButton}
-          skipButtonText={childrenScreenCopy.skipButton}
-          onNext={handleSaveChildren}
-          onSkip={() => {
-            router.push("/personalise/pets");
-          }}
-        />
-      </ScrollView>
-    </SafeAreaView>
+                {child.birthdate ? (
+                  <Text>{child.birthdate.toLocaleDateString("en-AU")}</Text>
+                ) : (
+                  <Text style={formStyles.placeholderText}>
+                    {childrenScreenCopy.datePickerPlaceholder}
+                  </Text>
+                )}
+              </Pressable>
+            </QuestionColumn>
+          </View>
+        );
+      })}
+    </PersonaliseScreenLayout>
   );
 }
-
-const styles = StyleSheet.create({
-  safeArea: {
-    flex: 1,
-    backgroundColor: palette.background,
-    paddingTop: 30,
-    paddingHorizontal: 24,
-  },
-  content: {
-    flexGrow: 1,
-    justifyContent: "space-between",
-    paddingBottom: 32,
-  },
-  formBody: {
-    gap: 26,
-  },
-  responseCard: {
-    height: 50,
-    justifyContent: "center",
-    borderRadius: 16,
-    backgroundColor: palette.responseCard,
-    paddingHorizontal: 16,
-    paddingVertical: 12,
-  },
-  pickerCard: {
-    height: 50,
-    justifyContent: "center",
-    borderRadius: 16,
-    backgroundColor: palette.responseCard,
-    overflow: "hidden",
-    paddingHorizontal: 8,
-  },
-  picker: {
-    color: palette.primary,
-  },
-  childBlock: {
-    gap: 26,
-  },
-  placeholderText: {
-    color: palette.muted,
-    lineHeight: 22,
-    fontFamily: fonts.regular,
-  },
-});

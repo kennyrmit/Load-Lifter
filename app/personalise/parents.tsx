@@ -1,17 +1,17 @@
-import { ActionFooter } from "@/components/personalise/shared/ActionFooter";
-import { Intro } from "@/components/personalise/shared/Intro";
+import { PersonaliseScreenLayout } from "@/components/personalise/shared/PersonaliseScreenLayout";
 import { QuestionColumn } from "@/components/personalise/shared/questionColumn";
-import { palette } from "@/constants/palette";
+import { SelectField } from "@/components/personalise/shared/SelectField";
 import { supabase } from "@/lib/supabase";
-import { Picker } from "@react-native-picker/picker";
 import { useState } from "react";
 
+import { formStyles } from "@/components/personalise/shared/formStyles";
+import { palette } from "@/constants/palette";
 import { parentsScreenCopy } from "@/constants/personalise/screenCopy/parentsCopy";
 import { numberOfOptions } from "@/constants/personalise/shared/dropdownOption";
+import { useResizableList } from "@/hooks/useResizableList";
 import { getOrCreateSession } from "@/services/auth";
 import { router } from "expo-router";
-import { Alert, ScrollView, StyleSheet, TextInput, View } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import { Alert, TextInput, View } from "react-native";
 
 type ParentsCountValue = (typeof numberOfOptions)[number]["value"];
 type ParentDetails = {
@@ -24,35 +24,12 @@ function createEmptyParent(): ParentDetails {
 }
 
 export default function Parents() {
-  const [parentsDetails, setParentsDetails] = useState<ParentDetails[]>(() => [
-    createEmptyParent(),
-  ]);
+  const {
+    items: parentsDetails,
+    updateItem: updateParent,
+    resizeItems: resizeParents,
+  } = useResizableList<ParentDetails>({ createEmptyItem: createEmptyParent });
   const [isSaving, setIsSaving] = useState(false);
-  const updateParent = (index: number, patch: Partial<ParentDetails>) => {
-    setParentsDetails((current) =>
-      current.map((parent, parentIndex) =>
-        parentIndex === index ? { ...parent, ...patch } : parent,
-      ),
-    );
-  };
-  // Resize parents array based on the number of parents selected
-  const resizeParents = (nextCount: ParentsCountValue) => {
-    const count = Number(nextCount);
-    setParentsDetails((current) => {
-      if (current.length === count) {
-        return current;
-      }
-      if (current.length > count) {
-        return current.slice(0, count);
-      }
-      return [
-        ...current,
-        ...Array.from({ length: count - current.length }, () =>
-          createEmptyParent(),
-        ),
-      ];
-    });
-  };
 
   // Save parents details
   async function handleSaveParents() {
@@ -66,10 +43,7 @@ export default function Parents() {
     );
 
     if (hasIncompleteParent) {
-      Alert.alert(
-        "Missing details",
-        "Please complete details for all parents.",
-      );
+      Alert.alert("Missing details", "Please complete name for all parents.");
       return;
     }
 
@@ -124,133 +98,56 @@ export default function Parents() {
   }
 
   return (
-    <SafeAreaView style={styles.safeArea}>
-      <ScrollView
-        contentContainerStyle={styles.content}
-        keyboardShouldPersistTaps="handled"
-        showsVerticalScrollIndicator={false}
-      >
-        <View style={styles.formBody}>
-          {/* Intro */}
-          <Intro
-            title={parentsScreenCopy.title}
-            intro={parentsScreenCopy.intro}
-          />
+    <PersonaliseScreenLayout
+      title={parentsScreenCopy.title}
+      intro={parentsScreenCopy.intro}
+      footerText={parentsScreenCopy.footer}
+      nextButtonText={parentsScreenCopy.nextButton}
+      skipButtonText={parentsScreenCopy.skipButton}
+      onNext={handleSaveParents}
+      onSkip={() => {
+        //TODO: Navigate to next (sports) screen
+        router.push("/");
+      }}
+    >
+      <SelectField<ParentsCountValue>
+        question={parentsScreenCopy.parentsCountLabel}
+        selectedValue={String(parentsDetails.length) as ParentsCountValue}
+        options={numberOfOptions}
+        onValueChange={resizeParents}
+      />
 
-          {/* Parents count */}
-          <QuestionColumn question={parentsScreenCopy.parentsCountLabel}>
-            <View style={styles.pickerCard}>
-              <Picker
-                dropdownIconColor={palette.primary}
-                mode="dropdown"
-                selectedValue={
-                  String(parentsDetails.length) as ParentsCountValue
-                }
-                style={styles.picker}
-                onValueChange={(value) =>
-                  resizeParents(value as ParentsCountValue)
-                }
-              >
-                {numberOfOptions.map((option) => (
-                  <Picker.Item
-                    key={option.value}
-                    color={palette.primary}
-                    label={option.label}
-                    value={option.value}
-                  />
-                ))}
-              </Picker>
-            </View>
-          </QuestionColumn>
+      {parentsDetails.map((parent, index) => {
+        const parentNumber = index + 1;
 
-          {parentsDetails.map((parent, index) => {
-            const parentNumber = index + 1;
+        return (
+          <View key={parentNumber} style={formStyles.itemBlock}>
+            <QuestionColumn
+              question={parentsScreenCopy.parentNameLabel(parentNumber)}
+            >
+              <TextInput
+                style={formStyles.responseCard}
+                value={parent.name}
+                onChangeText={(text) => updateParent(index, { name: text })}
+                placeholder={parentsScreenCopy.parentNamePlaceholder}
+                placeholderTextColor={palette.muted}
+              />
+            </QuestionColumn>
 
-            return (
-              <View key={parentNumber} style={styles.parentBlock}>
-                {/* Parent name */}
-                <QuestionColumn
-                  question={parentsScreenCopy.parentNameLabel(parentNumber)}
-                >
-                  <TextInput
-                    style={styles.responseCard}
-                    value={parent.name}
-                    onChangeText={(text) => updateParent(index, { name: text })}
-                    placeholder={parentsScreenCopy.parentNamePlaceholder}
-                    placeholderTextColor={palette.muted}
-                  />
-                </QuestionColumn>
-
-                {/* Parent needs */}
-                <QuestionColumn
-                  question={parentsScreenCopy.parentNeedsLabel(parentNumber)}
-                >
-                  <TextInput
-                    style={styles.responseCard}
-                    value={parent.needs ?? undefined}
-                    onChangeText={(text) =>
-                      updateParent(index, { needs: text ?? null })
-                    }
-                    placeholder={parentsScreenCopy.parentNeedsPlaceholder}
-                    placeholderTextColor={palette.muted}
-                  />
-                </QuestionColumn>
-              </View>
-            );
-          })}
-        </View>
-
-        {/* Action footer */}
-        <ActionFooter
-          footerText={parentsScreenCopy.footer}
-          nextButtonText={parentsScreenCopy.nextButton}
-          skipButtonText={parentsScreenCopy.skipButton}
-          onNext={handleSaveParents}
-          onSkip={() => {
-            //TODO: Navigate to next (sports) screen
-            router.push("/");
-          }}
-        />
-      </ScrollView>
-    </SafeAreaView>
+            <QuestionColumn
+              question={parentsScreenCopy.parentNeedsLabel(parentNumber)}
+            >
+              <TextInput
+                style={formStyles.responseCard}
+                value={parent.needs ?? ""}
+                onChangeText={(text) => updateParent(index, { needs: text })}
+                placeholder={parentsScreenCopy.parentNeedsPlaceholder}
+                placeholderTextColor={palette.muted}
+              />
+            </QuestionColumn>
+          </View>
+        );
+      })}
+    </PersonaliseScreenLayout>
   );
 }
-
-const styles = StyleSheet.create({
-  safeArea: {
-    flex: 1,
-    backgroundColor: palette.background,
-    paddingTop: 30,
-    paddingHorizontal: 24,
-  },
-  content: {
-    flexGrow: 1,
-    justifyContent: "space-between",
-    paddingBottom: 32,
-  },
-  formBody: {
-    gap: 26,
-  },
-  responseCard: {
-    height: 50,
-    justifyContent: "center",
-    borderRadius: 16,
-    backgroundColor: palette.responseCard,
-    paddingHorizontal: 16,
-    paddingVertical: 12,
-  },
-  pickerCard: {
-    height: 50,
-    justifyContent: "center",
-    borderRadius: 16,
-    backgroundColor: palette.responseCard,
-    overflow: "hidden",
-    paddingHorizontal: 8,
-  },
-  picker: {
-    color: palette.primary,
-  },
-  parentBlock: {
-    gap: 26,
-  },
-});

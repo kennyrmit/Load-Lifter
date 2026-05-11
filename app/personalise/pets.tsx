@@ -1,17 +1,17 @@
-import { ActionFooter } from "@/components/personalise/shared/ActionFooter";
-import { Intro } from "@/components/personalise/shared/Intro";
 import { QuestionColumn } from "@/components/personalise/shared/questionColumn";
 import { palette } from "@/constants/palette";
 import { supabase } from "@/lib/supabase";
-import { Picker } from "@react-native-picker/picker";
 import { useState } from "react";
 
+import { formStyles } from "@/components/personalise/shared/formStyles";
+import { PersonaliseScreenLayout } from "@/components/personalise/shared/PersonaliseScreenLayout";
+import { SelectField } from "@/components/personalise/shared/SelectField";
 import { petsScreenCopy } from "@/constants/personalise/screenCopy/petsCopy";
 import { numberOfOptions } from "@/constants/personalise/shared/dropdownOption";
+import { useResizableList } from "@/hooks/useResizableList";
 import { getOrCreateSession } from "@/services/auth";
 import { router } from "expo-router";
-import { Alert, ScrollView, StyleSheet, TextInput, View } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import { Alert, TextInput, View } from "react-native";
 
 type PetsCountValue = (typeof numberOfOptions)[number]["value"];
 type PetDetails = {
@@ -24,35 +24,12 @@ function createEmptyPet(): PetDetails {
 }
 
 export default function Pets() {
-  const [petsDetails, setPetsDetails] = useState<PetDetails[]>(() => [
-    createEmptyPet(),
-  ]);
+  const {
+    items: petsDetails,
+    updateItem: updatePet,
+    resizeItems: resizePets,
+  } = useResizableList<PetDetails>({ createEmptyItem: createEmptyPet });
   const [isSaving, setIsSaving] = useState(false);
-  const updatePet = (index: number, patch: Partial<PetDetails>) => {
-    setPetsDetails((current) =>
-      current.map((pet, petIndex) =>
-        petIndex === index ? { ...pet, ...patch } : pet,
-      ),
-    );
-  };
-  // Resize pets array based on the number of pets selected
-  const resizePets = (nextCount: PetsCountValue) => {
-    const count = Number(nextCount);
-    setPetsDetails((current) => {
-      if (current.length === count) {
-        return current;
-      }
-      if (current.length > count) {
-        return current.slice(0, count);
-      }
-      return [
-        ...current,
-        ...Array.from({ length: count - current.length }, () =>
-          createEmptyPet(),
-        ),
-      ];
-    });
-  };
 
   // Save pets details
   async function handleSavePets() {
@@ -122,123 +99,51 @@ export default function Pets() {
   }
 
   return (
-    <SafeAreaView style={styles.safeArea}>
-      <ScrollView
-        contentContainerStyle={styles.content}
-        keyboardShouldPersistTaps="handled"
-        showsVerticalScrollIndicator={false}
-      >
-        <View style={styles.formBody}>
-          {/* Intro */}
-          <Intro title={petsScreenCopy.title} intro={petsScreenCopy.intro} />
+    <PersonaliseScreenLayout
+      title={petsScreenCopy.title}
+      intro={petsScreenCopy.intro}
+      footerText={petsScreenCopy.footer}
+      nextButtonText={petsScreenCopy.nextButton}
+      skipButtonText={petsScreenCopy.skipButton}
+      onNext={handleSavePets}
+      onSkip={() => {
+        router.push("/personalise/cars");
+      }}
+    >
+      <SelectField<PetsCountValue>
+        question={petsScreenCopy.petsCountLabel}
+        selectedValue={String(petsDetails.length) as PetsCountValue}
+        options={numberOfOptions}
+        onValueChange={resizePets}
+      />
 
-          {/* Pets count */}
-          <QuestionColumn question={petsScreenCopy.petsCountLabel}>
-            <View style={styles.pickerCard}>
-              <Picker
-                dropdownIconColor={palette.primary}
-                mode="dropdown"
-                selectedValue={String(petsDetails.length) as PetsCountValue}
-                style={styles.picker}
-                onValueChange={(value) => resizePets(value as PetsCountValue)}
-              >
-                {numberOfOptions.map((option) => (
-                  <Picker.Item
-                    key={option.value}
-                    color={palette.primary}
-                    label={option.label}
-                    value={option.value}
-                  />
-                ))}
-              </Picker>
-            </View>
-          </QuestionColumn>
+      {petsDetails.map((pet, index) => {
+        const petNumber = index + 1;
 
-          {petsDetails.map((pet, index) => {
-            const petNumber = index + 1;
+        return (
+          <View key={petNumber} style={formStyles.itemBlock}>
+            <QuestionColumn question={petsScreenCopy.petNameLabel(petNumber)}>
+              <TextInput
+                style={formStyles.responseCard}
+                value={pet.name}
+                onChangeText={(text) => updatePet(index, { name: text })}
+                placeholder={petsScreenCopy.petNamePlaceholder}
+                placeholderTextColor={palette.muted}
+              />
+            </QuestionColumn>
 
-            return (
-              <View key={petNumber} style={styles.petBlock}>
-                {/* Pet name */}
-                <QuestionColumn
-                  question={petsScreenCopy.petNameLabel(petNumber)}
-                >
-                  <TextInput
-                    style={styles.responseCard}
-                    value={pet.name}
-                    onChangeText={(text) => updatePet(index, { name: text })}
-                    placeholder={petsScreenCopy.petNamePlaceholder}
-                    placeholderTextColor={palette.muted}
-                  />
-                </QuestionColumn>
-
-                {/* Pet type */}
-                <QuestionColumn
-                  question={petsScreenCopy.petTypeLabel(petNumber)}
-                >
-                  <TextInput
-                    style={styles.responseCard}
-                    value={pet.type}
-                    onChangeText={(text) => updatePet(index, { type: text })}
-                    placeholder={petsScreenCopy.petTypePlaceholder}
-                    placeholderTextColor={palette.muted}
-                  />
-                </QuestionColumn>
-              </View>
-            );
-          })}
-        </View>
-
-        {/* Action footer */}
-        <ActionFooter
-          footerText={petsScreenCopy.footer}
-          nextButtonText={petsScreenCopy.nextButton}
-          skipButtonText={petsScreenCopy.skipButton}
-          onNext={handleSavePets}
-          onSkip={() => {
-            router.push("/personalise/cars");
-          }}
-        />
-      </ScrollView>
-    </SafeAreaView>
+            <QuestionColumn question={petsScreenCopy.petTypeLabel(petNumber)}>
+              <TextInput
+                style={formStyles.responseCard}
+                value={pet.type}
+                onChangeText={(text) => updatePet(index, { type: text })}
+                placeholder={petsScreenCopy.petTypePlaceholder}
+                placeholderTextColor={palette.muted}
+              />
+            </QuestionColumn>
+          </View>
+        );
+      })}
+    </PersonaliseScreenLayout>
   );
 }
-
-const styles = StyleSheet.create({
-  safeArea: {
-    flex: 1,
-    backgroundColor: palette.background,
-    paddingTop: 30,
-    paddingHorizontal: 24,
-  },
-  content: {
-    flexGrow: 1,
-    justifyContent: "space-between",
-    paddingBottom: 32,
-  },
-  formBody: {
-    gap: 26,
-  },
-  responseCard: {
-    height: 50,
-    justifyContent: "center",
-    borderRadius: 16,
-    backgroundColor: palette.responseCard,
-    paddingHorizontal: 16,
-    paddingVertical: 12,
-  },
-  pickerCard: {
-    height: 50,
-    justifyContent: "center",
-    borderRadius: 16,
-    backgroundColor: palette.responseCard,
-    overflow: "hidden",
-    paddingHorizontal: 8,
-  },
-  picker: {
-    color: palette.primary,
-  },
-  petBlock: {
-    gap: 26,
-  },
-});
