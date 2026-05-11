@@ -25,3 +25,36 @@ export const partnerGenderOptions: Array<DropdownOption> = [
   { label: "Female", value: "female" },
   { label: "Prefer not to say", value: "prefer_not_to_say" },
 ] as const;
+
+export const trainingFrequencyOptions = [
+  { label: "Once a week", value: "1" },
+  { label: "Twice a week", value: "2" },
+  { label: "3 times a week", value: "3" },
+  { label: "4 times a week", value: "4" },
+  { label: "5+ times a week", value: "5+" },
+] as const;
+
+export const trainingDayOptions = [
+  { label: "Monday", value: "monday" },
+  { label: "Tuesday", value: "tuesday" },
+  { label: "Wednesday", value: "wednesday" },
+  { label: "Thursday", value: "thursday" },
+  { label: "Friday", value: "friday" },
+  { label: "Saturday", value: "saturday" },
+  { label: "Sunday", value: "sunday" },
+  { label: "Monday & Wednesday", value: "monday_wednesday" },
+  { label: "Tuesday & Thursday", value: "tuesday_thursday" },
+  { label: "Monday & Thursday", value: "monday_thursday" },
+  { label: "Tuesday & Friday", value: "tuesday_friday" },
+  { label: "Various / changes each week", value: "varies" },
+] as const;
+
+export const gameTimeOptions = [
+  { label: "Morning (before 12pm)", value: "morning" },
+  { label: "Midday (12pm – 2pm)", value: "midday" },
+  { label: "Afternoon (2pm – 5pm)", value: "afternoon" },
+  { label: "Evening (5pm – 8pm)", value: "evening" },
+  { label: "Night (after 8pm)", value: "night" },
+  { label: "No game this week", value: "none" },
+] as const;
+

@@ -86,8 +86,7 @@ export default function Parents() {
         }
       }
 
-      //TODO: Navigate to next (sports) screen
-      router.push("/");
+      router.push("/personalise/sports");
     } catch (error) {
       const message =
         error instanceof Error ? error.message : "Failed to save parents.";
@@ -106,8 +105,7 @@ export default function Parents() {
       skipButtonText={parentsScreenCopy.skipButton}
       onNext={handleSaveParents}
       onSkip={() => {
-        //TODO: Navigate to next (sports) screen
-        router.push("/");
+        router.push("/personalise/sports")
       }}
     >
       <SelectField<ParentsCountValue>
