@@ -1,10 +1,6 @@
 import { palette } from "@/constants/palette";
 import { childrenScreenCopy } from "@/constants/personalise/screenCopy/childrenCopy";
 import { supabase } from "@/lib/supabase";
-import {
-  DateTimePickerAndroid,
-  type DateTimePickerEvent,
-} from "@react-native-community/datetimepicker";
 import { useState } from "react";
 
 import { formStyles } from "@/components/personalise/shared/formStyles";
@@ -15,18 +11,33 @@ import { numberOfOptions } from "@/constants/personalise/shared/dropdownOption";
 import { useResizableList } from "@/hooks/useResizableList";
 import { getOrCreateSession } from "@/services/auth";
 import { router } from "expo-router";
-import { Alert, Pressable, Text, TextInput, View } from "react-native";
+import { Alert, StyleSheet, TextInput, View } from "react-native";
 
 type ChildrenCountValue = (typeof numberOfOptions)[number]["value"];
 
 type ChildDetails = {
   name: string;
-  birthdate: Date | null;
+  birthMonth: string;
+  birthYear: string;
 };
 
 function createEmptyChild(): ChildDetails {
-  return { name: "", birthdate: null };
+  return { name: "", birthMonth: "", birthYear: "" };
 }
+
+// Month options for the birth month picker
+const monthOptions = Array.from({ length: 12 }, (_, index) => {
+  const value = String(index + 1).padStart(2, "0");
+
+  return { label: value, value };
+});
+
+// Year options for the birth year picker
+const yearOptions = Array.from({ length: 100 }, (_, index) => {
+  const value = String(new Date().getFullYear() - index);
+
+  return { label: value, value };
+});
 
 export default function Children() {
   const {
@@ -38,41 +49,6 @@ export default function Children() {
   });
   const [isSaving, setIsSaving] = useState(false);
 
-  function getTodayEnd() {
-    const today = new Date();
-    today.setHours(23, 59, 59, 999);
-    return today;
-  }
-
-  function handleOpenBirthdatePicker(index: number) {
-    const selectedBirthdate =
-      childrenDetails[index]?.birthdate ?? getTodayEnd();
-
-    DateTimePickerAndroid.open({
-      value: selectedBirthdate,
-      mode: "date",
-      maximumDate: getTodayEnd(),
-      onChange: (event, date) => handleBirthdateChange(index, event, date),
-    });
-  }
-
-  function handleBirthdateChange(
-    index: number,
-    event: DateTimePickerEvent,
-    selectedDate?: Date,
-  ) {
-    if (event.type === "dismissed" || !selectedDate) {
-      return;
-    }
-
-    updateChild(index, { birthdate: selectedDate });
-  }
-
-  // Format date for Supabase
-  function formatDateForSupabase(date: Date) {
-    return date.toISOString().slice(0, 10);
-  }
-
   // Save children details
   async function handleSaveChildren() {
     if (isSaving) {
@@ -81,13 +57,13 @@ export default function Children() {
 
     // Check if any children are missing details
     const hasIncompleteChild = childrenDetails.some(
-      (child) => !child.name.trim() || !child.birthdate,
+      (child) => !child.name.trim() || !child.birthYear || !child.birthMonth,
     );
 
     if (hasIncompleteChild) {
       Alert.alert(
         "Missing details",
-        "Please complete name and birthdate for all children.",
+        "Please complete each child's name, birth year, and birth month.",
       );
       return;
     }
@@ -100,13 +76,16 @@ export default function Children() {
 
       // Get user ID from session
       const userId = session.user.id;
-      // Filter children details to only include children with a name and birthdate and format the birthdate for Supabase
+      // Filter children details to only include children with a name and complete birth fields
       const rows = childrenDetails
-        .filter((child) => child.name.trim() && child.birthdate)
+        .filter(
+          (child) => child.name.trim() && child.birthYear && child.birthMonth,
+        )
         .map((child) => ({
           user_id: userId,
           name: child.name.trim(),
-          birthdate: formatDateForSupabase(child.birthdate!),
+          birth_year: child.birthYear ? Number(child.birthYear) : null,
+          birth_month: child.birthMonth ? Number(child.birthMonth) : null,
         }));
 
       // Delete existing children details, to prevent duplicates
@@ -180,22 +159,31 @@ export default function Children() {
               />
             </QuestionColumn>
 
-            {/* Child birthdate */}
+            {/* Child birth details */}
             <QuestionColumn
               question={childrenScreenCopy.childBirthdateLabel(childNumber)}
             >
-              <Pressable
-                onPress={() => handleOpenBirthdatePicker(index)}
-                style={formStyles.responseCard}
-              >
-                {child.birthdate ? (
-                  <Text>{child.birthdate.toLocaleDateString("en-AU")}</Text>
-                ) : (
-                  <Text style={formStyles.placeholderText}>
-                    {childrenScreenCopy.datePickerPlaceholder}
-                  </Text>
-                )}
-              </Pressable>
+              <View style={styles.birthdateRow}>
+                <SelectField
+                  containerStyle={styles.birthdatePicker}
+                  options={yearOptions}
+                  selectedValue={child.birthYear}
+                  onValueChange={(value) =>
+                    updateChild(index, { birthYear: value })
+                  }
+                  placeholderLabel={childrenScreenCopy.birthYearPlaceholder}
+                />
+
+                <SelectField
+                  containerStyle={styles.birthdatePicker}
+                  options={monthOptions}
+                  selectedValue={child.birthMonth}
+                  onValueChange={(value) =>
+                    updateChild(index, { birthMonth: value })
+                  }
+                  placeholderLabel={childrenScreenCopy.birthMonthPlaceholder}
+                />
+              </View>
             </QuestionColumn>
           </View>
         );
@@ -203,3 +191,13 @@ export default function Children() {
     </PersonaliseScreenLayout>
   );
 }
+
+const styles = StyleSheet.create({
+  birthdateRow: {
+    flexDirection: "row",
+    gap: 12,
+  },
+  birthdatePicker: {
+    flex: 1,
+  },
+});

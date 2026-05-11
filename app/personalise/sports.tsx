@@ -1,37 +1,35 @@
 import { PersonaliseScreenLayout } from "@/components/personalise/shared/PersonaliseScreenLayout";
+import { QuestionColumn } from "@/components/personalise/shared/questionColumn";
 import { SelectField } from "@/components/personalise/shared/SelectField";
+import { palette } from "@/constants/palette";
 import { supabase } from "@/lib/supabase";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
+import { formStyles } from "@/components/personalise/shared/formStyles";
 import { sportScreenCopy } from "@/constants/personalise/screenCopy/sportCopy";
 import {
-  trainingFrequencyOptions,
-  trainingDayOptions,
-  gameTimeOptions,
+  type DropdownOption,
+  sportsActivityOptions,
 } from "@/constants/personalise/shared/dropdownOption";
 import { getOrCreateSession } from "@/services/auth";
 import { router } from "expo-router";
-import { Alert, TextInput, Text, StyleSheet, View } from "react-native";
+import { Alert, TextInput } from "react-native";
 
-type TrainingFrequencyValue = (typeof trainingFrequencyOptions)[number]["value"];
-type TrainingDayValue = (typeof trainingDayOptions)[number]["value"];
-type GameTimeValue = (typeof gameTimeOptions)[number]["value"];
+type SportActivityValue = (typeof sportsActivityOptions)[number]["value"];
 
 type SportDetails = {
-  sport_name: string;
-  training_frequency: string;
-  training_days: string;
-  game_time: string;
-  game_location: string;
+  appliesTo: string;
+  activityType: string;
+  otherActivityName: string;
+  notes: string;
 };
 
 function createEmptySport(): SportDetails {
   return {
-    sport_name: "",
-    training_frequency: "",
-    training_days: "",
-    game_time: "",
-    game_location: "",
+    appliesTo: "",
+    activityType: "",
+    otherActivityName: "",
+    notes: "",
   };
 }
 
@@ -39,11 +37,52 @@ export default function Sport() {
   const [sportDetails, setSportDetails] = useState<SportDetails>(() =>
     createEmptySport(),
   );
+  const [householdOptions, setHouseholdOptions] = useState<DropdownOption[]>([]);
   const [isSaving, setIsSaving] = useState(false);
 
   const updateSport = (patch: Partial<SportDetails>) => {
     setSportDetails((current) => ({ ...current, ...patch }));
   };
+
+  useEffect(() => {
+    async function loadSportContext() {
+      try {
+        const session = await getOrCreateSession(supabase);
+        const userId = session.user.id;
+
+        const [{ data: children }, { data: partner }] = await Promise.all([
+          supabase.from("children").select("id, name").eq("user_id", userId),
+          supabase.from("partner").select("id, name").eq("user_id", userId),
+        ]);
+
+        const dynamicOptions: DropdownOption[] = [
+          { label: "Me", value: userId },
+        ];
+
+        children?.forEach((child) => {
+          dynamicOptions.push({
+            label: child.name.trim(),
+            value: child.id,
+          });
+        });
+
+        const partnerRecord = partner?.[0];
+
+        if (partnerRecord) {
+          dynamicOptions.push({
+            label: partnerRecord.name.trim(),
+            value: partnerRecord.id,
+          });
+        }
+
+        setHouseholdOptions(dynamicOptions);
+      } catch {
+        setHouseholdOptions([]);
+      }
+    }
+
+    void loadSportContext();
+  }, []);
 
   async function handleSaveSport() {
     if (isSaving) {
@@ -51,14 +90,21 @@ export default function Sport() {
     }
 
     const hasIncompleteDetails =
-      !sportDetails.sport_name.trim() ||
-      !sportDetails.training_frequency.trim() ||
-      !sportDetails.training_days.trim() ||
-      !sportDetails.game_time.trim() ||
-      !sportDetails.game_location.trim();
+      !sportDetails.appliesTo.trim() || !sportDetails.activityType.trim();
 
     if (hasIncompleteDetails) {
-      Alert.alert("Missing details", "Please complete all details.");
+      Alert.alert(
+        "Missing details",
+        "Please choose who this is for and the activity.",
+      );
+      return;
+    }
+
+    if (
+      sportDetails.activityType === "other" &&
+      !sportDetails.otherActivityName.trim()
+    ) {
+      Alert.alert("Missing details", "Please enter the name of the activity.");
       return;
     }
 
@@ -68,13 +114,20 @@ export default function Sport() {
       const session = await getOrCreateSession(supabase);
       const userId = session.user.id;
 
+      const selectedActivity =
+        sportsActivityOptions.find(
+          (option) => option.value === sportDetails.activityType,
+        )?.label ?? sportDetails.activityType;
+      const normalizedSportName =
+        sportDetails.activityType === "other"
+          ? sportDetails.otherActivityName.trim()
+          : selectedActivity;
+      const normalizedNote = sportDetails.notes.trim();
       const rows = {
         user_id: userId,
-        sport_name: sportDetails.sport_name.trim(),
-        training_frequency: sportDetails.training_frequency.trim(),
-        training_days: sportDetails.training_days.trim(),
-        game_time: sportDetails.game_time.trim(),
-        game_location: sportDetails.game_location.trim(),
+        sport_name: normalizedSportName,
+        note: normalizedNote || null,
+        applies_to_id: sportDetails.appliesTo,
       };
 
       const { error: deleteError } = await supabase
@@ -114,74 +167,53 @@ export default function Sport() {
         router.push("/");
       }}
     >
+      <SelectField
+        question={sportScreenCopy.appliesToLabel}
+        selectedValue={sportDetails.appliesTo}
+        options={householdOptions}
+        placeholderLabel={sportScreenCopy.appliesToPlaceholder}
+        onValueChange={(value) => updateSport({ appliesTo: value })}
+      />
 
-      <View style={styles.fieldContainer}>
-        <Text style={styles.question}>{sportScreenCopy.sportNameLabel}</Text>
+      <SelectField
+        question={sportScreenCopy.activityLabel}
+        selectedValue={sportDetails.activityType as SportActivityValue}
+        options={sportsActivityOptions}
+        placeholderLabel={sportScreenCopy.activityPlaceholder}
+        onValueChange={(value) =>
+          updateSport({
+            activityType: value as string,
+            otherActivityName:
+              value === "other" ? sportDetails.otherActivityName : "",
+          })
+        }
+      />
+
+      {sportDetails.activityType === "other" ? (
+        <QuestionColumn question={sportScreenCopy.otherActivityLabel}>
+          <TextInput
+            style={formStyles.responseCard}
+            value={sportDetails.otherActivityName}
+            onChangeText={(value) => updateSport({ otherActivityName: value })}
+            placeholder={sportScreenCopy.otherActivityPlaceholder}
+            placeholderTextColor={palette.muted}
+            autoCorrect={false}
+          />
+        </QuestionColumn>
+      ) : null}
+
+      <QuestionColumn question={sportScreenCopy.notesLabel}>
         <TextInput
-          style={styles.textInput}
-          value={sportDetails.sport_name}
-          onChangeText={(value) => updateSport({ sport_name: value })}
-          placeholder={sportScreenCopy.sportNamePlaceholder}
-          placeholderTextColor="#9CA3AF"
+          style={formStyles.notesInput}
+          value={sportDetails.notes}
+          onChangeText={(value) => updateSport({ notes: value })}
+          placeholder={sportScreenCopy.notesPlaceholder}
+          placeholderTextColor={palette.muted}
           autoCorrect={false}
+          multiline
+          textAlignVertical="top"
         />
-      </View>
-
-      <SelectField<TrainingFrequencyValue>
-        question={sportScreenCopy.trainingFrequencyLabel}
-        selectedValue={sportDetails.training_frequency as TrainingFrequencyValue}
-        options={trainingFrequencyOptions}
-        placeholderLabel={sportScreenCopy.trainingFrequencyPlaceholder}
-        onValueChange={(value) => updateSport({ training_frequency: value })}
-      />
-
-      <SelectField<TrainingDayValue>
-        question={sportScreenCopy.trainingDaysLabel}
-        selectedValue={sportDetails.training_days as TrainingDayValue}
-        options={trainingDayOptions}
-        placeholderLabel={sportScreenCopy.trainingDaysPlaceholder}
-        onValueChange={(value) => updateSport({ training_days: value })}
-      />
-      <SelectField<GameTimeValue>
-        question={sportScreenCopy.gameTimeLabel}
-        selectedValue={sportDetails.game_time as GameTimeValue}
-        options={gameTimeOptions}
-        placeholderLabel={sportScreenCopy.gameTimePlaceholder}
-        onValueChange={(value) => updateSport({ game_time: value })}
-      />
-      <View style={styles.fieldContainer}>
-        <Text style={styles.question}>{sportScreenCopy.gameLocationLabel}</Text>
-        <TextInput
-          style={styles.textInput}
-          value={sportDetails.game_location}
-          onChangeText={(value) => updateSport({ game_location: value })}
-          placeholder={sportScreenCopy.gameLocationPlaceholder}
-          placeholderTextColor="#9CA3AF"
-          autoCorrect={false}
-        />
-      </View>
+      </QuestionColumn>
     </PersonaliseScreenLayout>
   );
 }
-
-const styles = StyleSheet.create({
-  fieldContainer: {
-    marginBottom: 16,
-  },
-  question: {
-    fontSize: 15,
-    fontWeight: "600",
-    marginBottom: 8,
-    color: "#111827",
-  },
-  textInput: {
-    borderWidth: 1,
-    borderColor: "#D1D5DB",
-    borderRadius: 8,
-    paddingHorizontal: 12,
-    paddingVertical: 10,
-    fontSize: 15,
-    color: "#111827",
-    backgroundColor: "#FFFFFF",
-  },
-});

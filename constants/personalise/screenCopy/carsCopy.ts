@@ -11,7 +11,7 @@ export const carsScreenCopy = {
   carInsuranceLabel: (carNumber: number) =>
     `Car ${carNumber} insurance renewal month`,
   carMakePlaceholder: "Enter a nickname or model",
-  carRegistrationPlaceholder: "Enter the renewal month",
-  carInsurancePlaceholder: "Enter the renewal month",
+  carRegistrationPlaceholder: "Select a renewal month",
+  carInsurancePlaceholder: "Select a renewal month",
   ...footerCopy,
 } as const;

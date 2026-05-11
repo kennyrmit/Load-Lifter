@@ -7,13 +7,17 @@ import { formStyles } from "@/components/personalise/shared/formStyles";
 import { PersonaliseScreenLayout } from "@/components/personalise/shared/PersonaliseScreenLayout";
 import { SelectField } from "@/components/personalise/shared/SelectField";
 import { petsScreenCopy } from "@/constants/personalise/screenCopy/petsCopy";
-import { numberOfOptions } from "@/constants/personalise/shared/dropdownOption";
+import {
+  numberOfOptions,
+  petTypeOptions,
+} from "@/constants/personalise/shared/dropdownOption";
 import { useResizableList } from "@/hooks/useResizableList";
 import { getOrCreateSession } from "@/services/auth";
 import { router } from "expo-router";
 import { Alert, TextInput, View } from "react-native";
 
 type PetsCountValue = (typeof numberOfOptions)[number]["value"];
+type PetTypeValue = (typeof petTypeOptions)[number]["value"];
 type PetDetails = {
   name: string;
   type: string;
@@ -132,15 +136,13 @@ export default function Pets() {
               />
             </QuestionColumn>
 
-            <QuestionColumn question={petsScreenCopy.petTypeLabel(petNumber)}>
-              <TextInput
-                style={formStyles.responseCard}
-                value={pet.type}
-                onChangeText={(text) => updatePet(index, { type: text })}
-                placeholder={petsScreenCopy.petTypePlaceholder}
-                placeholderTextColor={palette.muted}
-              />
-            </QuestionColumn>
+            <SelectField<PetTypeValue>
+              question={petsScreenCopy.petTypeLabel(petNumber)}
+              placeholderLabel={petsScreenCopy.petTypePlaceholder}
+              selectedValue={pet.type}
+              options={petTypeOptions}
+              onValueChange={(value) => updatePet(index, { type: value })}
+            />
           </View>
         );
       })}

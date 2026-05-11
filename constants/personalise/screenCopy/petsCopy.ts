@@ -8,6 +8,6 @@ export const petsScreenCopy = {
   petNameLabel: (petNumber: number) => `What is Pet ${petNumber}'s name?`,
   petTypeLabel: (petNumber: number) => `What is Pet ${petNumber}'s type?`,
   petNamePlaceholder: "Enter a name",
-  petTypePlaceholder: "Enter a type",
+  petTypePlaceholder: "Select a pet type",
   ...footerCopy,
 } as const;

@@ -3,6 +3,9 @@ import { SelectField } from "@/components/personalise/shared/SelectField";
 import { supabase } from "@/lib/supabase";
 import { useState } from "react";
 
+import { formStyles } from "@/components/personalise/shared/formStyles";
+import { QuestionColumn } from "@/components/personalise/shared/questionColumn";
+import { palette } from "@/constants/palette";
 import { partnerScreenCopy } from "@/constants/personalise/screenCopy/partnerCopy";
 import {
   ageBracketOptions,
@@ -10,17 +13,18 @@ import {
 } from "@/constants/personalise/shared/dropdownOption";
 import { getOrCreateSession } from "@/services/auth";
 import { router } from "expo-router";
-import { Alert } from "react-native";
+import { Alert, TextInput } from "react-native";
 
 type PartnerGenderValue = (typeof partnerGenderOptions)[number]["value"];
 type AgeBracketValue = (typeof ageBracketOptions)[number]["value"];
 type PartnerDetails = {
+  name: string;
   age_bracket: string;
   gender: string;
 };
 
 function createEmptyPartner(): PartnerDetails {
-  return { age_bracket: "", gender: "" };
+  return { name: "", age_bracket: "", gender: "" };
 }
 
 export default function Partner() {
@@ -40,7 +44,9 @@ export default function Partner() {
 
     // Check if any partner are missing details
     const hasIncompletePartner =
-      !partnerDetails.age_bracket.trim() || !partnerDetails.gender.trim();
+      !partnerDetails.name.trim() ||
+      !partnerDetails.age_bracket.trim() ||
+      !partnerDetails.gender.trim();
 
     if (hasIncompletePartner) {
       Alert.alert("Missing details", "Please complete all details.");
@@ -57,6 +63,7 @@ export default function Partner() {
       const userId = session.user.id;
       const rows = {
         user_id: userId,
+        name: partnerDetails.name.trim(),
         age_bracket: partnerDetails.age_bracket.trim(),
         gender: partnerDetails.gender.trim(),
       };
@@ -103,18 +110,27 @@ export default function Partner() {
         router.push("/personalise/parents");
       }}
     >
+      <QuestionColumn question={partnerScreenCopy.partnerNameLabel}>
+        <TextInput
+          style={formStyles.responseCard}
+          value={partnerDetails.name}
+          onChangeText={(text) => updatePartner({ name: text })}
+          placeholder={partnerScreenCopy.partnerNamePlaceholder}
+          placeholderTextColor={palette.muted}
+        />
+      </QuestionColumn>
       <SelectField<AgeBracketValue>
         question={partnerScreenCopy.partnerAgeBracketLabel}
         selectedValue={partnerDetails.age_bracket as AgeBracketValue}
         options={ageBracketOptions}
-        placeholderLabel={partnerScreenCopy.ageBracketPlaceholder}
+        placeholderLabel={partnerScreenCopy.partnerAgeBracketPlaceholder}
         onValueChange={(value) => updatePartner({ age_bracket: value })}
       />
       <SelectField<PartnerGenderValue>
         question={partnerScreenCopy.partnerGenderLabel}
         selectedValue={partnerDetails.gender as PartnerGenderValue}
         options={partnerGenderOptions}
-        placeholderLabel={partnerScreenCopy.genderPlaceholder}
+        placeholderLabel={partnerScreenCopy.partnerGenderPlaceholder}
         onValueChange={(value) => updatePartner({ gender: value })}
       />
     </PersonaliseScreenLayout>

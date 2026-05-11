@@ -7,21 +7,25 @@ import { useState } from "react";
 
 import { palette } from "@/constants/palette";
 import { carsScreenCopy } from "@/constants/personalise/screenCopy/carsCopy";
-import { numberOfOptions } from "@/constants/personalise/shared/dropdownOption";
+import {
+  monthDropdownOptions,
+  numberOfOptions,
+} from "@/constants/personalise/shared/dropdownOption";
 import { useResizableList } from "@/hooks/useResizableList";
 import { getOrCreateSession } from "@/services/auth";
 import { router } from "expo-router";
 import { Alert, TextInput, View } from "react-native";
 
 type CarsCountValue = (typeof numberOfOptions)[number]["value"];
+type MonthValue = (typeof monthDropdownOptions)[number]["value"];
 type CarDetails = {
   make: string;
-  registration_due: string;
-  insurance_due: string;
+  registration_due_month: number | null;
+  insurance_due_month: number | null;
 };
 
 function createEmptyCar(): CarDetails {
-  return { make: "", registration_due: "", insurance_due: "" };
+  return { make: "", registration_due_month: null, insurance_due_month: null };
 }
 
 export default function Cars() {
@@ -42,8 +46,8 @@ export default function Cars() {
     const hasIncompleteCar = carsDetails.some(
       (car) =>
         !car.make.trim() ||
-        !car.registration_due.trim() ||
-        !car.insurance_due.trim(),
+        !car.registration_due_month ||
+        !car.insurance_due_month,
     );
 
     if (hasIncompleteCar) {
@@ -67,14 +71,14 @@ export default function Cars() {
         .filter(
           (car) =>
             car.make.trim() &&
-            car.registration_due.trim() &&
-            car.insurance_due.trim(),
+            car.registration_due_month &&
+            car.insurance_due_month,
         )
         .map((car) => ({
           user_id: userId,
           make: car.make.trim(),
-          registration_due: car.registration_due.trim(),
-          insurance_due: car.insurance_due.trim(),
+          registration_due_month: car.registration_due_month,
+          insurance_due_month: car.insurance_due_month,
         }));
 
       // Delete existing cars details, to prevent duplicates
@@ -120,7 +124,7 @@ export default function Cars() {
         router.push("/personalise/partner");
       }}
     >
-      <SelectField<CarsCountValue>
+      <SelectField
         question={carsScreenCopy.carsCountLabel}
         selectedValue={String(carsDetails.length) as CarsCountValue}
         options={numberOfOptions}
@@ -145,28 +149,26 @@ export default function Cars() {
             <QuestionColumn
               question={carsScreenCopy.carRegistrationLabel(carNumber)}
             >
-              <TextInput
-                style={formStyles.responseCard}
-                value={car.registration_due}
-                onChangeText={(text) =>
-                  updateCar(index, { registration_due: text })
+              <SelectField
+                options={monthDropdownOptions}
+                placeholderLabel={carsScreenCopy.carRegistrationPlaceholder}
+                selectedValue={car.registration_due_month ?? ""}
+                onValueChange={(value) =>
+                  updateCar(index, { registration_due_month: value as number })
                 }
-                placeholder={carsScreenCopy.carRegistrationPlaceholder}
-                placeholderTextColor={palette.muted}
               />
             </QuestionColumn>
 
             <QuestionColumn
               question={carsScreenCopy.carInsuranceLabel(carNumber)}
             >
-              <TextInput
-                style={formStyles.responseCard}
-                value={car.insurance_due}
-                onChangeText={(text) =>
-                  updateCar(index, { insurance_due: text })
+              <SelectField
+                options={monthDropdownOptions}
+                placeholderLabel={carsScreenCopy.carInsurancePlaceholder}
+                selectedValue={car.insurance_due_month ?? ""}
+                onValueChange={(value) =>
+                  updateCar(index, { insurance_due_month: value as number })
                 }
-                placeholder={carsScreenCopy.carInsurancePlaceholder}
-                placeholderTextColor={palette.muted}
               />
             </QuestionColumn>
           </View>

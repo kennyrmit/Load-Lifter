@@ -28,6 +28,14 @@ export const formStyles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingVertical: 12,
   },
+  notesInput: {
+    minHeight: 75,
+    justifyContent: "center",
+    borderRadius: 16,
+    backgroundColor: palette.responseCard,
+    paddingHorizontal: 16,
+    paddingVertical: 12,
+  },
   pickerCard: {
     height: 50,
     justifyContent: "center",
@@ -36,8 +44,9 @@ export const formStyles = StyleSheet.create({
     overflow: "hidden",
     paddingHorizontal: 8,
   },
-  picker: {
-    color: palette.primary,
+  pickerItemText: {
+    fontSize: 14,
+    fontFamily: fonts.regular,
   },
   placeholderText: {
     color: palette.muted,

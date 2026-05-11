@@ -1,6 +1,6 @@
 export type DropdownOption = {
   label: string;
-  value: string;
+  value: string | number;
 };
 
 // children - pets - cars - partners - parents
@@ -9,6 +9,28 @@ export const numberOfOptions: Array<DropdownOption> = [
   { label: "2", value: "2" },
   { label: "3", value: "3" },
   { label: "4+", value: "4" }, // maximum 4 for now
+] as const;
+
+// cars renewal month dropdown options
+export const monthDropdownOptions: Array<DropdownOption> = [
+  { label: "January", value: 1 },
+  { label: "February", value: 2 },
+  { label: "March", value: 3 },
+  { label: "April", value: 4 },
+  { label: "May", value: 5 },
+  { label: "June", value: 6 },
+  { label: "July", value: 7 },
+  { label: "August", value: 8 },
+  { label: "September", value: 9 },
+  { label: "October", value: 10 },
+  { label: "November", value: 11 },
+  { label: "December", value: 12 },
+] as const;
+
+export const petTypeOptions: Array<DropdownOption> = [
+  { label: "Dog", value: "dog" },
+  { label: "Cat", value: "cat" },
+  { label: "Other", value: "other" },
 ] as const;
 
 export const ageBracketOptions: Array<DropdownOption> = [
@@ -26,35 +48,14 @@ export const partnerGenderOptions: Array<DropdownOption> = [
   { label: "Prefer not to say", value: "prefer_not_to_say" },
 ] as const;
 
-export const trainingFrequencyOptions = [
-  { label: "Once a week", value: "1" },
-  { label: "Twice a week", value: "2" },
-  { label: "3 times a week", value: "3" },
-  { label: "4 times a week", value: "4" },
-  { label: "5+ times a week", value: "5+" },
+export const sportsActivityOptions: Array<DropdownOption> = [
+  { label: "Cricket", value: "cricket" },
+  { label: "Swimming", value: "swimming" },
+  { label: "Dance", value: "dance" },
+  { label: "Martial arts", value: "martial_arts" },
+  { label: "Gymnastics", value: "gymnastics" },
+  { label: "Music lessons", value: "music_lessons" },
+  { label: "Art", value: "art" },
+  { label: "Football", value: "football" },
+  { label: "Other", value: "other" },
 ] as const;
-
-export const trainingDayOptions = [
-  { label: "Monday", value: "monday" },
-  { label: "Tuesday", value: "tuesday" },
-  { label: "Wednesday", value: "wednesday" },
-  { label: "Thursday", value: "thursday" },
-  { label: "Friday", value: "friday" },
-  { label: "Saturday", value: "saturday" },
-  { label: "Sunday", value: "sunday" },
-  { label: "Monday & Wednesday", value: "monday_wednesday" },
-  { label: "Tuesday & Thursday", value: "tuesday_thursday" },
-  { label: "Monday & Thursday", value: "monday_thursday" },
-  { label: "Tuesday & Friday", value: "tuesday_friday" },
-  { label: "Various / changes each week", value: "varies" },
-] as const;
-
-export const gameTimeOptions = [
-  { label: "Morning (before 12pm)", value: "morning" },
-  { label: "Midday (12pm – 2pm)", value: "midday" },
-  { label: "Afternoon (2pm – 5pm)", value: "afternoon" },
-  { label: "Evening (5pm – 8pm)", value: "evening" },
-  { label: "Night (after 8pm)", value: "night" },
-  { label: "No game this week", value: "none" },
-] as const;
-
