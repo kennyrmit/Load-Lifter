@@ -110,7 +110,7 @@ export default function CreateTask() {
         notes,
       });
       resetForm();
-      router.replace("/tasks/create");
+      router.replace("/dashboard/dashboard");
     } catch (error) {
       const message =
         error instanceof Error ? error.message : taskCreationCopy.saveFailed;
