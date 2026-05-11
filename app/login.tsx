@@ -28,7 +28,7 @@ export default function Login() {
     if (error) {
       setError(error.message);
     } else {
-      router.replace("/placeholderDash"); //TODO: Change this to dashboard or whatever page we want to direct users to after login.
+      router.replace("/tasks/dashboard");
     }
   };
 
