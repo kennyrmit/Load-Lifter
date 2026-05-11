@@ -556,7 +556,7 @@ export default function DashboardScreen() {
               </TouchableOpacity>
             </>
           )}
-          <TouchableOpacity style={s.iconButton} onPress={() => router.push('/settings')} activeOpacity={0.7}>
+          <TouchableOpacity style={s.iconButton} onPress={() => router.push('/dashboard/settings')} activeOpacity={0.7}>
             <Ionicons name="settings-outline" size={22} color={colors.textPrimary} />
           </TouchableOpacity>
         </View>

@@ -1,11 +1,10 @@
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { colors } from '../styles/dashboardStyles';
-import { TaskProvider } from '../../context/TaskContext';
 
-export default function RootLayout() {
+export default function TasksLayout() {
   return (
-    <TaskProvider>
+    <>
       <StatusBar style="dark" backgroundColor={colors.background} />
       <Stack
         screenOptions={{
@@ -14,6 +13,6 @@ export default function RootLayout() {
           animation: 'slide_from_right',
         }}
       />
-    </TaskProvider>
+    </>
   );
 }
