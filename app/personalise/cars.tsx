@@ -17,7 +17,6 @@ import { router } from "expo-router";
 import { Alert, TextInput, View } from "react-native";
 
 type CarsCountValue = (typeof numberOfOptions)[number]["value"];
-type MonthValue = (typeof monthDropdownOptions)[number]["value"];
 type CarDetails = {
   make: string;
   registration_due_month: number | null;

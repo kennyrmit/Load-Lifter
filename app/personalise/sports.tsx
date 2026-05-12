@@ -15,8 +15,6 @@ import { getOrCreateSession } from "@/services/auth";
 import { router } from "expo-router";
 import { Alert, TextInput } from "react-native";
 
-type SportActivityValue = (typeof sportsActivityOptions)[number]["value"];
-
 type SportDetails = {
   appliesTo: string;
   activityType: string;
@@ -37,7 +35,9 @@ export default function Sport() {
   const [sportDetails, setSportDetails] = useState<SportDetails>(() =>
     createEmptySport(),
   );
-  const [householdOptions, setHouseholdOptions] = useState<DropdownOption[]>([]);
+  const [householdOptions, setHouseholdOptions] = useState<DropdownOption[]>(
+    [],
+  );
   const [isSaving, setIsSaving] = useState(false);
 
   const updateSport = (patch: Partial<SportDetails>) => {
@@ -177,7 +177,7 @@ export default function Sport() {
 
       <SelectField
         question={sportScreenCopy.activityLabel}
-        selectedValue={sportDetails.activityType as SportActivityValue}
+        selectedValue={sportDetails.activityType}
         options={sportsActivityOptions}
         placeholderLabel={sportScreenCopy.activityPlaceholder}
         onValueChange={(value) =>

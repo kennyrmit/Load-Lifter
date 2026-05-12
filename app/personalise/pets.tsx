@@ -16,8 +16,6 @@ import { getOrCreateSession } from "@/services/auth";
 import { router } from "expo-router";
 import { Alert, TextInput, View } from "react-native";
 
-type PetsCountValue = (typeof numberOfOptions)[number]["value"];
-type PetTypeValue = (typeof petTypeOptions)[number]["value"];
 type PetDetails = {
   name: string;
   type: string;
@@ -114,9 +112,9 @@ export default function Pets() {
         router.push("/personalise/cars");
       }}
     >
-      <SelectField<PetsCountValue>
+      <SelectField
         question={petsScreenCopy.petsCountLabel}
-        selectedValue={String(petsDetails.length) as PetsCountValue}
+        selectedValue={String(petsDetails.length)}
         options={numberOfOptions}
         onValueChange={resizePets}
       />
@@ -136,7 +134,7 @@ export default function Pets() {
               />
             </QuestionColumn>
 
-            <SelectField<PetTypeValue>
+            <SelectField
               question={petsScreenCopy.petTypeLabel(petNumber)}
               placeholderLabel={petsScreenCopy.petTypePlaceholder}
               selectedValue={pet.type}

@@ -13,7 +13,6 @@ import { getOrCreateSession } from "@/services/auth";
 import { router } from "expo-router";
 import { Alert, TextInput, View } from "react-native";
 
-type ParentsCountValue = (typeof numberOfOptions)[number]["value"];
 type ParentDetails = {
   name: string;
   needs: string | null;
@@ -105,12 +104,12 @@ export default function Parents() {
       skipButtonText={parentsScreenCopy.skipButton}
       onNext={handleSaveParents}
       onSkip={() => {
-        router.push("/personalise/sports")
+        router.push("/personalise/sports");
       }}
     >
-      <SelectField<ParentsCountValue>
+      <SelectField
         question={parentsScreenCopy.parentsCountLabel}
-        selectedValue={String(parentsDetails.length) as ParentsCountValue}
+        selectedValue={String(parentsDetails.length)}
         options={numberOfOptions}
         onValueChange={resizeParents}
       />

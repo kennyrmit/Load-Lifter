@@ -15,8 +15,6 @@ import { getOrCreateSession } from "@/services/auth";
 import { router } from "expo-router";
 import { Alert, TextInput } from "react-native";
 
-type PartnerGenderValue = (typeof partnerGenderOptions)[number]["value"];
-type AgeBracketValue = (typeof ageBracketOptions)[number]["value"];
 type PartnerDetails = {
   name: string;
   age_bracket: string;
@@ -119,16 +117,16 @@ export default function Partner() {
           placeholderTextColor={palette.muted}
         />
       </QuestionColumn>
-      <SelectField<AgeBracketValue>
+      <SelectField
         question={partnerScreenCopy.partnerAgeBracketLabel}
-        selectedValue={partnerDetails.age_bracket as AgeBracketValue}
+        selectedValue={partnerDetails.age_bracket}
         options={ageBracketOptions}
         placeholderLabel={partnerScreenCopy.partnerAgeBracketPlaceholder}
         onValueChange={(value) => updatePartner({ age_bracket: value })}
       />
-      <SelectField<PartnerGenderValue>
+      <SelectField
         question={partnerScreenCopy.partnerGenderLabel}
-        selectedValue={partnerDetails.gender as PartnerGenderValue}
+        selectedValue={partnerDetails.gender}
         options={partnerGenderOptions}
         placeholderLabel={partnerScreenCopy.partnerGenderPlaceholder}
         onValueChange={(value) => updatePartner({ gender: value })}
