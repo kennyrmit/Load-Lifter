@@ -1,4 +1,4 @@
-export const taskCreationPalette = {
+export const palette = {
   background: "#FAFAFA",
   surface: "#FFFFFF",
   primary: "#1A2A42",

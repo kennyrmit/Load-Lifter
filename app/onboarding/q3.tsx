@@ -1,0 +1,148 @@
+import { Ionicons } from '@expo/vector-icons';
+import { useRouter } from 'expo-router';
+import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { useOnboarding } from '@/lib/onboarding-context';
+
+const OPTIONS = [
+    { id: 'unit', label: 'Unit' },
+    { id: 'townhouse_house', label: 'Townhouse / House' },
+    { id: 'house_with_pool', label: 'House with pool' },
+];
+
+export default function Q3() {
+    const router = useRouter();
+    const { data, setField } = useOnboarding();
+    const selected = data.homeType;
+
+    const toggle = (id: string) => {
+        setField('homeType', selected === id ? null : id);
+    };
+
+    return (
+        <SafeAreaView style={styles.container}>
+
+        {/* Back */}
+        <TouchableOpacity style={styles.backButton} onPress={() => router.back()}>
+            <Ionicons name="arrow-back" size={24} color="#1A2A42" />
+        </TouchableOpacity>
+
+        {/* Progress */}
+        <Text style={styles.progress}>Question 3 of 8</Text>
+        <View style={styles.progressBarBg}>
+            <View style={styles.progressBarFill} />
+        </View>
+
+        {/* Question */}
+        <Text style={styles.question}>
+            3. Tell us about your home.
+        </Text>
+        <Text style={styles.hint}>
+            Your home type helps us surface the right maintenance and safety tasks.
+        </Text>
+
+        {/* Options */}
+        <View style={styles.options}>
+            {OPTIONS.map(opt => (
+            <TouchableOpacity
+                key={opt.id}
+                style={[styles.option, selected === opt.id && styles.optionSelected]}
+                onPress={() => toggle(opt.id)}
+            >
+                <Text style={[styles.optionText, selected === opt.id && styles.optionTextSelected]}>
+                {opt.label}
+                </Text>
+            </TouchableOpacity>
+            ))}
+        </View>
+
+        {/* Next */}
+        <TouchableOpacity style={styles.nextButton} onPress={() => router.push('/onboarding/q4')}>
+            <Text style={styles.nextButtonText}>Next</Text>
+        </TouchableOpacity>
+
+        </SafeAreaView>
+    );
+}
+
+const styles = StyleSheet.create({
+    container: {
+        flex: 1,
+        backgroundColor: '#FAFAFA',
+        paddingHorizontal: 24,
+        paddingTop: 16,
+    },
+    progress: {
+        fontSize: 14,
+        color: '#4A4A4A',
+        marginBottom: 8,
+        textAlign: 'center',
+    },
+    progressBarBg: {
+        height: 10,
+        backgroundColor: '#EDEDED',
+        borderRadius: 3,
+        marginBottom: 32,
+    },
+    progressBarFill: {
+        height: 10,
+        width: '37.5%', // 3 of 8
+        backgroundColor: '#1A2A42',
+        borderRadius: 3,
+    },
+    question: {
+        fontSize: 20,
+        fontWeight: '600',
+        color: '#1A2A42',
+        marginBottom: 8,
+    },
+    hint: {
+        fontSize: 14,
+        fontStyle: 'italic',
+        color: '#4A4A4A',
+        marginBottom: 40,
+    },
+    options: {
+        gap: 15,
+        marginBottom: 50,
+    },
+    option: {
+        backgroundColor: '#5AB9A8',
+        paddingVertical: 12,
+        paddingHorizontal: 20,
+        borderRadius: 20,
+        alignItems: 'center',
+        alignSelf: 'center',
+        width: '90%',
+    },
+    optionSelected: {
+        backgroundColor: '#3b756b',
+    },
+    optionText: {
+        color: '#FAFAFA',
+        fontSize: 16,
+        fontWeight: '600',
+    },
+    optionTextSelected: {
+        color: '#FAFAFA',
+    },
+    backButton: {
+        alignSelf: 'flex-start',
+        padding: 8,
+        marginBottom: 8,
+        marginLeft: -8,
+    },
+    nextButton: {
+        backgroundColor: '#1A2A42',
+        paddingVertical: 18,
+        borderRadius: 20,
+        alignItems: 'center',
+        alignSelf: 'center',
+        width: '90%',
+    },
+    nextButtonText: {
+        color: '#FAFAFA',
+        fontSize: 16,
+        fontWeight: '600',
+    },
+});
