@@ -1,5 +1,5 @@
 import { useRouter } from 'expo-router';
-import { StyleSheet, Text, TouchableOpacity } from 'react-native';
+import { Image, StyleSheet, Text, TouchableOpacity } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 export default function Welcome() {
@@ -7,6 +7,11 @@ export default function Welcome() {
 
     return (
         <SafeAreaView style={styles.container}>
+            <Image
+                source={require('../../assets/images/Load Lifter colour_full.png')}
+                style={styles.logo}
+                resizeMode="contain"
+            />
             <Text style={styles.title}>Load Lifter</Text>
             <Text style={styles.subtitle}>Let's get you set up.</Text>
             <TouchableOpacity style={styles.button} onPress={() => router.push('/onboarding/q1')}>
@@ -17,6 +22,11 @@ export default function Welcome() {
 }
 
 const styles = StyleSheet.create({
+    logo: {
+        width: 280,
+        height: 280,
+        alignSelf: 'center',
+    },
     container: {
         flex: 1,
         backgroundColor: '#FAFAFA',
