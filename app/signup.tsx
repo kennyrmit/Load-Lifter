@@ -1,3 +1,4 @@
+import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
 import { useState } from "react";
 import { Image, Text, TextInput, TouchableOpacity, View } from "react-native";
@@ -52,6 +53,9 @@ export default function SignUp() {
 
   return (
     <View style={styles.container}>
+      <TouchableOpacity onPress={() => router.back()} style={{ position: "absolute", top: 48, left: 16, zIndex: 10 }}>
+        <Ionicons name="chevron-back" size={28} color="#5AB9A8" />
+      </TouchableOpacity>
       <View style={styles.cornerlogo}>
         <Image
           source={require("../assets/images/Load Lifter colour_full.png")}
