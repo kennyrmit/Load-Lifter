@@ -16,6 +16,10 @@ export type Task = {
   quadrant: QuadrantId;
   dueDate: Date | null;
   createdAt: Date;
+  notes: string | null;
+  frequency: string | null;
+  appliesTo: string | null;
+  completedAt: Date | null;
 };
 
 export type CompletedTask = Task & {
@@ -41,18 +45,22 @@ export function TaskProvider({ children }: { children: ReactNode }) {
     const fetchTasks = async () => {
       const { data, error } = await supabase
         .from('user_tasks')
-        .select('id, title, quadrant, due_date, created_at');
+        .select('id, title, quadrant, due_date, created_at, notes, frequency, applies_to, completed_at');
       if (error) { console.error('Supabase fetch error:', JSON.stringify(error)); return; }
       if (!data || data.length === 0) { console.warn('user_tasks returned no rows'); return; }
       console.log('Fetched rows:', JSON.stringify(data));
       const loaded: Task[] = data
         .filter(row => DB_QUADRANT_MAP[row.quadrant])
         .map(row => ({
-          id:        String(row.id),
-          label:     row.title,
-          quadrant:  DB_QUADRANT_MAP[row.quadrant],
-          dueDate:   row.due_date ? new Date(row.due_date) : null,
-          createdAt: row.created_at ? new Date(row.created_at) : new Date(),
+          id:          String(row.id),
+          label:       row.title,
+          quadrant:    DB_QUADRANT_MAP[row.quadrant],
+          dueDate:     row.due_date    ? new Date(row.due_date)    : null,
+          createdAt:   row.created_at  ? new Date(row.created_at)  : new Date(),
+          notes:       row.notes       ?? null,
+          frequency:   row.frequency   ?? null,
+          appliesTo:   row.applies_to  ?? null,
+          completedAt: row.completed_at ? new Date(row.completed_at) : null,
         }));
       setTasks(loaded);
     };
