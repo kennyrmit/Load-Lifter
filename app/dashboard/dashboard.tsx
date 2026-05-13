@@ -592,7 +592,7 @@ export default function DashboardScreen() {
           </View>
 
           <View style={s.addButtonWrapper}>
-            <TouchableOpacity style={s.addButton} onPress={() => setAddVisible(true)} activeOpacity={0.85}>
+            <TouchableOpacity style={s.addButton} onPress={() => router.push('/tasks/create')} activeOpacity={0.85}>
               <Ionicons name="add" size={20} color={colors.addButtonText} style={{ marginRight: 6 }} />
               <Text style={s.addButtonText}>Add Task</Text>
             </TouchableOpacity>
