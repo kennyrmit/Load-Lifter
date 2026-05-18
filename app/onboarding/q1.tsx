@@ -13,8 +13,6 @@ const OPTIONS = [
     { id: 'ageing_parents', label: 'Ageing Parents' },
 ];
 
-// TODO: Are Icons required?
-// TODO: Route to correct page
 export default function Q1() {
     const router = useRouter();
     const { data, setField } = useOnboarding();
