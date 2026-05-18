@@ -4,9 +4,6 @@ import { useState } from 'react';
 import { ActivityIndicator, Alert, StyleSheet, Text, TouchableOpacity } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-// TODO: This is temporary until the login/sign up is connected to the database
-// Delete this when merging with main login/signup, this is a placeholder for user creation + onboarding flow.  
-
 export default function Welcome() {
     const router = useRouter();
     const [loading, setLoading] = useState(false);

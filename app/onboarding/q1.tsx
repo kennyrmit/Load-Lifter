@@ -1,7 +1,7 @@
+import { useOnboarding } from '@/lib/onboarding-context';
 import { useRouter } from 'expo-router';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { useOnboarding } from '@/lib/onboarding-context';
 
 const OPTIONS = [
     { id: 'me', label: 'Me' },
@@ -12,8 +12,6 @@ const OPTIONS = [
     { id: 'ageing_parents', label: 'Ageing Parents' },
 ];
 
-// TODO: Are Icons required?
-// TODO: Route to correct page
 export default function Q1() {
     const router = useRouter();
     const { data, setField } = useOnboarding();
@@ -72,9 +70,6 @@ export default function Q1() {
     );
 }
 
-// TODO: Separate this into it's own stylesheet for onboarding?
-// TODO: Add fonts/weighting according to Typography
-// TODO: Check other devices
 const styles = StyleSheet.create({
     container: {
         flex: 1,

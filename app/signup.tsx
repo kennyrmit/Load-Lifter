@@ -1,11 +1,14 @@
 import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
 import { useState } from "react";
-import { Image, Text, TextInput, TouchableOpacity, View } from "react-native";
+import { Image, Linking, Text, TextInput, TouchableOpacity, View } from "react-native";
 import { supabase } from "../lib/supabase";
 import { styles } from "../styles/index.styles";
 
-//TODO: -Check verification of signup
+const TERMS_URL = "https://gettermscdn.com/view/Rfbmk/terms-of-service/en-au";
+const PRIVACY_URL = "https://gettermscdn.com/view/Rfbmk/privacy/en-au";
+
+//TODO: - Check verification of signup
 //      - Welcome email
 
 export default function SignUp() {
@@ -17,6 +20,7 @@ export default function SignUp() {
   const [confirmPassword, setConfirmPassword] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  const [agreed, setAgreed] = useState(false);
 
   const handleSignUp = async () => {
     setError("");
@@ -36,8 +40,13 @@ export default function SignUp() {
       return;
     }
 
+    if (!agreed) {
+      setError("Please agree to the Terms of Service and Privacy Policy");
+      return;
+    }
+
     setLoading(true);
-    const { error } = await supabase.auth.signUp({
+    const { data, error } = await supabase.auth.signUp({
       email,
       password,
       options: { data: { first_name: firstName, last_name: lastName } },
@@ -45,7 +54,13 @@ export default function SignUp() {
     setLoading(false);
 
     if (error) {
-      setError(error.message);
+      setError(
+        error.message === "User already registered"
+          ? "This email is already registered. Try logging in instead."
+          : error.message
+      );
+    } else if (data.user?.identities?.length === 0) {
+      setError("This email is already registered. Try logging in instead.");
     } else {
       router.replace("/onboarding/q1");
     }
@@ -66,7 +81,7 @@ export default function SignUp() {
 
       <View style={styles.spacerSmall} />
 
-      <View>
+      <View style={{ width: 300 }}>
         <View style={styles.inputRow}>
           <Text style={styles.inputLabel}>First Name</Text>
           <TextInput
@@ -122,6 +137,34 @@ export default function SignUp() {
           />
         </View>
 
+        <TouchableOpacity
+          onPress={() => setAgreed(!agreed)}
+          style={{ flexDirection: "row", alignItems: "center", marginTop: 16, gap: 8 }}
+          activeOpacity={0.7}
+        >
+          <Ionicons
+            name={agreed ? "checkbox" : "square-outline"}
+            size={22}
+            color="#5AB9A8"
+          />
+          <Text style={{ fontSize: 13, color: "#444", flexShrink: 1 }}>
+            I agree to the{" "}
+            <Text
+              style={{ color: "#5AB9A8", textDecorationLine: "underline" }}
+              onPress={() => Linking.openURL(TERMS_URL)}
+            >
+              Terms of Service
+            </Text>
+            {" "}and{" "}
+            <Text
+              style={{ color: "#5AB9A8", textDecorationLine: "underline" }}
+              onPress={() => Linking.openURL(PRIVACY_URL)}
+            >
+              Privacy Policy
+            </Text>
+          </Text>
+        </TouchableOpacity>
+
         {error ? <Text style={styles.errorText}>{error}</Text> : null}
 
         <View style={styles.buttonWrapper}>
@@ -137,8 +180,6 @@ export default function SignUp() {
       </View>
 
       <View style={styles.spacerLarge2} />
-
-      <Text style={styles.footerText}>T&Cs associated with signing up.</Text>
     </View>
   );
 }

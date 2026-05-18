@@ -5,7 +5,6 @@ import { Image, Text, TextInput, TouchableOpacity, View } from "react-native";
 import { supabase } from "../lib/supabase";
 import { styles } from "../styles/index.styles";
 
-// TODO: Check if user properly logs in
 export default function Login() {
   const router = useRouter();
   const [email, setEmail] = useState("");
