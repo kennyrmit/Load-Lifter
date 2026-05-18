@@ -1,4 +1,5 @@
 import { useOnboarding } from '@/lib/onboarding-context';
+import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -12,6 +13,8 @@ const OPTIONS = [
     { id: 'ageing_parents', label: 'Ageing Parents' },
 ];
 
+// TODO: Are Icons required?
+// TODO: Route to correct page
 export default function Q1() {
     const router = useRouter();
     const { data, setField } = useOnboarding();
@@ -55,8 +58,13 @@ export default function Q1() {
                 onPress={() => toggle(opt.id)}
             >
                 <Text style={[styles.optionText, selected.includes(opt.id) && styles.optionTextSelected]}>
-                {opt.label}
+                    {opt.label}
                 </Text>
+                <Ionicons
+                    name={opt.icon as any}
+                    size={20}
+                    color="#FAFAFA"
+                />
             </TouchableOpacity>
             ))}
         </View>
@@ -121,7 +129,9 @@ const styles = StyleSheet.create({
         paddingVertical: 12,
         paddingHorizontal: 20,
         borderRadius: 20,
+        flexDirection: 'row',
         alignItems: 'center',
+        justifyContent: 'space-between',
         alignSelf: 'center',
         width: '90%',
     },

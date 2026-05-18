@@ -3,7 +3,7 @@ import { useRouter } from "expo-router";
 import { useState } from "react";
 import { Image, Text, TextInput, TouchableOpacity, View } from "react-native";
 import { supabase } from "../lib/supabase";
-import { styles } from "../styles/index.styles";
+import { styles } from "./styles/index.styles";
 
 export default function Login() {
   const router = useRouter();
@@ -27,7 +27,7 @@ export default function Login() {
     if (error) {
       setError(error.message);
     } else {
-      router.replace("/placeholderDash"); //TODO: Change this to dashboard or whatever page we want to direct users to after login.
+      router.replace("/dashboard/dashboard");
     }
   };
 

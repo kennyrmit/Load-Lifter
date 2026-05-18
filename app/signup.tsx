@@ -3,7 +3,7 @@ import { useRouter } from "expo-router";
 import { useState } from "react";
 import { Image, Linking, Text, TextInput, TouchableOpacity, View } from "react-native";
 import { supabase } from "../lib/supabase";
-import { styles } from "../styles/index.styles";
+import { styles } from "./styles/index.styles";
 
 const TERMS_URL = "https://gettermscdn.com/view/Rfbmk/terms-of-service/en-au";
 const PRIVACY_URL = "https://gettermscdn.com/view/Rfbmk/privacy/en-au";
@@ -62,7 +62,7 @@ export default function SignUp() {
     } else if (data.user?.identities?.length === 0) {
       setError("This email is already registered. Try logging in instead.");
     } else {
-      router.replace("/onboarding/q1");
+      router.replace("/onboarding/welcome");
     }
   };
 

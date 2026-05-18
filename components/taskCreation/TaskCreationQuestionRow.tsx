@@ -1,5 +1,5 @@
-import { taskCreationFonts } from "@/constants/taskCreation/taskCreationFonts";
-import { taskCreationPalette } from "@/constants/taskCreation/taskCreationPalette";
+import { fonts } from "@/constants/fonts";
+import { palette } from "@/constants/palette";
 import { StyleSheet, Text, View } from "react-native";
 
 type TaskCreationQuestionRowProps = {
@@ -37,24 +37,24 @@ const styles = StyleSheet.create({
     minHeight: 75,
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: taskCreationPalette.questionCard,
+    backgroundColor: palette.questionCard,
     borderRadius: 16,
     padding: 10,
   },
   questionText: {
     fontSize: 14,
-    color: "#FFFFFF",
+    color: palette.surface,
     textAlign: "center",
     lineHeight: 18,
-    fontFamily: taskCreationFonts.semibold,
+    fontFamily: fonts.semibold,
   },
   responseCard: {
     flex: 1,
   },
   error: {
-    color: taskCreationPalette.error,
+    color: palette.error,
     fontSize: 13,
     lineHeight: 18,
-    fontFamily: taskCreationFonts.regular,
+    fontFamily: fonts.regular,
   },
 });

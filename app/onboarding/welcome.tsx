@@ -1,40 +1,32 @@
-import { supabase } from '@/lib/supabase';
 import { useRouter } from 'expo-router';
-import { useState } from 'react';
-import { ActivityIndicator, Alert, StyleSheet, Text, TouchableOpacity } from 'react-native';
+import { Image, StyleSheet, Text, TouchableOpacity } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 export default function Welcome() {
     const router = useRouter();
-    const [loading, setLoading] = useState(false);
-
-    async function handleGetStarted() {
-        setLoading(true);
-        const { error } = await supabase.auth.signInAnonymously();
-        if (error) {
-            Alert.alert('Error', 'Could not create a session. Please try again.');
-            setLoading(false);
-            return;
-        }
-        router.push('/onboarding/q1');
-        setLoading(false);
-    }
 
     return (
         <SafeAreaView style={styles.container}>
+            <Image
+                source={require('../../assets/images/Load Lifter colour_full.png')}
+                style={styles.logo}
+                resizeMode="contain"
+            />
             <Text style={styles.title}>Load Lifter</Text>
             <Text style={styles.subtitle}>Let's get you set up.</Text>
-            <TouchableOpacity style={styles.button} onPress={handleGetStarted} disabled={loading}>
-                {loading
-                    ? <ActivityIndicator color="#FAFAFA" />
-                    : <Text style={styles.buttonText}>Get Started</Text>
-                }
+            <TouchableOpacity style={styles.button} onPress={() => router.push('/onboarding/q1')}>
+                <Text style={styles.buttonText}>Get Started</Text>
             </TouchableOpacity>
         </SafeAreaView>
     );
 }
 
 const styles = StyleSheet.create({
+    logo: {
+        width: 280,
+        height: 280,
+        alignSelf: 'center',
+    },
     container: {
         flex: 1,
         backgroundColor: '#FAFAFA',

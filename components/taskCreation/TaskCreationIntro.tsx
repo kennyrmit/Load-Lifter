@@ -1,6 +1,6 @@
 import { taskCreationCopy } from "@/constants/taskCreation/taskCreationCopy";
-import { taskCreationFonts } from "@/constants/taskCreation/taskCreationFonts";
-import { taskCreationPalette } from "@/constants/taskCreation/taskCreationPalette";
+import { fonts } from "@/constants/fonts";
+import { palette } from "@/constants/palette";
 import { StyleSheet, Text, View } from "react-native";
 
 type TaskCreationIntroProps = {
@@ -25,20 +25,20 @@ const styles = StyleSheet.create({
     gap: 16,
   },
   greeting: {
-    fontFamily: taskCreationFonts.semibold,
+    fontFamily: fonts.semibold,
     fontSize: 26,
-    color: taskCreationPalette.primary,
+    color: palette.primary,
   },
   supportCopy: {
-    fontFamily: taskCreationFonts.regular,
+    fontFamily: fonts.regular,
     fontSize: 18,
-    color: taskCreationPalette.secondary,
+    color: palette.secondary,
   },
   screenTitle: {
     paddingTop: 10,
-    fontFamily: taskCreationFonts.bold,
+    fontFamily: fonts.bold,
     fontSize: 30,
-    color: taskCreationPalette.primary,
+    color: palette.primary,
     textAlign: "center",
   },
 });
