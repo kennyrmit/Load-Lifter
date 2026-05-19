@@ -1,0 +1,320 @@
+import { TaskCreationIntro } from "@/components/taskCreation/TaskCreationIntro";
+import { TaskCreationQuestionRow } from "@/components/taskCreation/TaskCreationQuestionRow";
+import { fonts } from "@/constants/fonts";
+import { palette } from "@/constants/palette";
+import { taskCreationCopy } from "@/constants/taskCreation/taskCreationCopy";
+import {
+  taskCreationAppliesToOptions,
+  taskCreationDefaults,
+  taskCreationFrequencyOptions,
+} from "@/constants/taskCreation/taskCreationOptions";
+import { saveUserTask } from "@/services/taskCreation/saveUserTask";
+import type {
+  AppliesTo,
+  Frequency,
+} from "@/types/taskCreation/taskCreationTypes";
+import {
+  DateTimePickerAndroid,
+  type DateTimePickerEvent,
+} from "@react-native-community/datetimepicker";
+import { Picker } from "@react-native-picker/picker";
+import { router } from "expo-router";
+import { useState } from "react";
+import {
+  Alert,
+  Pressable,
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
+} from "react-native";
+import { KeyboardAwareScrollView } from "react-native-keyboard-aware-scroll-view";
+import { SafeAreaView } from "react-native-safe-area-context";
+
+export default function CreateTask() {
+  /* Get the start of the today */
+  function getTodayStart() {
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    return today;
+  }
+
+  /* check if the date is before today and return today if it is, otherwise return selected date */
+  function clampDueDate(date: Date) {
+    const normalizedDate = new Date(date);
+    normalizedDate.setHours(0, 0, 0, 0);
+
+    const minimumDate = getTodayStart();
+    return normalizedDate < minimumDate ? minimumDate : normalizedDate;
+  }
+
+  const [taskName, setTaskName] = useState("");
+  // default to one_off
+  const [frequency, setFrequency] = useState<Frequency>(
+    taskCreationDefaults.frequency,
+  );
+  // default to household
+  const [appliesTo, setAppliesTo] = useState<AppliesTo>(
+    taskCreationDefaults.appliesTo,
+  );
+  const [dueDate, setDueDate] = useState(() => getTodayStart());
+  const [notes, setNotes] = useState("");
+  const [taskNameError, setTaskNameError] = useState("");
+  const [isSaving, setIsSaving] = useState(false);
+
+  const currentUserFirstName = "Sarah";
+  const minimumDueDate = getTodayStart();
+
+  function handleOpenDatePicker() {
+    const nextDate = clampDueDate(dueDate);
+    setDueDate(nextDate);
+
+    DateTimePickerAndroid.open({
+      value: nextDate,
+      mode: "date",
+      minimumDate: minimumDueDate,
+      onChange: handleDateChange,
+    });
+  }
+
+  /* Reset the form to default values */
+  function resetForm() {
+    setTaskName("");
+    setFrequency(taskCreationDefaults.frequency);
+    setAppliesTo(taskCreationDefaults.appliesTo);
+    setDueDate(getTodayStart());
+    setNotes("");
+    setTaskNameError("");
+  }
+
+  async function handleSaveTask() {
+    if (isSaving) {
+      return;
+    }
+
+    const normalizedTaskName = taskName.trim();
+    if (!normalizedTaskName) {
+      setTaskNameError(taskCreationCopy.requiredTaskName);
+      return;
+    }
+
+    setTaskNameError("");
+    setIsSaving(true);
+
+    try {
+      await saveUserTask({
+        taskName: normalizedTaskName,
+        frequency,
+        appliesTo,
+        dueDate,
+        notes,
+      });
+      resetForm();
+      router.replace("/dashboard/dashboard");
+    } catch (error) {
+      const message =
+        error instanceof Error ? error.message : taskCreationCopy.saveFailed;
+      Alert.alert("Unable to save", message);
+    } finally {
+      setIsSaving(false);
+    }
+  }
+
+  function handleDateChange(event: DateTimePickerEvent, selectedDate?: Date) {
+    if (event.type === "dismissed" || !selectedDate) {
+      return;
+    }
+
+    setDueDate(clampDueDate(selectedDate));
+  }
+
+  return (
+    <SafeAreaView style={styles.screen}>
+      <KeyboardAwareScrollView
+        contentContainerStyle={styles.formContent}
+        showsVerticalScrollIndicator={false}
+      >
+        {/* Intro section */}
+        <TaskCreationIntro userName={currentUserFirstName} />
+
+        {/* ------------------------ Task question section -------------------------------- */}
+
+        {/* Task Name */}
+        <TaskCreationQuestionRow
+          error={taskNameError}
+          question={taskCreationCopy.taskNamePrompt}
+        >
+          <TextInput
+            multiline
+            placeholder={taskCreationCopy.taskNamePlaceholder}
+            placeholderTextColor={palette.muted}
+            style={styles.taskNameInput}
+            value={taskName}
+            onChangeText={(value) => {
+              setTaskName(value);
+              // clear error if task name is valid
+              if (taskNameError && value.trim()) {
+                setTaskNameError("");
+              }
+            }}
+          />
+        </TaskCreationQuestionRow>
+
+        {/* Frequency - default to one_off */}
+        <TaskCreationQuestionRow question={taskCreationCopy.frequencyPrompt}>
+          <View style={styles.pickerCard}>
+            <Picker
+              dropdownIconColor={palette.primary}
+              mode="dropdown"
+              selectedValue={frequency}
+              onValueChange={(value) => setFrequency(value as Frequency)}
+            >
+              {taskCreationFrequencyOptions.map((option) => (
+                <Picker.Item
+                  key={option.value}
+                  color={palette.primary}
+                  label={option.label}
+                  value={option.value}
+                />
+              ))}
+            </Picker>
+          </View>
+        </TaskCreationQuestionRow>
+
+        {/* Applies To - default to household */}
+        <TaskCreationQuestionRow question={taskCreationCopy.appliesToPrompt}>
+          <View style={styles.pickerCard}>
+            <Picker
+              dropdownIconColor={palette.primary}
+              mode="dropdown"
+              selectedValue={appliesTo}
+              onValueChange={(value) => setAppliesTo(value as AppliesTo)}
+            >
+              {taskCreationAppliesToOptions.map((option) => (
+                <Picker.Item
+                  key={option.value}
+                  color={palette.primary}
+                  label={option.label}
+                  value={option.value}
+                />
+              ))}
+            </Picker>
+          </View>
+        </TaskCreationQuestionRow>
+
+        {/* Due Date - default to today */}
+        <TaskCreationQuestionRow question={taskCreationCopy.dueDatePrompt}>
+          <Pressable onPress={handleOpenDatePicker} style={styles.responseCard}>
+            <Text style={styles.responseText}>
+              {dueDate.toLocaleDateString("en-AU")}
+            </Text>
+          </Pressable>
+        </TaskCreationQuestionRow>
+
+        {/* Notes - optional, default to empty string */}
+        <View style={styles.notesSection}>
+          <Text style={styles.notesLabel}>{taskCreationCopy.notesLabel}</Text>
+          <TextInput
+            multiline
+            onChangeText={setNotes}
+            placeholder={taskCreationCopy.notesPlaceholder}
+            placeholderTextColor={palette.muted}
+            style={styles.notesInput}
+            value={notes}
+          />
+        </View>
+
+        {/* Save Button */}
+        <Pressable
+          onPress={() => {
+            void handleSaveTask();
+          }}
+          style={styles.addTaskButton}
+        >
+          <Text style={styles.addTaskButtonText}>
+            {taskCreationCopy.addTaskButton}
+          </Text>
+        </Pressable>
+      </KeyboardAwareScrollView>
+    </SafeAreaView>
+  );
+}
+
+const styles = StyleSheet.create({
+  screen: {
+    flex: 1,
+    width: "100%",
+    backgroundColor: palette.background,
+    alignSelf: "center",
+  },
+  formContent: {
+    gap: 28,
+    paddingTop: 14,
+    paddingHorizontal: 20,
+  },
+  taskNameInput: {
+    height: 75,
+    borderRadius: 16,
+    backgroundColor: palette.responseCard,
+    paddingHorizontal: 16,
+    paddingVertical: 12,
+    color: palette.primary,
+    fontSize: 16,
+    lineHeight: 22,
+    fontFamily: fonts.regular,
+  },
+  responseCard: {
+    minHeight: 75,
+    justifyContent: "center",
+    borderRadius: 16,
+    backgroundColor: palette.responseCard,
+    paddingHorizontal: 16,
+    paddingVertical: 12,
+  },
+  pickerCard: {
+    minHeight: 75,
+    justifyContent: "center",
+    borderRadius: 16,
+    backgroundColor: palette.responseCard,
+    overflow: "hidden",
+    paddingHorizontal: 8,
+  },
+  responseText: {
+    color: palette.primary,
+    fontSize: 16,
+    lineHeight: 22,
+    fontFamily: fonts.regular,
+  },
+  notesSection: {
+    gap: 8,
+  },
+  notesLabel: {
+    color: palette.primary,
+    fontSize: 16,
+    lineHeight: 22,
+    fontFamily: fonts.medium,
+  },
+  notesInput: {
+    minHeight: 78,
+    borderRadius: 16,
+    backgroundColor: palette.responseCard,
+    paddingHorizontal: 16,
+    paddingVertical: 14,
+    color: palette.primary,
+    fontSize: 16,
+    lineHeight: 22,
+    fontFamily: fonts.regular,
+  },
+  addTaskButton: {
+    minHeight: 56,
+    alignItems: "center",
+    justifyContent: "center",
+    borderRadius: 16,
+    backgroundColor: palette.success,
+  },
+  addTaskButtonText: {
+    color: palette.surface,
+    fontSize: 18,
+    fontFamily: fonts.semibold,
+  },
+});

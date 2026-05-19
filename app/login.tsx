@@ -1,0 +1,92 @@
+import { useRouter } from "expo-router";
+import { useState } from "react";
+import { Image, Text, TextInput, TouchableOpacity, View } from "react-native";
+import { supabase } from "../lib/supabase";
+import { styles } from "./styles/index.styles";
+
+// TODO: Check if user properly logs in
+export default function Login() {
+  const router = useRouter();
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
+
+  const handleLogin = async () => {
+    setError("");
+
+    if (!email || !password) {
+      setError("Please fill in all fields");
+      return;
+    }
+
+    setLoading(true);
+    const { error } = await supabase.auth.signInWithPassword({ email, password });
+    setLoading(false);
+
+    if (error) {
+      setError(error.message);
+    } else {
+      router.replace("/dashboard/dashboard");
+    }
+  };
+
+  return (
+    <View style={styles.container}>
+      <View style={styles.cornerlogo}>
+        <Image
+          source={require("../assets/images/Load Lifter colour_full.png")}
+          style={styles.miniLogo}
+        />
+        <Text style={{ fontSize: 40, fontWeight: "bold", paddingRight: 5 }}> Log In</Text>
+      </View>
+
+      <View style={styles.spacerSmall} />
+
+      <View style={styles.center}>
+        <View>
+          <View style={styles.inputRow}>
+            <Text style={styles.inputLabel}>Email address</Text>
+            <TextInput
+              placeholder="Enter email address"
+              placeholderTextColor="#999"
+              value={email}
+              onChangeText={setEmail}
+              autoCapitalize="none"
+              keyboardType="email-address"
+              style={styles.inputCompact}
+            />
+          </View>
+          <View style={styles.inputRow}>
+            <Text style={styles.inputLabel}>Password</Text>
+            <TextInput
+              placeholder="Enter password"
+              placeholderTextColor="#999"
+              value={password}
+              onChangeText={setPassword}
+              secureTextEntry
+              style={styles.inputCompact}
+            />
+          </View>
+
+          {error ? <Text style={styles.errorText}>{error}</Text> : null}
+
+          <View style={styles.buttonWrapper}>
+            <TouchableOpacity activeOpacity={0.9} style={styles.primaryButton} onPress={handleLogin} disabled={loading}>
+              <Text style={styles.primaryButtonText}>{loading ? "Logging in..." : "Log In"}</Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+
+        <View style={styles.footer}>
+          <Text>Forgot your username or password?</Text>
+          <Text>Tap here to reset.</Text>
+        </View>
+      </View>
+
+      <View style={styles.spacerLarge2} />
+
+      <Text style={styles.footerText}>T&Cs associated with signing up.</Text>
+    </View>
+  );
+}
