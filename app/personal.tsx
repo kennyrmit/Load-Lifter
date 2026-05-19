@@ -73,7 +73,7 @@ export default function personal() {
             <Text style={[styles.boldText, {textAlign: "center", marginBottom: 20}]}> You can come back and update these at anytime. </Text>
 
             <View style={{ flexDirection: "row", justifyContent: "space-between" }}>
-                <TouchableOpacity style={[styles.button, styles.buttonBlue, { flex: 1, marginRight: 5 }]}>
+                <TouchableOpacity style={[styles.button, styles.buttonBlue, { flex: 1, marginRight: 5 }]} onPress={() => router.replace('/')}>
                     <Text style={styles.buttonText}>Next</Text>
                 </TouchableOpacity>
 

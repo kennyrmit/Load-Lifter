@@ -92,7 +92,7 @@ export default function Pets() {
       }
 
       // Navigate to next (cars) screen
-      router.push("/personalise/cars");
+      router.push("/personal");
     } catch (error) {
       const message =
         error instanceof Error ? error.message : "Failed to save pets.";
@@ -111,7 +111,7 @@ export default function Pets() {
       skipButtonText={petsScreenCopy.skipButton}
       onNext={handleSavePets}
       onSkip={() => {
-        router.push("/personalise/cars");
+        router.push("/personal");
       }}
     >
       <SelectField<PetsCountValue>

@@ -111,7 +111,7 @@ export default function Children() {
       }
 
       // Navigate to pets screen
-      router.push("/personalise/pets");
+      router.push("/personal");
     } catch (error) {
       const message =
         error instanceof Error ? error.message : "Failed to save children.";
@@ -130,7 +130,7 @@ export default function Children() {
       skipButtonText={childrenScreenCopy.skipButton}
       onNext={handleSaveChildren}
       onSkip={() => {
-        router.push("/personalise/pets");
+        router.push("/personal");
       }}
     >
       {/* Children count */}

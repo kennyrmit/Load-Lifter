@@ -145,7 +145,7 @@ export default function Sport() {
         throw insertError;
       }
 
-      router.push("/");
+      router.push("/personal");
     } catch (error) {
       const message =
         error instanceof Error ? error.message : "Failed to save sport.";
@@ -164,7 +164,7 @@ export default function Sport() {
       skipButtonText={sportScreenCopy.skipButton}
       onNext={handleSaveSport}
       onSkip={() => {
-        router.push("/");
+        router.push("/personal");
       }}
     >
       <SelectField
