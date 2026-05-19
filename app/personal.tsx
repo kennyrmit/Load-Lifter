@@ -15,7 +15,7 @@ export default function personal() {
                     Add names and ages so we can tailor school, health and birthday tasks.
                 </Text>
                 <View style={{ flexDirection: 'row', alignItems: 'left', justifyContent: 'left' }}>
-                    <TouchableOpacity style={[styles.button, styles.buttonGreen, {marginBottom: 15}]}>
+                    <TouchableOpacity style={[styles.button, styles.buttonGreen, {marginBottom: 15}]} onPress={() => router.push('/personalise/children')}>
                         <Text style={styles.buttonText}> Children </Text>
                     </TouchableOpacity>
                     <Image source={require('../assets/images/babe.png')} style={{width: 60, height: 60, marginLeft: 20}}/>
@@ -27,7 +27,7 @@ export default function personal() {
                     Add types and names so we can surface grooming, vet and registration reminders
                 </Text>
                 <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-start' }}>
-                    <TouchableOpacity style={[styles.button, styles.buttonGreen, {marginBottom: 15}]} onPress={() => router.push('/pets')}>
+                    <TouchableOpacity style={[styles.button, styles.buttonGreen, {marginBottom: 15}]} onPress={() => router.push('/personalise/pets')}>
                         <Text style={styles.buttonText}> Pets </Text>
                     </TouchableOpacity>
                     <Image source={require('../assets/images/dog.png')} style={{width: 60, height: 60, marginLeft: 20}}/>
@@ -39,7 +39,7 @@ export default function personal() {
                     Add car type and registration details so we can surface servicing, insurance and registration reminders.
                 </Text>
                <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-start' }}>
-                    <TouchableOpacity style={[styles.button, styles.buttonGreen, {marginBottom: 15}]} onPress={() => router.push('/cars')}>
+                    <TouchableOpacity style={[styles.button, styles.buttonGreen, {marginBottom: 15}]} onPress={() => router.push('/personalise/cars')}>
                         <Text style={styles.buttonText}> Cars </Text>
                     </TouchableOpacity>
                     <Image source={require('../assets/images/car.png')} style={{width: 60, height: 60, marginLeft: 20}}/>
@@ -51,7 +51,7 @@ export default function personal() {
                     Add age so we can personalise health and relationship tasks.
                 </Text>
                 <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-start' }}>
-                    <TouchableOpacity style={[styles.button, styles.buttonGreen, {marginBottom: 15}]} onPress={() => router.push('/partner')}>
+                    <TouchableOpacity style={[styles.button, styles.buttonGreen, {marginBottom: 15}]} onPress={() => router.push('/personalise/partner')}>
                         <Text style={styles.buttonText}> Partner </Text>
                     </TouchableOpacity>
                     <Image source={require('../assets/images/partner.png')} style={{width: 60, height: 60, marginLeft: 20}}/>
@@ -63,7 +63,7 @@ export default function personal() {
                     Add names and living situations so we can support elder care, safety and health tasks.
                 </Text>
                 <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-start' }}>
-                    <TouchableOpacity style={[styles.button, styles.buttonGreen, {marginBottom: 15, width: 150}]} onPress={() => router.push('/ageingparents')}>
+                    <TouchableOpacity style={[styles.button, styles.buttonGreen, {marginBottom: 15, width: 150}]} onPress={() => router.push('/personalise/parents')}>
                         <Text style={styles.buttonText} numberOfLines={1}> Ageing parents </Text>
                     </TouchableOpacity>
                     <Image source={require('../assets/images/old.png')} style={{width: 60, height: 60, marginLeft: 20}}/>

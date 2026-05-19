@@ -14,7 +14,8 @@ export default function Q8() {
         setLoading(true);
         try {
             await saveToSupabase();
-            router.push('../tasks/dashboard'); //TODO: Change this to dashboard or whatever page we want to direct users to after login.
+            //router.push('../tasks/dashboard'); //TODO: Change this to dashboard or whatever page we want to direct users to after login.
+            router.push('/personal')
         } catch {
             Alert.alert('Error', 'Failed to save your answers. Please try again.');
         } finally {
