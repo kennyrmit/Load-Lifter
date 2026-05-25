@@ -2,21 +2,17 @@ import { useEffect, useState } from "react";
 import { ActivityIndicator, ScrollView, Text, View, StyleSheet } from "react-native";
 import { supabase } from "../lib/supabase";
 
-type Profile = {
-  carries_load_for: string[];
-  has_cars: string | null;
-  home_type: string | null;
-  owns_or_rents: string | null;
-  is_australia: boolean | null;
-  gender: string | null;
-  age_bracket: string | null;
-  free_text: string | null;
-  onboarding_complete: boolean;
+type UserTask = {
+  id: string;
+  title: string;
+  category_name: string | null;
+  quadrant: string | null;
+  frequency: string | null;
 };
 
 export default function PlaceholderDash() {
   const [firstName, setFirstName] = useState<string | null>(null);
-  const [profile, setProfile] = useState<Profile | null>(null);
+  const [tasks, setTasks] = useState<UserTask[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
@@ -31,16 +27,17 @@ export default function PlaceholderDash() {
 
       setFirstName(user.user_metadata?.first_name ?? null);
 
-      const { data, error: profileError } = await supabase
-        .from("profiles")
-        .select("*")
-        .eq("id", user.id)
-        .single();
+      const { data, error: tasksError } = await supabase
+        .from("user_tasks")
+        .select("id, title, category_name, quadrant, frequency")
+        .eq("user_id", user.id)
+        .eq("is_dismissed", false)
+        .order("created_at", { ascending: true });
 
-      if (profileError) {
-        setError("Failed to load profile.");
+      if (tasksError) {
+        setError("Failed to load tasks.");
       } else {
-        setProfile(data);
+        setTasks(data ?? []);
       }
 
       setLoading(false);
@@ -52,7 +49,7 @@ export default function PlaceholderDash() {
   if (loading) {
     return (
       <View style={styles.center}>
-        <ActivityIndicator size="large" />
+        <ActivityIndicator size="large" color="#5AB9A8" />
       </View>
     );
   }
@@ -69,27 +66,29 @@ export default function PlaceholderDash() {
     <ScrollView contentContainerStyle={styles.container}>
       <Text style={styles.greeting}>Hello, {firstName ?? "there"}!</Text>
 
-      <Text style={styles.sectionTitle}>Your Profile</Text>
+      <Text style={styles.sectionTitle}>Your Tasks</Text>
 
-      <Row label="Carries load for" value={profile?.carries_load_for?.join(", ")} />
-      <Row label="Has car" value={profile?.has_cars} />
-      <Row label="Home type" value={profile?.home_type} />
-      <Row label="Owns or rents" value={profile?.owns_or_rents} />
-      <Row label="Lives in Australia" value={profile?.is_australia ? "Yes" : "No"} />
-      <Row label="Gender" value={profile?.gender} />
-      <Row label="Age bracket" value={profile?.age_bracket} />
-      <Row label="Additional notes" value={profile?.free_text} />
-      <Row label="Onboarding complete" value={profile?.onboarding_complete ? "Yes" : "No"} />
+      {tasks.length === 0 ? (
+        <Text style={styles.empty}>No tasks yet.</Text>
+      ) : (
+        tasks.map(task => (
+          <View key={task.id} style={styles.taskCard}>
+            <Text style={styles.taskTitle}>{task.title}</Text>
+            <View style={styles.taskMeta}>
+              {task.category_name && (
+                <Text style={styles.taskChip}>{task.category_name}</Text>
+              )}
+              {task.quadrant && (
+                <Text style={styles.taskChip}>{task.quadrant}</Text>
+              )}
+              {task.frequency && (
+                <Text style={styles.taskChip}>{task.frequency}</Text>
+              )}
+            </View>
+          </View>
+        ))
+      )}
     </ScrollView>
-  );
-}
-
-function Row({ label, value }: { label: string; value: string | null | undefined }) {
-  return (
-    <View style={styles.row}>
-      <Text style={styles.label}>{label}</Text>
-      <Text style={styles.value}>{value ?? "—"}</Text>
-    </View>
   );
 }
 
@@ -104,7 +103,7 @@ const styles = StyleSheet.create({
   },
   greeting: {
     fontSize: 28,
-    fontWeight: "bold",
+    fontWeight: "600",
     marginBottom: 24,
     color: "#1A2A42",
   },
@@ -114,17 +113,37 @@ const styles = StyleSheet.create({
     marginBottom: 16,
     color: "#1A2A42",
   },
-  row: {
-    marginBottom: 12,
-  },
-  label: {
-    fontSize: 13,
-    color: "#4A4A4A",
-    marginBottom: 2,
-  },
-  value: {
+  empty: {
     fontSize: 15,
+    color: "#4A4A4A",
+  },
+  taskCard: {
+    backgroundColor: "#FFFFFF",
+    borderRadius: 12,
+    padding: 16,
+    marginBottom: 12,
+    borderWidth: 1,
+    borderColor: "#EDEDED",
+  },
+  taskTitle: {
+    fontSize: 15,
+    fontWeight: "500",
     color: "#1A2A42",
+    marginBottom: 8,
+  },
+  taskMeta: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    gap: 6,
+  },
+  taskChip: {
+    fontSize: 12,
+    color: "#FAFAFA",
+    backgroundColor: "#5AB9A8",
+    paddingHorizontal: 10,
+    paddingVertical: 3,
+    borderRadius: 20,
+    alignSelf: 'flex-start',
   },
   error: {
     color: "red",

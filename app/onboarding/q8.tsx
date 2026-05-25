@@ -1,4 +1,5 @@
 import { useOnboarding } from '@/lib/onboarding-context';
+import { generateUserTasks } from '@/lib/generateTasks';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
@@ -14,9 +15,10 @@ export default function Q8() {
         setLoading(true);
         try {
             await saveToSupabase();
-            router.push('/placeholderDash'); //TODO: Change this to dashboard or whatever page we want to direct users to after login.
-        } catch {
-            Alert.alert('Error', 'Failed to save your answers. Please try again.');
+            await generateUserTasks(data);
+            router.replace('../placeholderDash');
+        } catch (e: any) {
+            Alert.alert('Error', e?.message ?? 'Failed to save your answers. Please try again.');
         } finally {
             setLoading(false);
         }

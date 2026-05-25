@@ -1,7 +1,7 @@
 import { supabase } from '@/lib/supabase';
 import { createContext, useContext, useState } from 'react';
 
-type OnboardingData = {
+export type OnboardingData = {
     mentalLoadFor: string[];
     hasCar: string | null;
     homeType: string | null;
@@ -40,7 +40,7 @@ export function OnboardingProvider({ children }: { children: React.ReactNode }) 
         const { data: { session } } = await supabase.auth.getSession();
         if (!session) throw new Error('No active session');
 
-        const { error } = await supabase.from('profiles').insert({
+        const { error } = await supabase.from('profiles').upsert({
             id: session.user.id,
             carries_load_for: data.mentalLoadFor,
             has_cars: data.hasCar,
