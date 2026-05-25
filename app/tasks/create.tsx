@@ -8,6 +8,7 @@ import {
   taskCreationDefaults,
   taskCreationFrequencyOptions,
 } from "@/constants/taskCreation/taskCreationOptions";
+import { supabase } from "@/lib/supabase";
 import { saveUserTask } from "@/services/taskCreation/saveUserTask";
 import type {
   AppliesTo,
@@ -19,7 +20,8 @@ import {
 } from "@react-native-community/datetimepicker";
 import { Picker } from "@react-native-picker/picker";
 import { router } from "expo-router";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+
 import {
   Alert,
   Pressable,
@@ -61,9 +63,35 @@ export default function CreateTask() {
   const [notes, setNotes] = useState("");
   const [taskNameError, setTaskNameError] = useState("");
   const [isSaving, setIsSaving] = useState(false);
-
-  const currentUserFirstName = "Sarah";
   const minimumDueDate = getTodayStart();
+
+  const [firstName, setFirstName] = useState("");
+
+  useEffect(() => {
+    async function loadFirstName() {
+      try {
+        const name = await getCurrentUserFirstName();
+        setFirstName(name);
+      } catch (error) {
+        console.error("Failed to load first name:", error);
+      }
+    }
+
+    loadFirstName();
+  }, []);
+
+  async function getCurrentUserFirstName() {
+    const {
+      data: { user },
+      error,
+    } = await supabase.auth.getUser();
+
+    if (error) {
+      throw error;
+    }
+
+    return user?.user_metadata?.first_name?.trim() ?? "";
+  }
 
   function handleOpenDatePicker() {
     const nextDate = clampDueDate(dueDate);
@@ -135,7 +163,7 @@ export default function CreateTask() {
         showsVerticalScrollIndicator={false}
       >
         {/* Intro section */}
-        <TaskCreationIntro userName={currentUserFirstName} />
+        <TaskCreationIntro userName={firstName || "there"} />
 
         {/* ------------------------ Task question section -------------------------------- */}
 
