@@ -3,10 +3,6 @@ import { useEffect } from "react";
 import { supabase } from "../lib/supabase";
 import { TaskProvider } from "../context/TaskContext";
 
-export const unstable_settings = {
-  anchor: '(tabs)',
-};
-
 export default function RootLayout() {
   const router = useRouter();
 
