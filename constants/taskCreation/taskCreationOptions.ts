@@ -1,13 +1,12 @@
 import type {
   AppliesTo,
   Frequency,
-  ReminderType,
 } from "@/types/taskCreation/taskCreationTypes";
 
-export const taskCreationFrequencyOptions: Array<{
+export const taskCreationFrequencyOptions: {
   label: string;
   value: Frequency;
-}> = [
+}[] = [
   { label: "One-off", value: "one_off" },
   { label: "Weekly", value: "weekly" },
   { label: "Monthly", value: "monthly" },
@@ -16,10 +15,10 @@ export const taskCreationFrequencyOptions: Array<{
   { label: "Annually", value: "annually" },
 ];
 
-export const taskCreationAppliesToOptions: Array<{
+export const taskCreationAppliesToOptions: {
   label: string;
   value: AppliesTo;
-}> = [
+}[] = [
   { label: "Adult", value: "adult" },
   { label: "Children", value: "children" },
   { label: "Household", value: "household" },
@@ -30,8 +29,6 @@ export const taskCreationAppliesToOptions: Array<{
 ];
 
 export const taskCreationDefaults = {
-  Default_Frequency: "one_off" as Frequency,
-  Default_Applies_To: "household" as AppliesTo,
-  // Default_Due_Date_Rule: new Date(),
-  Default_Reminder_Type: "none" as ReminderType,
+  frequency: "one_off" as Frequency,
+  appliesTo: "household" as AppliesTo,
 };

@@ -16,7 +16,7 @@ export default function Q8() {
         try {
             await saveToSupabase();
             await generateUserTasks(data);
-            router.replace('../placeholderDash');
+            router.replace('/dashboard/dashboard');
         } catch (e: any) {
             Alert.alert('Error', e?.message ?? 'Failed to save your answers. Please try again.');
         } finally {

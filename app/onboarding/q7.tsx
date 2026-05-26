@@ -1,8 +1,8 @@
+import { useOnboarding } from '@/lib/onboarding-context';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { useOnboarding } from '@/lib/onboarding-context';
 
 const OPTIONS = [
     { id: 'age_less_than_21', label: '<21 years' },
@@ -13,7 +13,6 @@ const OPTIONS = [
     { id: 'prefer_not_to_say', label: 'Prefer not to say' },
 ];
 
-// TODO: Are Icons required?
 export default function Q7() {
     const router = useRouter();
     const { data, setField } = useOnboarding();
@@ -69,9 +68,6 @@ export default function Q7() {
     );
 }
 
-// TODO: Separate this into it's own stylesheet for onboarding?
-// TODO: Add fonts/weighting according to Typography
-// TODO: Check other devices
 const styles = StyleSheet.create({
     container: {
         flex: 1,

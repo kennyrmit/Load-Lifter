@@ -5,12 +5,12 @@ import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 const OPTIONS = [
-    { id: 'me',             label: 'Me',             icon: 'person-outline' },
-    { id: 'partner',        label: 'Partner',         icon: 'heart-outline' },
-    { id: 'children',       label: 'Children',        icon: 'people-outline' },
-    { id: 'pets',           label: 'Pets',            icon: 'paw-outline' },
-    { id: 'household',      label: 'Household',       icon: 'home-outline' },
-    { id: 'ageing_parents', label: 'Ageing Parents',  icon: 'walk-outline' },
+    { id: 'me', label: 'Me' },
+    { id: 'partner', label: 'Partner' },
+    { id: 'children', label: 'Children' },
+    { id: 'pets', label: 'Pets' },
+    { id: 'household', label: 'Household' },
+    { id: 'ageing_parents', label: 'Ageing Parents' },
 ];
 
 export default function Q1() {
@@ -76,9 +76,6 @@ export default function Q1() {
     );
 }
 
-// TODO: Separate this into it's own stylesheet for onboarding?
-// TODO: Add fonts/weighting according to Typography
-// TODO: Check other devices
 const styles = StyleSheet.create({
     container: {
         flex: 1,
