@@ -137,13 +137,13 @@ export default function SettingsScreen() {
               <Ionicons name="chevron-forward" size={16} color={colors.textMuted} />
             </TouchableOpacity>
             <View style={st.divider} />
-            <TouchableOpacity style={st.infoRow} activeOpacity={0.7}>
+            <TouchableOpacity style={st.infoRow} activeOpacity={0.7} onPress={() => router.push('/dashboard/help')}>
               <View style={st.infoIconWrap}>
                 <Ionicons name="help-circle-outline" size={18} color={colors.forLater} />
               </View>
               <View style={st.infoText}>
                 <Text style={st.infoLabel}>Help & Support</Text>
-                <Text style={st.infoValue}>Get in touch with us</Text>
+                <Text style={st.infoValue}>FAQs and contact us</Text>
               </View>
               <Ionicons name="chevron-forward" size={16} color={colors.textMuted} />
             </TouchableOpacity>

@@ -4,9 +4,9 @@ import { supabase } from '../lib/supabase';
 export type QuadrantId = 'do-now' | 'plan-ahead' | 'good-to-know' | 'for-later';
 
 const DB_QUADRANT_MAP: Record<string, QuadrantId> = {
-  ongoing:   'do-now',
+  do_now:    'do-now',
   do_soon:   'plan-ahead',
-  good_tk:   'good-to-know',
+  ongoing:   'good-to-know',
   for_later: 'for-later',
 };
 
@@ -39,9 +39,14 @@ export function TaskProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     const fetchTasks = async () => {
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) return;
+
       const { data, error } = await supabase
         .from('user_tasks')
-        .select('id, title, quadrant, due_date, created_at');
+        .select('id, title, quadrant, due_date, created_at')
+        .eq('user_id', user.id)
+        .eq('is_dismissed', false);
       if (error) { console.error('Supabase fetch error:', JSON.stringify(error)); return; }
       if (!data || data.length === 0) { console.warn('user_tasks returned no rows'); return; }
       console.log('Fetched rows:', JSON.stringify(data));

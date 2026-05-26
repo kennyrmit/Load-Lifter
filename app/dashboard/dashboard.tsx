@@ -540,7 +540,7 @@ export default function DashboardScreen() {
         <View style={s.headerLeft}>
           <Text style={s.greeting}>Hi Sarah</Text>
           <Text style={s.subtitle}>
-            {activeTab === 'dashboard' ? "Let's see what needs tackling." : activeTab === 'completed' ? "Tasks you've finished." : 'Help & support.'}
+            {activeTab === 'completed' ? "Tasks you've finished." : "Let's see what needs tackling."}
           </Text>
         </View>
         <View style={s.headerRight}>
@@ -606,21 +606,14 @@ export default function DashboardScreen() {
         </View>
       )}
 
-      {activeTab === 'help' && (
-        <View style={s.helpPlaceholder}>
-          <Ionicons name="help-circle-outline" size={56} color={colors.textMuted} />
-          <Text style={s.helpText}>Help & support coming soon.</Text>
-        </View>
-      )}
-
       {/* ── Bottom Tab Bar ── */}
       <View style={s.tabBar}>
         <BottomTab icon="checkmark-circle-outline" label={'Recently\nCompleted'} isActive={activeTab === 'completed'}
           onPress={() => setActiveTab('completed')} />
         <BottomTab icon="options-outline" label={'Tailor My\nTasks'} isActive={activeTab === 'dashboard'}
           onPress={() => setActiveTab('dashboard')} />
-        <BottomTab icon="help-circle-outline" label="Help" isActive={activeTab === 'help'}
-          onPress={() => setActiveTab('help')} />
+        <BottomTab icon="help-circle-outline" label="Help" isActive={false}
+          onPress={() => router.push('/dashboard/help')} />
       </View>
 
       <AddTaskModal visible={addVisible} onClose={() => setAddVisible(false)} />
