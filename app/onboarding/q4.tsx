@@ -1,6 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
-import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useOnboarding } from '@/lib/onboarding-context';
 
@@ -20,6 +20,7 @@ export default function Q4() {
 
     return (
         <SafeAreaView style={styles.container}>
+        <ScrollView contentContainerStyle={{ paddingBottom: 32 }} showsVerticalScrollIndicator={false}>
 
         {/* Back */}
         <TouchableOpacity style={styles.backButton} onPress={() => router.back()}>
@@ -60,6 +61,7 @@ export default function Q4() {
             <Text style={styles.nextButtonText}>Next</Text>
         </TouchableOpacity>
 
+        </ScrollView>
         </SafeAreaView>
     );
 }

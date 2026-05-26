@@ -1,16 +1,16 @@
 import { useOnboarding } from '@/lib/onboarding-context';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
-import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 const OPTIONS = [
-    { id: 'me', label: 'Me' },
-    { id: 'partner', label: 'Partner' },
-    { id: 'children', label: 'Children' },
-    { id: 'pets', label: 'Pets' },
-    { id: 'household', label: 'Household' },
-    { id: 'ageing_parents', label: 'Ageing Parents' },
+    { id: 'me',             label: 'Me',             icon: 'person-outline' },
+    { id: 'partner',        label: 'Partner',        icon: 'heart-outline' },
+    { id: 'children',       label: 'Children',       icon: 'people-outline' },
+    { id: 'pets',           label: 'Pets',           icon: 'paw-outline' },
+    { id: 'household',      label: 'Household',      icon: 'home-outline' },
+    { id: 'ageing_parents', label: 'Ageing Parents', icon: 'walk-outline' },
 ];
 
 export default function Q1() {
@@ -27,7 +27,8 @@ export default function Q1() {
 
     return (
         <SafeAreaView style={styles.container}>
-        
+        <ScrollView contentContainerStyle={{ paddingBottom: 32 }} showsVerticalScrollIndicator={false}>
+
         {/* Progress */}
         <Text style={styles.progress}>Question 1 of 8</Text>
         <View style={styles.progressBarBg}>
@@ -72,6 +73,7 @@ export default function Q1() {
             <Text style={styles.nextButtonText}>Next</Text>
         </TouchableOpacity>
 
+        </ScrollView>
         </SafeAreaView>
     );
 }

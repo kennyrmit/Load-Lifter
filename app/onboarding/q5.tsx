@@ -1,7 +1,7 @@
 import { useOnboarding } from '@/lib/onboarding-context';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
-import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 const OPTIONS = [
@@ -20,7 +20,8 @@ export default function Q5() {
 
     return (
         <SafeAreaView style={styles.container}>
-        
+        <ScrollView contentContainerStyle={{ paddingBottom: 32 }} showsVerticalScrollIndicator={false}>
+
         {/* Back */}
         <TouchableOpacity style={styles.backButton} onPress={() => router.back()}>
             <Ionicons name="arrow-back" size={24} color="#1A2A42" />
@@ -60,6 +61,7 @@ export default function Q5() {
             <Text style={styles.nextButtonText}>Next</Text>
         </TouchableOpacity>
 
+        </ScrollView>
         </SafeAreaView>
     );
 }

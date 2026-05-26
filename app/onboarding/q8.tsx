@@ -3,7 +3,7 @@ import { generateUserTasks } from '@/lib/generateTasks';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
-import { ActivityIndicator, Alert, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, Alert, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 export default function Q8() {
@@ -26,6 +26,7 @@ export default function Q8() {
 
     return (
         <SafeAreaView style={styles.container}>
+        <ScrollView contentContainerStyle={{ paddingBottom: 32 }} showsVerticalScrollIndicator={false}>
 
         {/* Back */}
         <TouchableOpacity style={styles.backButton} onPress={() => router.back()}>
@@ -66,6 +67,7 @@ export default function Q8() {
             }
         </TouchableOpacity>
 
+        </ScrollView>
         </SafeAreaView>
     );
 }
