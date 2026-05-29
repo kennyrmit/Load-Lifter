@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   View, Text, SafeAreaView, ScrollView, TouchableOpacity,
   StyleSheet, Image, Alert,
@@ -6,14 +6,7 @@ import {
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { colors, fonts, spacing, radius, shadows } from '../styles/dashboardStyles';
-
-// ── Hardcoded profile data ─────────────────────────────────────────────────
-const PROFILE = {
-  name:    'Sarah',
-  email:   'sarah@email.com',
-  phone:   '+61 412 345 678',
-  address: '42 Maple Street, Fitzroy VIC 3065',
-};
+import { supabase } from '../../lib/supabase';
 
 // ── Row component ──────────────────────────────────────────────────────────
 function InfoRow({ icon, label, value }: { icon: keyof typeof Ionicons.glyphMap; label: string; value: string }) {
@@ -35,6 +28,18 @@ function InfoRow({ icon, label, value }: { icon: keyof typeof Ionicons.glyphMap;
 export default function SettingsScreen() {
   const router = useRouter();
   const [hasPhoto, setHasPhoto] = useState(false);
+  const [fullName, setFullName] = useState('');
+  const [email, setEmail] = useState('');
+
+  useEffect(() => {
+    supabase.auth.getUser().then(({ data: { user } }) => {
+      if (!user) return;
+      const first = user.user_metadata?.first_name ?? '';
+      const last  = user.user_metadata?.last_name  ?? '';
+      setFullName([first, last].filter(Boolean).join(' '));
+      setEmail(user.email ?? '');
+    });
+  }, []);
 
   const handlePhotoAction = () => {
     Alert.alert(
@@ -93,7 +98,7 @@ export default function SettingsScreen() {
             ) : (
               <View style={st.avatarPlaceholder}>
                 <Text style={st.avatarInitials}>
-                  {PROFILE.name.split(' ').map(n => n[0]).join('')}
+                  {fullName.split(' ').filter(Boolean).map((n: string) => n[0]).join('') || '?'}
                 </Text>
               </View>
             )}
@@ -102,7 +107,7 @@ export default function SettingsScreen() {
               <Ionicons name="camera" size={13} color={colors.white} />
             </View>
           </TouchableOpacity>
-          <Text style={st.avatarName}>{PROFILE.name}</Text>
+          <Text style={st.avatarName}>{fullName || '—'}</Text>
           <TouchableOpacity onPress={handlePhotoAction}>
             <Text style={st.avatarEditHint}>{hasPhoto ? 'Change or remove photo' : 'Add profile picture'}</Text>
           </TouchableOpacity>
@@ -112,13 +117,9 @@ export default function SettingsScreen() {
         <View style={st.section}>
           <Text style={st.sectionTitle}>Profile</Text>
           <View style={st.card}>
-            <InfoRow icon="person-outline"   label="Full Name"     value={PROFILE.name} />
+            <InfoRow icon="person-outline" label="Full Name" value={fullName || '—'} />
             <View style={st.divider} />
-            <InfoRow icon="mail-outline"     label="Email"         value={PROFILE.email} />
-            <View style={st.divider} />
-            <InfoRow icon="call-outline"     label="Phone Number"  value={PROFILE.phone} />
-            <View style={st.divider} />
-            <InfoRow icon="location-outline" label="Address"       value={PROFILE.address} />
+            <InfoRow icon="mail-outline"   label="Email"     value={email || '—'} />
           </View>
         </View>
 

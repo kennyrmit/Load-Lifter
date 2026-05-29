@@ -1,4 +1,5 @@
-import React, { useState, useMemo, useRef, useEffect, useCallback } from 'react';
+import React, { useState, useMemo, useRef, useEffect } from 'react';
+import { supabase } from '../../lib/supabase';
 import {
   View, Text, ScrollView, TouchableOpacity, SafeAreaView,
   Pressable, Modal, TextInput, KeyboardAvoidingView, Platform,
@@ -511,6 +512,14 @@ export default function DashboardScreen() {
   const router = useRouter();
   const { tasks, completeTask, deleteTask } = useTaskContext();
 
+  const [firstName, setFirstName] = useState('');
+
+  useEffect(() => {
+    supabase.auth.getUser().then(({ data: { user } }) => {
+      setFirstName(user?.user_metadata?.first_name?.trim() ?? '');
+    });
+  }, []);
+
   const [activeTab,     setActiveTab]     = useState<ActiveTab>('dashboard');
   const [addVisible,    setAddVisible]    = useState(false);
   const [filterVisible, setFilterVisible] = useState(false);
@@ -538,7 +547,7 @@ export default function DashboardScreen() {
       {/* ── Header (always visible) ── */}
       <View style={s.header}>
         <View style={s.headerLeft}>
-          <Text style={s.greeting}>Hi Sarah</Text>
+          <Text style={s.greeting}>Hi {firstName || 'there'}</Text>
           <Text style={s.subtitle}>
             {activeTab === 'completed' ? "Tasks you've finished." : "Let's see what needs tackling."}
           </Text>
