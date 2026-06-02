@@ -68,33 +68,16 @@ export default function CreateTask() {
   const [isSaving, setIsSaving] = useState(false);
   const minimumDueDate = getTodayStart();
 
-  const [firstName, setFirstName] = useState("");
+  const [firstName, setFirstName] = useState<string | null>(null);
 
   useEffect(() => {
     async function loadFirstName() {
-      try {
-        const name = await getCurrentUserFirstName();
-        setFirstName(name);
-      } catch (error) {
-        console.error("Failed to load first name:", error);
-      }
+      const { data: { session } } = await supabase.auth.getSession();
+      setFirstName(session?.user?.user_metadata?.first_name?.trim() ?? "");
     }
 
     loadFirstName();
   }, []);
-
-  async function getCurrentUserFirstName() {
-    const {
-      data: { user },
-      error,
-    } = await supabase.auth.getUser();
-
-    if (error) {
-      throw error;
-    }
-
-    return user?.user_metadata?.first_name?.trim() ?? "";
-  }
 
   function handleOpenDatePicker() {
     const nextDate = clampDueDate(dueDate);
@@ -172,7 +155,7 @@ export default function CreateTask() {
         showsVerticalScrollIndicator={false}
       >
         {/* Intro section */}
-        <TaskCreationIntro userName={firstName || "there"} />
+        {firstName !== null && <TaskCreationIntro userName={firstName || "there"} />}
 
         {/* ------------------------ Task question section -------------------------------- */}
 
