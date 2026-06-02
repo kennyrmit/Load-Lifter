@@ -22,6 +22,7 @@ import { Picker } from "@react-native-picker/picker";
 import { router } from "expo-router";
 import { useEffect, useState } from "react";
 
+import { Ionicons } from "@expo/vector-icons";
 import {
   Alert,
   Pressable,
@@ -158,6 +159,11 @@ export default function CreateTask() {
 
   return (
     <SafeAreaView style={styles.screen}>
+      <View style={styles.header}>
+        <Pressable onPress={() => router.back()}>
+          <Ionicons color="#5AB9A8" name="chevron-back" size={28} />
+        </Pressable>
+      </View>
       <KeyboardAwareScrollView
         contentContainerStyle={styles.formContent}
         showsVerticalScrollIndicator={false}
@@ -269,6 +275,16 @@ export default function CreateTask() {
 }
 
 const styles = StyleSheet.create({
+  header: {
+    paddingHorizontal: 16,
+    paddingVertical: 12,
+    backgroundColor: palette.background,
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.06,
+    shadowRadius: 4,
+    elevation: 3,
+  },
   screen: {
     flex: 1,
     width: "100%",
