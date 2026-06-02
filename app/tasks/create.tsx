@@ -9,6 +9,7 @@ import {
   taskCreationFrequencyOptions,
 } from "@/constants/taskCreation/taskCreationOptions";
 import { supabase } from "@/lib/supabase";
+import { useTaskContext } from "@/context/TaskContext";
 import { saveUserTask } from "@/services/taskCreation/saveUserTask";
 import type {
   AppliesTo,
@@ -35,6 +36,7 @@ import { KeyboardAwareScrollView } from "react-native-keyboard-aware-scroll-view
 import { SafeAreaView } from "react-native-safe-area-context";
 
 export default function CreateTask() {
+  const { refreshTasks } = useTaskContext();
   /* Get the start of the today */
   function getTodayStart() {
     const today = new Date();
@@ -138,6 +140,7 @@ export default function CreateTask() {
         dueDate,
         notes,
       });
+      await refreshTasks();
       resetForm();
       router.replace("/dashboard/dashboard");
     } catch (error) {

@@ -29,6 +29,7 @@ type TaskContextType = {
   deleteTask: (id: string) => void;
   completeTask: (id: string) => void;
   undoTask: (id: string) => void;
+  refreshTasks: () => Promise<void>;
 };
 
 const TaskContext = createContext<TaskContextType | null>(null);
@@ -37,34 +38,34 @@ export function TaskProvider({ children }: { children: ReactNode }) {
   const [tasks, setTasks]                   = useState<Task[]>([]);
   const [completedTasks, setCompletedTasks] = useState<CompletedTask[]>([]);
 
+  const refreshTasks = async () => {
+    const { data: { user } } = await supabase.auth.getUser();
+    if (!user) return;
+
+    const { data, error } = await supabase
+      .from('user_tasks')
+      .select('id, title, quadrant, due_date, created_at')
+      .eq('user_id', user.id)
+      .eq('is_dismissed', false);
+    if (error) { console.error('Supabase fetch error:', JSON.stringify(error)); return; }
+    if (!data || data.length === 0) { console.warn('user_tasks returned no rows'); return; }
+    console.log('Fetched rows:', JSON.stringify(data));
+    const loaded: Task[] = data
+      .filter(row => DB_QUADRANT_MAP[row.quadrant])
+      .map(row => ({
+        id:        String(row.id),
+        label:     row.title,
+        quadrant:  DB_QUADRANT_MAP[row.quadrant],
+        dueDate:   row.due_date ? new Date(row.due_date) : null,
+        createdAt: row.created_at ? new Date(row.created_at) : new Date(),
+      }));
+    setTasks(loaded);
+  };
+
   useEffect(() => {
-    const fetchTasks = async () => {
-      const { data: { user } } = await supabase.auth.getUser();
-      if (!user) return;
-
-      const { data, error } = await supabase
-        .from('user_tasks')
-        .select('id, title, quadrant, due_date, created_at')
-        .eq('user_id', user.id)
-        .eq('is_dismissed', false);
-      if (error) { console.error('Supabase fetch error:', JSON.stringify(error)); return; }
-      if (!data || data.length === 0) { console.warn('user_tasks returned no rows'); return; }
-      console.log('Fetched rows:', JSON.stringify(data));
-      const loaded: Task[] = data
-        .filter(row => DB_QUADRANT_MAP[row.quadrant])
-        .map(row => ({
-          id:        String(row.id),
-          label:     row.title,
-          quadrant:  DB_QUADRANT_MAP[row.quadrant],
-          dueDate:   row.due_date ? new Date(row.due_date) : null,
-          createdAt: row.created_at ? new Date(row.created_at) : new Date(),
-        }));
-      setTasks(loaded);
-    };
-
     const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
       if (session) {
-        fetchTasks();
+        refreshTasks();
       } else {
         setTasks([]);
       }
@@ -99,7 +100,7 @@ export function TaskProvider({ children }: { children: ReactNode }) {
   };
 
   return (
-    <TaskContext.Provider value={{ tasks, completedTasks, addTask, deleteTask, completeTask, undoTask }}>
+    <TaskContext.Provider value={{ tasks, completedTasks, addTask, deleteTask, completeTask, undoTask, refreshTasks }}>
       {children}
     </TaskContext.Provider>
   );
