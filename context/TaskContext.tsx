@@ -16,6 +16,10 @@ export type Task = {
   quadrant: QuadrantId;
   dueDate: Date | null;
   createdAt: Date;
+  notes: string | null;
+  frequency: string | null;
+  appliesTo: string | null;
+  completedAt: Date | null;
 };
 
 export type CompletedTask = Task & {
@@ -44,7 +48,7 @@ export function TaskProvider({ children }: { children: ReactNode }) {
 
     const { data, error } = await supabase
       .from('user_tasks')
-      .select('id, title, quadrant, due_date, created_at')
+      .select('id, title, quadrant, due_date, created_at, notes, frequency, applies_to, completed_at')
       .eq('user_id', user.id)
       .eq('is_dismissed', false);
     if (error) { console.error('Supabase fetch error:', JSON.stringify(error)); return; }
@@ -53,11 +57,15 @@ export function TaskProvider({ children }: { children: ReactNode }) {
     const loaded: Task[] = data
       .filter(row => DB_QUADRANT_MAP[row.quadrant])
       .map(row => ({
-        id:        String(row.id),
-        label:     row.title,
-        quadrant:  DB_QUADRANT_MAP[row.quadrant],
-        dueDate:   row.due_date ? new Date(row.due_date) : null,
-        createdAt: row.created_at ? new Date(row.created_at) : new Date(),
+        id:          String(row.id),
+        label:       row.title,
+        quadrant:    DB_QUADRANT_MAP[row.quadrant],
+        dueDate:     row.due_date     ? new Date(row.due_date)     : null,
+        createdAt:   row.created_at   ? new Date(row.created_at)   : new Date(),
+        notes:       row.notes        ?? null,
+        frequency:   row.frequency    ?? null,
+        appliesTo:   row.applies_to   ?? null,
+        completedAt: row.completed_at ? new Date(row.completed_at) : null,
       }));
     setTasks(loaded);
   };
@@ -77,6 +85,7 @@ export function TaskProvider({ children }: { children: ReactNode }) {
   const addTask = (label: string, quadrant: QuadrantId, dueDate: Date | null) => {
     setTasks(prev => [...prev, {
       id: Date.now().toString(), label, quadrant, dueDate, createdAt: new Date(),
+      notes: null, frequency: null, appliesTo: null, completedAt: null,
     }]);
   };
 
@@ -95,8 +104,8 @@ export function TaskProvider({ children }: { children: ReactNode }) {
     if (!task) return;
     setCompletedTasks(prev => prev.filter(t => t.id !== id));
     // Restore as active task (strip completedAt)
-    const { completedAt, ...restored } = task;
-    setTasks(prev => [restored, ...prev]);
+    const { completedAt: _completedAt, ...restored } = task;
+    setTasks(prev => [{ ...restored, completedAt: null }, ...prev]);
   };
 
   return (

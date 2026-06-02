@@ -353,12 +353,12 @@ function FilterModal({ visible, current, onSelect, onClose }: {
 }
 
 // ── Task chip ──────────────────────────────────────────────────────────────
-function TaskChip({ task, bgColor, highlighted, onComplete, onDelete }: {
+function TaskChip({ task, bgColor, highlighted, onComplete, onDelete, onPress }: {
   task: Task; bgColor: string; highlighted: boolean;
-  onComplete: () => void; onDelete: () => void;
+  onComplete: () => void; onDelete: () => void; onPress: () => void;
 }) {
   return (
-    <View style={[s.taskChip, { backgroundColor: bgColor }, highlighted && s.taskChipHighlighted]}>
+    <TouchableOpacity onPress={onPress} activeOpacity={0.75} style={[s.taskChip, { backgroundColor: bgColor }, highlighted && s.taskChipHighlighted]}>
       <TouchableOpacity onPress={onComplete} hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}>
         <Ionicons name="checkmark-circle-outline" size={18} color="rgba(0,0,0,0.45)" />
       </TouchableOpacity>
@@ -369,7 +369,7 @@ function TaskChip({ task, bgColor, highlighted, onComplete, onDelete }: {
       <TouchableOpacity onPress={onDelete} hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}>
         <Ionicons name="trash-outline" size={15} color="rgba(0,0,0,0.35)" />
       </TouchableOpacity>
-    </View>
+    </TouchableOpacity>
   );
 }
 
@@ -381,6 +381,7 @@ function QuadrantCard({ qid, tasks, searchQuery, onComplete, onDelete }: {
   const meta = QUADRANTS.find(q => q.id === qid)!;
   const cardTasks = tasks.filter(t => t.quadrant === qid);
   const q = searchQuery.trim().toLowerCase();
+  const router = useRouter();
 
   // Float matching tasks to top when searching
   const displayTasks = q.length > 0
@@ -406,7 +407,8 @@ function QuadrantCard({ qid, tasks, searchQuery, onComplete, onDelete }: {
             {displayTasks.map(task => (
               <TaskChip key={task.id} task={task} bgColor={meta.taskBg}
                 highlighted={q.length > 0 && task.label.toLowerCase().includes(q)}
-                onComplete={() => onComplete(task.id)} onDelete={() => onDelete(task.id)} />
+                onComplete={() => onComplete(task.id)} onDelete={() => onDelete(task.id)}
+                 onPress={() => router.push(`/view-tasks?id=${task.id}`)}/>
             ))}
           </View>
         </ScrollView>
