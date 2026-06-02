@@ -1,4 +1,4 @@
-import { StyleSheet, Platform, StatusBar } from 'react-native';
+import { StyleSheet, Platform } from 'react-native';
 
 export const colors = {
   background: '#F5F5F0',
@@ -37,7 +37,7 @@ export const shadows = {
 export const dashboardStyles = StyleSheet.create({
 
   // ── Container ──
-  safeArea:      { flex: 1, backgroundColor: colors.background, paddingTop: Platform.OS === 'android' ? (StatusBar.currentHeight ?? 24) : 0 },
+  safeArea:      { flex: 1, backgroundColor: colors.background },
   scrollContent: { flexGrow: 1, paddingBottom: spacing.xxl },
 
   // ── Header ──
@@ -80,17 +80,16 @@ export const dashboardStyles = StyleSheet.create({
   sortBadgeText: { fontSize: 11, fontWeight: '600', color: colors.white, fontFamily: fonts.bodyMedium },
 
   // ── Card grid ──
-  cardGrid: { flexDirection: 'column', paddingHorizontal: spacing.md, gap: spacing.md, marginTop: spacing.xs },
-  cardRow:  { flexDirection: 'row', gap: spacing.md },
+  cardGrid: { flex: 1, flexDirection: 'column', paddingHorizontal: spacing.md, gap: spacing.md, marginTop: spacing.xs },
+  cardRow:  { flex: 1, flexDirection: 'row', gap: spacing.md },
 
-  // Fixed height card — tasks scroll inside
+  // Cards fill available height — tasks scroll inside
   card: {
     flex: 1,
-    height: 200,                    // fixed height
     borderRadius: radius.lg,
     padding: spacing.md,
     ...shadows.card,
-    overflow: 'hidden',             // clips content cleanly
+    overflow: 'hidden',
   },
   cardInnerScroll: {
     flex: 1,
@@ -122,7 +121,7 @@ export const dashboardStyles = StyleSheet.create({
   taskChipDate: { fontSize: 10, color: colors.textOnCard, opacity: 0.65, fontFamily: fonts.body, marginTop: 1 },
 
   // ── Add button ──
-  addButtonWrapper: { paddingHorizontal: spacing.lg, marginTop: spacing.xl },
+  addButtonWrapper: { paddingHorizontal: spacing.lg, marginTop: spacing.md, marginBottom: spacing.md },
   addButton: {
     backgroundColor: colors.addButton, borderRadius: radius.full, paddingVertical: spacing.md,
     flexDirection: 'row', alignItems: 'center', justifyContent: 'center', ...shadows.button,
@@ -133,7 +132,7 @@ export const dashboardStyles = StyleSheet.create({
   tabBar: {
     flexDirection: 'row', backgroundColor: colors.tabBar,
     borderTopWidth: 1, borderTopColor: colors.tabBarBorder,
-    paddingBottom: spacing.sm, paddingTop: spacing.sm,
+    paddingTop: spacing.sm,
   },
   tabItem: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingVertical: spacing.xs, gap: 3 },
   tabLabel: { fontSize: 11, fontFamily: fonts.body, fontWeight: '500', textAlign: 'center', lineHeight: 14 },

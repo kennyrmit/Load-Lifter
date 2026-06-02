@@ -28,8 +28,8 @@ export default function ViewTasks() {
     // TODO: implement reminder/notification
   };
 
-  const markDone = () => {
-    completeTask(task.id);
+  const markDone = async () => {
+    await completeTask(task.id);
     router.back();
   };
 

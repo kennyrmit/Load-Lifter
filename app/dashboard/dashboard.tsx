@@ -1,14 +1,15 @@
 import React, { useState, useMemo, useRef, useEffect } from 'react';
 import { supabase } from '../../lib/supabase';
 import {
-  View, Text, ScrollView, TouchableOpacity, SafeAreaView,
+  View, Text, ScrollView, TouchableOpacity,
   Pressable, Modal, TextInput, KeyboardAvoidingView, Platform,
   NativeSyntheticEvent, NativeScrollEvent, FlatList, StyleSheet,
 } from 'react-native';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
-import { dashboardStyles as s, colors, fonts, spacing, radius, shadows } from '../styles/dashboardStyles';
-import { useTaskContext, QuadrantId, Task, CompletedTask } from '../../context/TaskContext';
+import { dashboardStyles as s, colors, fonts, spacing, radius } from '../styles/dashboardStyles';
+import { useTaskContext, QuadrantId, Task } from '../../context/TaskContext';
 
 // ── Quadrant metadata ──────────────────────────────────────────────────────
 const QUADRANTS = [
@@ -468,6 +469,7 @@ function CompletedPanel() {
       keyExtractor={item => item.id}
       contentContainerStyle={{ padding: spacing.lg, gap: 10 }}
       scrollEnabled
+      ListHeaderComponent={<Text style={cp.retentionNote}>Completed tasks are kept for 7 days.</Text>}
       renderItem={({ item }) => (
         <View style={cp.row}>
           <View style={[cp.circle, { backgroundColor: QUADRANT_COLORS[item.quadrant] }]}>
@@ -506,12 +508,14 @@ const cp = StyleSheet.create({
   badgeText:  { fontSize: 10, fontWeight: '600', color: colors.textPrimary, fontFamily: fonts.body },
   time:       { fontSize: 11, color: colors.textMuted, fontFamily: fonts.body },
   undoBtn:    { flexDirection: 'row', alignItems: 'center', gap: 3, paddingHorizontal: 9, paddingVertical: 5, borderRadius: radius.full, borderWidth: 1, borderColor: '#DDDDE8', backgroundColor: colors.background, marginLeft: spacing.sm, flexShrink: 0 },
-  undoText:   { fontSize: 11, fontWeight: '600', color: colors.textSecondary, fontFamily: fonts.body },
+  undoText:      { fontSize: 11, fontWeight: '600', color: colors.textSecondary, fontFamily: fonts.body },
+  retentionNote: { fontSize: 12, color: colors.textMuted, fontFamily: fonts.body, fontStyle: 'italic', textAlign: 'center', marginTop: 8 },
 });
 
 // ── Main Screen ────────────────────────────────────────────────────────────
 export default function DashboardScreen() {
   const router = useRouter();
+  const insets = useSafeAreaInsets();
   const { tasks, completeTask, deleteTask } = useTaskContext();
 
   const [firstName, setFirstName] = useState('');
@@ -544,7 +548,7 @@ export default function DashboardScreen() {
   const handleCloseSearch = () => { setSearchOpen(false); setSearchQuery(''); };
 
   return (
-    <SafeAreaView style={s.safeArea}>
+    <SafeAreaView style={s.safeArea} edges={['top', 'left', 'right']}>
 
       {/* ── Header (always visible) ── */}
       <View style={s.header}>
@@ -575,7 +579,7 @@ export default function DashboardScreen() {
 
       {/* ── Tab content ── */}
       {activeTab === 'dashboard' && (
-        <ScrollView contentContainerStyle={s.scrollContent} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
+        <View style={{ flex: 1 }}>
           {searchOpen && <SearchBar query={searchQuery} onChange={setSearchQuery} onClose={handleCloseSearch} />}
 
           <View style={s.heroSection}>
@@ -608,7 +612,7 @@ export default function DashboardScreen() {
               <Text style={s.addButtonText}>Add Task</Text>
             </TouchableOpacity>
           </View>
-        </ScrollView>
+        </View>
       )}
 
       {activeTab === 'completed' && (
@@ -618,7 +622,7 @@ export default function DashboardScreen() {
       )}
 
       {/* ── Bottom Tab Bar ── */}
-      <View style={s.tabBar}>
+      <View style={[s.tabBar, { paddingBottom: insets.bottom || spacing.sm }]}>
         <BottomTab icon="checkmark-circle-outline" label={'Recently\nCompleted'} isActive={activeTab === 'completed'}
           onPress={() => setActiveTab('completed')} />
         <BottomTab icon="options-outline" label={'Tailor My\nTasks'} isActive={activeTab === 'dashboard'}

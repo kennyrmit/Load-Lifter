@@ -31,8 +31,8 @@ type TaskContextType = {
   completedTasks: CompletedTask[];
   addTask: (label: string, quadrant: QuadrantId, dueDate: Date | null) => void;
   deleteTask: (id: string) => Promise<void>;
-  completeTask: (id: string) => void;
-  undoTask: (id: string) => void;
+  completeTask: (id: string) => Promise<void>;
+  undoTask: (id: string) => Promise<void>;
   refreshTasks: () => Promise<void>;
 };
 
@@ -46,28 +46,49 @@ export function TaskProvider({ children }: { children: ReactNode }) {
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) return;
 
+    const sevenDaysAgo = new Date();
+    sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7);
+
     const { data, error } = await supabase
       .from('user_tasks')
       .select('id, title, quadrant, due_date, created_at, notes, frequency, applies_to, completed_at')
       .eq('user_id', user.id)
-      .eq('is_dismissed', false);
+      .eq('is_dismissed', false)
+      .or(`completed_at.is.null,completed_at.gte.${sevenDaysAgo.toISOString()}`);
+
     if (error) { console.error('Supabase fetch error:', JSON.stringify(error)); return; }
-    if (!data || data.length === 0) { console.warn('user_tasks returned no rows'); return; }
-    console.log('Fetched rows:', JSON.stringify(data));
-    const loaded: Task[] = data
-      .filter(row => DB_QUADRANT_MAP[row.quadrant])
+
+    const validRows = (data ?? []).filter(row => DB_QUADRANT_MAP[row.quadrant]);
+
+    setTasks(validRows
+      .filter(row => !row.completed_at)
       .map(row => ({
         id:          String(row.id),
         label:       row.title,
         quadrant:    DB_QUADRANT_MAP[row.quadrant],
-        dueDate:     row.due_date     ? new Date(row.due_date)     : null,
-        createdAt:   row.created_at   ? new Date(row.created_at)   : new Date(),
-        notes:       row.notes        ?? null,
-        frequency:   row.frequency    ?? null,
-        appliesTo:   row.applies_to   ?? null,
-        completedAt: row.completed_at ? new Date(row.completed_at) : null,
-      }));
-    setTasks(loaded);
+        dueDate:     row.due_date   ? new Date(row.due_date)   : null,
+        createdAt:   row.created_at ? new Date(row.created_at) : new Date(),
+        notes:       row.notes      ?? null,
+        frequency:   row.frequency  ?? null,
+        appliesTo:   row.applies_to ?? null,
+        completedAt: null,
+      }))
+    );
+
+    setCompletedTasks(validRows
+      .filter(row => row.completed_at)
+      .map(row => ({
+        id:          String(row.id),
+        label:       row.title,
+        quadrant:    DB_QUADRANT_MAP[row.quadrant],
+        dueDate:     row.due_date   ? new Date(row.due_date)   : null,
+        createdAt:   row.created_at ? new Date(row.created_at) : new Date(),
+        notes:       row.notes      ?? null,
+        frequency:   row.frequency  ?? null,
+        appliesTo:   row.applies_to ?? null,
+        completedAt: new Date(row.completed_at),
+      }))
+    );
   };
 
   useEffect(() => {
@@ -98,17 +119,28 @@ export function TaskProvider({ children }: { children: ReactNode }) {
     setTasks(prev => prev.filter(t => t.id !== id));
   };
 
-  const completeTask = (id: string) => {
+  const completeTask = async (id: string) => {
     const task = tasks.find(t => t.id === id);
     if (!task) return;
+    const completedAt = new Date();
+    const { error } = await supabase
+      .from('user_tasks')
+      .update({ completed_at: completedAt.toISOString() })
+      .eq('id', id);
+    if (error) { console.error('completeTask error:', error); return; }
     setTasks(prev => prev.filter(t => t.id !== id));
-    setCompletedTasks(prev => [{ ...task, completedAt: new Date() }, ...prev]);
+    setCompletedTasks(prev => [{ ...task, completedAt }, ...prev]);
   };
 
   // Move a completed task back to the active tasks list
-  const undoTask = (id: string) => {
+  const undoTask = async (id: string) => {
     const task = completedTasks.find(t => t.id === id);
     if (!task) return;
+    const { error } = await supabase
+      .from('user_tasks')
+      .update({ completed_at: null })
+      .eq('id', id);
+    if (error) { console.error('undoTask error:', error); return; }
     setCompletedTasks(prev => prev.filter(t => t.id !== id));
     // Restore as active task (strip completedAt)
     const { completedAt: _completedAt, ...restored } = task;
