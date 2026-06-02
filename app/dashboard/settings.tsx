@@ -68,8 +68,8 @@ export default function SettingsScreen() {
         {
           text: 'Sign Out',
           style: 'destructive',
-          onPress: () => {
-            // Navigate to root — swap for your auth logout logic later
+          onPress: async () => {
+            await supabase.auth.signOut();
             router.replace('/');
           },
         },
