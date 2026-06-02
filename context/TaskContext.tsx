@@ -30,7 +30,7 @@ type TaskContextType = {
   tasks: Task[];
   completedTasks: CompletedTask[];
   addTask: (label: string, quadrant: QuadrantId, dueDate: Date | null) => void;
-  deleteTask: (id: string) => void;
+  deleteTask: (id: string) => Promise<void>;
   completeTask: (id: string) => void;
   undoTask: (id: string) => void;
   refreshTasks: () => Promise<void>;
@@ -89,7 +89,14 @@ export function TaskProvider({ children }: { children: ReactNode }) {
     }]);
   };
 
-  const deleteTask = (id: string) => setTasks(prev => prev.filter(t => t.id !== id));
+  const deleteTask = async (id: string) => {
+    const { error } = await supabase
+      .from('user_tasks')
+      .delete()
+      .eq('id', id);
+    if (error) { console.error('deleteTask error:', error); return; }
+    setTasks(prev => prev.filter(t => t.id !== id));
+  };
 
   const completeTask = (id: string) => {
     const task = tasks.find(t => t.id === id);
