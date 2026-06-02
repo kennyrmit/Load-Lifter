@@ -21,13 +21,24 @@ export default function Login() {
     }
 
     setLoading(true);
-    const { error } = await supabase.auth.signInWithPassword({ email, password });
+    const { data: signInData, error } = await supabase.auth.signInWithPassword({ email, password });
     setLoading(false);
 
     if (error) {
       setError(error.message);
     } else {
-      router.replace("/dashboard/dashboard");
+      const userId = signInData.user?.id;
+      const { data: profile } = await supabase
+        .from('profiles')
+        .select('onboarding_complete')
+        .eq('id', userId)
+        .single();
+
+      if (profile?.onboarding_complete) {
+        router.replace("/dashboard/dashboard");
+      } else {
+        router.replace("/onboarding/welcome");
+      }
     }
   };
 
