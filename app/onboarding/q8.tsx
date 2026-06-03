@@ -1,9 +1,8 @@
 import { useOnboarding } from '@/lib/onboarding-context';
-import { generateUserTasks } from '@/lib/generateTasks';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
-import { ActivityIndicator, Alert, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, Alert, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 export default function Q8() {
@@ -15,10 +14,10 @@ export default function Q8() {
         setLoading(true);
         try {
             await saveToSupabase();
-            await generateUserTasks(data);
-            router.replace('/dashboard/dashboard');
-        } catch (e: any) {
-            Alert.alert('Error', e?.message ?? 'Failed to save your answers. Please try again.');
+            //router.push('../tasks/dashboard'); //TODO: Change this to dashboard or whatever page we want to direct users to after login.
+            router.push('/personal')
+        } catch {
+            Alert.alert('Error', 'Failed to save your answers. Please try again.');
         } finally {
             setLoading(false);
         }
@@ -26,7 +25,6 @@ export default function Q8() {
 
     return (
         <SafeAreaView style={styles.container}>
-        <ScrollView contentContainerStyle={{ paddingBottom: 32 }} showsVerticalScrollIndicator={false}>
 
         {/* Back */}
         <TouchableOpacity style={styles.backButton} onPress={() => router.back()}>
@@ -67,7 +65,6 @@ export default function Q8() {
             }
         </TouchableOpacity>
 
-        </ScrollView>
         </SafeAreaView>
     );
 }
