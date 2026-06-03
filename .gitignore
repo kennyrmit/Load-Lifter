@@ -32,8 +32,12 @@ yarn-error.*
 .DS_Store
 *.pem
 
-# local env files
+# JetBrains IDEs
+.idea/
+
+# local .env files
 .env*.local
+.env
 
 # typescript
 *.tsbuildinfo
@@ -45,4 +49,4 @@ app-example
 /android
 
 #supa
-.env
+env

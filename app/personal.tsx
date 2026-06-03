@@ -15,10 +15,10 @@ export default function personal() {
                     Add names and ages so we can tailor school, health and birthday tasks.
                 </Text>
                 <View style={{ flexDirection: 'row', alignItems: 'left', justifyContent: 'left' }}>
-                    <TouchableOpacity style={[styles.button, styles.buttonGreen, {marginBottom: 15}]}>
+                    <TouchableOpacity style={[styles.button, styles.buttonGreen, {marginBottom: 15}]} onPress={() => router.push('/personalise/children')}>
                         <Text style={styles.buttonText}> Children </Text>
                     </TouchableOpacity>
-                    <Image source={{uri: "https://pics.freeicons.io/uploads/icons/png/16409949541582985683-512.png"}} style={{width: 60, height: 60, marginLeft: 20}}/>
+                    <Image source={require('../assets/images/babe.png')} style={{width: 60, height: 60, marginLeft: 20}}/>
                 </View>
             </View>
 
@@ -26,11 +26,11 @@ export default function personal() {
                 <Text style={[styles.subText, {textAlign: "center"}]}>
                     Add types and names so we can surface grooming, vet and registration reminders
                 </Text>
-                <View style={{ flexDirection: 'row', alignItems: 'left', justifyContent: 'left' }}>
-                    <TouchableOpacity style={[styles.button, styles.buttonGreen, {marginBottom: 15}]} onPress={() => router.push('/pets')}>
+                <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-start' }}>
+                    <TouchableOpacity style={[styles.button, styles.buttonGreen, {marginBottom: 15}]} onPress={() => router.push('/personalise/pets')}>
                         <Text style={styles.buttonText}> Pets </Text>
                     </TouchableOpacity>
-                    <Image source={{uri: "https://pics.freeicons.io/uploads/icons/png/8584218761644664435-512.png"}} style={{width: 60, height: 60, marginLeft: 20}}/>
+                    <Image source={require('../assets/images/dog.png')} style={{width: 60, height: 60, marginLeft: 20}}/>
                 </View>
             </View>
 
@@ -38,11 +38,11 @@ export default function personal() {
                 <Text style={[styles.subText, {textAlign: "center"}]}>
                     Add car type and registration details so we can surface servicing, insurance and registration reminders.
                 </Text>
-                <View style={{ flexDirection: 'row', alignItems: 'left', justifyContent: 'left' }}>
-                    <TouchableOpacity style={[styles.button, styles.buttonGreen, {marginBottom: 15}]} onPress={() => router.push('/cars')}>
+               <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-start' }}>
+                    <TouchableOpacity style={[styles.button, styles.buttonGreen, {marginBottom: 15}]} onPress={() => router.push('/personalise/cars')}>
                         <Text style={styles.buttonText}> Cars </Text>
                     </TouchableOpacity>
-                    <Image source={{uri: "https://pics.freeicons.io/uploads/icons/png/10320105721596026964-512.png"}} style={{width: 60, height: 60, marginLeft: 20}}/>
+                    <Image source={require('../assets/images/car.png')} style={{width: 60, height: 60, marginLeft: 20}}/>
                 </View>
             </View>
 
@@ -50,11 +50,11 @@ export default function personal() {
                 <Text style={[styles.subText, {textAlign: "center"}]}>
                     Add age so we can personalise health and relationship tasks.
                 </Text>
-                <View style={{ flexDirection: 'row', alignItems: 'left', justifyContent: 'left' }}>
-                    <TouchableOpacity style={[styles.button, styles.buttonGreen, {marginBottom: 15}]} onPress={() => router.push('/partner')}>
+                <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-start' }}>
+                    <TouchableOpacity style={[styles.button, styles.buttonGreen, {marginBottom: 15}]} onPress={() => router.push('/personalise/partner')}>
                         <Text style={styles.buttonText}> Partner </Text>
                     </TouchableOpacity>
-                    <Image source={{uri: "https://pics.freeicons.io/uploads/icons/png/326301991586787866-512.png"}} style={{width: 60, height: 60, marginLeft: 20}}/>
+                    <Image source={require('../assets/images/partner.png')} style={{width: 60, height: 60, marginLeft: 20}}/>
                 </View>
             </View>
 
@@ -62,18 +62,18 @@ export default function personal() {
                 <Text style={[styles.subText, {textAlign: "center"}]}>
                     Add names and living situations so we can support elder care, safety and health tasks.
                 </Text>
-                <View style={{ flexDirection: 'row', alignItems: 'left', justifyContent: 'left' }}>
-                    <TouchableOpacity style={[styles.button, styles.buttonGreen, {marginBottom: 15, width: 150}]} onPress={() => router.push('/ageingparents')}>
+                <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-start' }}>
+                    <TouchableOpacity style={[styles.button, styles.buttonGreen, {marginBottom: 15, width: 150}]} onPress={() => router.push('/personalise/parents')}>
                         <Text style={styles.buttonText} numberOfLines={1}> Ageing parents </Text>
                     </TouchableOpacity>
-                    <Image source={{uri: "https://pics.freeicons.io/uploads/icons/png/857844771684947811-512.png"}} style={{width: 60, height: 60, marginLeft: 20}}/>
+                    <Image source={require('../assets/images/old.png')} style={{width: 60, height: 60, marginLeft: 20}}/>
                 </View>
             </View>
 
             <Text style={[styles.boldText, {textAlign: "center", marginBottom: 20}]}> You can come back and update these at anytime. </Text>
 
             <View style={{ flexDirection: "row", justifyContent: "space-between" }}>
-                <TouchableOpacity style={[styles.button, styles.buttonBlue, { flex: 1, marginRight: 5 }]}>
+                <TouchableOpacity style={[styles.button, styles.buttonBlue, { flex: 1, marginRight: 5 }]} onPress={() => router.replace('/')}>
                     <Text style={styles.buttonText}>Next</Text>
                 </TouchableOpacity>
 
