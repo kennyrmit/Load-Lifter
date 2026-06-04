@@ -1,7 +1,7 @@
 import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
 import { useState } from "react";
-import { Image, Linking, Text, TextInput, TouchableOpacity, View } from "react-native";
+import { Image, Linking, ScrollView, Text, TextInput, TouchableOpacity, View } from "react-native";
 import { supabase } from "../lib/supabase";
 import { styles } from "./styles/index.styles";
 
@@ -67,119 +67,128 @@ export default function SignUp() {
   };
 
   return (
-    <View style={styles.container}>
+    <View style={{ flex: 1, backgroundColor: "#FAFAFA" }}>
       <TouchableOpacity onPress={() => router.back()} style={{ position: "absolute", top: 48, left: 16, zIndex: 10 }}>
         <Ionicons name="chevron-back" size={28} color="#5AB9A8" />
       </TouchableOpacity>
-      <View style={styles.cornerlogo}>
-        <Image
-          source={require("../assets/images/Load Lifter colour_full.png")}
-          style={styles.miniLogo}
-        />
-        <Text style={{ fontSize: 40, fontWeight: "bold", paddingRight: 5 }}> Sign Up</Text>
-      </View>
 
-      <View style={styles.spacerSmall} />
-
-      <View style={{ width: 300 }}>
-        <View style={styles.inputRow}>
-          <Text style={styles.inputLabel}>First Name</Text>
-          <TextInput
-            placeholder="Enter first name"
-            placeholderTextColor="#999"
-            value={firstName}
-            onChangeText={setFirstName}
-            style={styles.inputCompact}
+      <ScrollView
+        style={{ flex: 1 }}
+        contentContainerStyle={{ alignItems: "center", paddingTop: 80, paddingBottom: 16, paddingHorizontal: 24 }}
+        showsVerticalScrollIndicator={false}
+        keyboardShouldPersistTaps="handled"
+      >
+        <View style={styles.cornerlogo}>
+          <Image
+            source={require("../assets/images/Load Lifter colour_full.png")}
+            style={styles.miniLogo}
           />
-        </View>
-        <View style={styles.inputRow}>
-          <Text style={styles.inputLabel}>Last Name</Text>
-          <TextInput
-            placeholder="Enter last name"
-            placeholderTextColor="#999"
-            value={lastName}
-            onChangeText={setLastName}
-            style={styles.inputCompact}
-          />
-        </View>
-        <View style={styles.inputRow}>
-          <Text style={styles.inputLabel}>Email address</Text>
-          <TextInput
-            placeholder="Enter email address"
-            placeholderTextColor="#999"
-            value={email}
-            onChangeText={setEmail}
-            autoCapitalize="none"
-            keyboardType="email-address"
-            style={styles.inputCompact}
-          />
-        </View>
-        <View style={styles.inputRow}>
-          <Text style={styles.inputLabel}>Password</Text>
-          <TextInput
-            placeholder="Enter password"
-            placeholderTextColor="#999"
-            value={password}
-            onChangeText={setPassword}
-            secureTextEntry
-            style={styles.inputCompact}
-          />
-        </View>
-        <View style={styles.inputRow}>
-          <Text style={styles.inputLabel}>Confirm</Text>
-          <TextInput
-            placeholder="Confirm password"
-            placeholderTextColor="#999"
-            value={confirmPassword}
-            onChangeText={setConfirmPassword}
-            secureTextEntry
-            style={styles.inputCompact}
-          />
+          <Text style={{ fontSize: 40, fontWeight: "bold", paddingRight: 5 }}> Sign Up</Text>
         </View>
 
-        <TouchableOpacity
-          onPress={() => setAgreed(!agreed)}
-          style={{ flexDirection: "row", alignItems: "center", marginTop: 16, gap: 8 }}
-          activeOpacity={0.7}
-        >
-          <Ionicons
-            name={agreed ? "checkbox" : "square-outline"}
-            size={22}
-            color="#5AB9A8"
-          />
-          <Text style={{ fontSize: 13, color: "#444", flexShrink: 1 }}>
-            I agree to the{" "}
-            <Text
-              style={{ color: "#5AB9A8", textDecorationLine: "underline" }}
-              onPress={() => Linking.openURL(TERMS_URL)}
-            >
-              Terms of Service
+        <View style={styles.spacerSmall} />
+
+        <View style={{ width: 300 }}>
+          <View style={styles.inputRow}>
+            <Text style={styles.inputLabel}>First Name</Text>
+            <TextInput
+              placeholder="Enter first name"
+              placeholderTextColor="#999"
+              value={firstName}
+              onChangeText={setFirstName}
+              style={styles.inputCompact}
+            />
+          </View>
+          <View style={styles.inputRow}>
+            <Text style={styles.inputLabel}>Last Name</Text>
+            <TextInput
+              placeholder="Enter last name"
+              placeholderTextColor="#999"
+              value={lastName}
+              onChangeText={setLastName}
+              style={styles.inputCompact}
+            />
+          </View>
+          <View style={styles.inputRow}>
+            <Text style={styles.inputLabel}>Email address</Text>
+            <TextInput
+              placeholder="Enter email address"
+              placeholderTextColor="#999"
+              value={email}
+              onChangeText={setEmail}
+              autoCapitalize="none"
+              keyboardType="email-address"
+              style={styles.inputCompact}
+            />
+          </View>
+          <View style={styles.inputRow}>
+            <Text style={styles.inputLabel}>Password</Text>
+            <TextInput
+              placeholder="Enter password"
+              placeholderTextColor="#999"
+              value={password}
+              onChangeText={setPassword}
+              secureTextEntry
+              style={styles.inputCompact}
+            />
+          </View>
+          <View style={styles.inputRow}>
+            <Text style={styles.inputLabel}>Confirm</Text>
+            <TextInput
+              placeholder="Confirm password"
+              placeholderTextColor="#999"
+              value={confirmPassword}
+              onChangeText={setConfirmPassword}
+              secureTextEntry
+              style={styles.inputCompact}
+            />
+          </View>
+
+          <TouchableOpacity
+            onPress={() => setAgreed(!agreed)}
+            style={{ flexDirection: "row", alignItems: "center", marginTop: 16, gap: 8 }}
+            activeOpacity={0.7}
+          >
+            <Ionicons
+              name={agreed ? "checkbox" : "square-outline"}
+              size={22}
+              color="#5AB9A8"
+            />
+            <Text style={{ fontSize: 13, color: "#444", flexShrink: 1 }}>
+              I agree to the{" "}
+              <Text
+                style={{ color: "#5AB9A8", textDecorationLine: "underline" }}
+                onPress={() => Linking.openURL(TERMS_URL)}
+              >
+                Terms of Service
+              </Text>
+              {" "}and{" "}
+              <Text
+                style={{ color: "#5AB9A8", textDecorationLine: "underline" }}
+                onPress={() => Linking.openURL(PRIVACY_URL)}
+              >
+                Privacy Policy
+              </Text>
             </Text>
-            {" "}and{" "}
-            <Text
-              style={{ color: "#5AB9A8", textDecorationLine: "underline" }}
-              onPress={() => Linking.openURL(PRIVACY_URL)}
-            >
-              Privacy Policy
-            </Text>
-          </Text>
-        </TouchableOpacity>
-
-        {error ? <Text style={styles.errorText}>{error}</Text> : null}
-
-        <View style={styles.buttonWrapper}>
-          <TouchableOpacity activeOpacity={0.9} style={styles.primaryButton} onPress={handleSignUp} disabled={loading}>
-            <Text style={styles.primaryButtonText}>{loading ? "Signing up..." : "Sign Up"}</Text>
           </TouchableOpacity>
+
+          {error ? <Text style={styles.errorText}>{error}</Text> : null}
+
+          <View style={styles.buttonWrapper}>
+            <TouchableOpacity activeOpacity={0.9} style={styles.primaryButton} onPress={handleSignUp} disabled={loading}>
+              <Text style={styles.primaryButtonText}>{loading ? "Signing up..." : "Sign Up"}</Text>
+            </TouchableOpacity>
+          </View>
         </View>
-      </View>
 
-      <View style={styles.footer}>
-        <Text>Forgot your username or password?</Text>
-        <Text>Tap here to reset.</Text>
-      </View>
+        <View style={styles.footer}>
+          <Text>Forgot your username or password?</Text>
+          <Text>Tap here to reset.</Text>
+        </View>
 
-      <View style={styles.spacerLarge2} />
+        <View style={styles.spacerLarge2} />
+        <Text style={styles.footerText}>T&Cs associated with signing up.</Text>
+      </ScrollView>
     </View>
   );
 }

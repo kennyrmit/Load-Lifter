@@ -68,12 +68,13 @@ export default function Q1() {
             ))}
         </View>
 
-        {/* Next */}
-        <TouchableOpacity style={styles.nextButton} onPress={() => router.push('/onboarding/q2')}>
-            <Text style={styles.nextButtonText}>Next</Text>
-        </TouchableOpacity>
-
         </ScrollView>
+
+        <View style={styles.buttonContainer}>
+            <TouchableOpacity style={styles.nextButton} onPress={() => router.push('/onboarding/q2')}>
+                <Text style={styles.nextButtonText}>Next</Text>
+            </TouchableOpacity>
+        </View>
         </SafeAreaView>
     );
 }
@@ -146,13 +147,19 @@ const styles = StyleSheet.create({
     optionTextSelected: {
         color: '#FAFAFA',
     },
+    buttonContainer: {
+        paddingHorizontal: 24,
+        paddingTop: 12,
+        paddingBottom: 0,
+        marginHorizontal: -24,
+        borderTopWidth: 1,
+        borderTopColor: '#C8C8C8',
+    },
     nextButton: {
         backgroundColor: '#1A2A42',
         paddingVertical: 18,
         borderRadius: 20,
         alignItems: 'center',
-        alignSelf: 'center',
-        width: '90%',
     },
     nextButtonText: {
         color: '#FAFAFA',
