@@ -9,9 +9,9 @@ type PersonaliseScreenLayoutProps = {
   intro: string;
   footerText: string;
   nextButtonText: string;
-  skipButtonText: string;
+  skipButtonText?: string;
   onNext: () => void;
-  onSkip: () => void;
+  onSkip?: () => void;
   children: React.ReactNode;
 };
 
@@ -27,6 +27,7 @@ export function PersonaliseScreenLayout({
 }: PersonaliseScreenLayoutProps) {
   return (
     <SafeAreaView style={formStyles.safeArea}>
+      <View style={{ borderBottomWidth: 1, borderBottomColor: '#C8C8C8', marginHorizontal: -24 }} />
       <ScrollView
         contentContainerStyle={formStyles.content}
         keyboardShouldPersistTaps="handled"
@@ -38,16 +39,15 @@ export function PersonaliseScreenLayout({
           {/* Form content */}
           {children}
         </View>
-
-        {/* Action footer */}
-        <ActionFooter
-          footerText={footerText}
-          nextButtonText={nextButtonText}
-          skipButtonText={skipButtonText}
-          onNext={onNext}
-          onSkip={onSkip}
-        />
       </ScrollView>
+
+      <ActionFooter
+        footerText={footerText}
+        nextButtonText={nextButtonText}
+        skipButtonText={skipButtonText}
+        onNext={onNext}
+        onSkip={onSkip}
+      />
     </SafeAreaView>
   );
 }

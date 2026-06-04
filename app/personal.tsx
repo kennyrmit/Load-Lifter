@@ -71,9 +71,7 @@ export default function Personal() {
       intro="Add names, ages and household details so your task list reflects your real life, not someone else's. Tap a category below to personalise your setup."
       footerText="You can come back and update these at any time."
       nextButtonText="Next"
-      skipButtonText="Skip for now"
       onNext={handleFinish}
-      onSkip={handleFinish}
     >
       <View style={styles.categoriesList}>
         {categories.map((category) => (

@@ -4,10 +4,10 @@ import { Pressable, StyleSheet, Text, View } from "react-native";
 
 type ActionFooterProps = {
   nextButtonText: string;
-  skipButtonText: string;
+  skipButtonText?: string;
   footerText: string;
   onNext: () => void;
-  onSkip: () => void;
+  onSkip?: () => void;
 };
 
 export function ActionFooter({
@@ -24,9 +24,11 @@ export function ActionFooter({
         <Pressable style={styles.nextButton} onPress={onNext}>
           <Text style={styles.buttonText}>{nextButtonText}</Text>
         </Pressable>
-        <Pressable style={styles.skipButton} onPress={onSkip}>
-          <Text style={styles.buttonText}>{skipButtonText}</Text>
-        </Pressable>
+        {skipButtonText && onSkip && (
+          <Pressable style={styles.skipButton} onPress={onSkip}>
+            <Text style={styles.buttonText}>{skipButtonText}</Text>
+          </Pressable>
+        )}
       </View>
     </View>
   );
@@ -34,9 +36,14 @@ export function ActionFooter({
 
 const styles = StyleSheet.create({
   container: {
-    marginTop: 30,
-    marginBottom: 10,
-    gap: 20,
+    gap: 12,
+    marginHorizontal: -24,
+    paddingHorizontal: 24,
+    paddingTop: 12,
+    paddingBottom: 8,
+    backgroundColor: palette.surface,
+    borderTopWidth: 1,
+    borderTopColor: "#C8C8C8",
   },
   footer: {
     fontFamily: fonts.semibold,
@@ -47,7 +54,8 @@ const styles = StyleSheet.create({
   buttonsContainer: {
     flexDirection: "row",
     justifyContent: "space-between",
-    width: "100%",
+    width: "90%",
+    alignSelf: "center",
     gap: 18,
   },
   nextButton: {
