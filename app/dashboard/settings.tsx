@@ -1,15 +1,15 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import {
   View, Text, SafeAreaView, ScrollView, TouchableOpacity,
-  StyleSheet, Image, Alert,
+  StyleSheet, Alert,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { useRouter } from 'expo-router';
+import { useRouter, useFocusEffect } from 'expo-router';
 import { colors, fonts, spacing, radius, shadows } from '../styles/dashboardStyles';
 import { supabase } from '../../lib/supabase';
 
 // ── Row component ──────────────────────────────────────────────────────────
-function InfoRow({ icon, label, value }: { icon: keyof typeof Ionicons.glyphMap; label: string; value: string }) {
+function InfoRow({ icon, label, value, showChevron }: { icon: keyof typeof Ionicons.glyphMap; label: string; value: string; showChevron?: boolean }) {
   return (
     <View style={st.infoRow}>
       <View style={st.infoIconWrap}>
@@ -19,7 +19,7 @@ function InfoRow({ icon, label, value }: { icon: keyof typeof Ionicons.glyphMap;
         <Text style={st.infoLabel}>{label}</Text>
         <Text style={st.infoValue}>{value}</Text>
       </View>
-      <Ionicons name="chevron-forward" size={16} color={colors.textMuted} />
+      {showChevron && <Ionicons name="chevron-forward" size={16} color={colors.textMuted} />}
     </View>
   );
 }
@@ -27,37 +27,20 @@ function InfoRow({ icon, label, value }: { icon: keyof typeof Ionicons.glyphMap;
 // ── Screen ─────────────────────────────────────────────────────────────────
 export default function SettingsScreen() {
   const router = useRouter();
-  const [hasPhoto, setHasPhoto] = useState(false);
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
 
-  useEffect(() => {
-    supabase.auth.getUser().then(({ data: { user } }) => {
-      if (!user) return;
-      const first = user.user_metadata?.first_name ?? '';
-      const last  = user.user_metadata?.last_name  ?? '';
-      setFullName([first, last].filter(Boolean).join(' '));
-      setEmail(user.email ?? '');
-    });
-  }, []);
-
-  const handlePhotoAction = () => {
-    Alert.alert(
-      'Profile Picture',
-      hasPhoto ? 'What would you like to do?' : 'Add a profile picture',
-      hasPhoto
-        ? [
-            { text: 'Change Photo',  onPress: () => Alert.alert('Coming soon', 'Photo upload will be available once camera permissions are set up.') },
-            { text: 'Remove Photo',  onPress: () => setHasPhoto(false), style: 'destructive' },
-            { text: 'Cancel', style: 'cancel' },
-          ]
-        : [
-            { text: 'Choose from Library', onPress: () => Alert.alert('Coming soon', 'Photo upload will be available once camera permissions are set up.') },
-            { text: 'Take Photo',           onPress: () => Alert.alert('Coming soon', 'Camera access will be set up in a future iteration.') },
-            { text: 'Cancel', style: 'cancel' },
-          ],
-    );
-  };
+  useFocusEffect(
+    React.useCallback(() => {
+      supabase.auth.getSession().then(({ data: { session } }) => {
+        if (!session) return;
+        const first = session.user.user_metadata?.first_name ?? '';
+        const last  = session.user.user_metadata?.last_name  ?? '';
+        setFullName([first, last].filter(Boolean).join(' '));
+        setEmail(session.user.email ?? '');
+      });
+    }, [])
+  );
 
   const handleSignOut = () => {
     Alert.alert(
@@ -92,32 +75,26 @@ export default function SettingsScreen() {
 
         {/* ── Profile picture ── */}
         <View style={st.avatarSection}>
-          <TouchableOpacity style={st.avatarWrap} onPress={handlePhotoAction} activeOpacity={0.8}>
-            {hasPhoto ? (
-              <Image source={{ uri: 'https://i.pravatar.cc/150?img=47' }} style={st.avatarImg} />
-            ) : (
+            <View style={st.avatarWrap}>
               <View style={st.avatarPlaceholder}>
                 <Text style={st.avatarInitials}>
                   {fullName.split(' ').filter(Boolean).map((n: string) => n[0]).join('') || '?'}
                 </Text>
               </View>
-            )}
-            {/* Camera badge */}
-            <View style={st.cameraBadge}>
-              <Ionicons name="camera" size={13} color={colors.white} />
             </View>
-          </TouchableOpacity>
           <Text style={st.avatarName}>{fullName || '—'}</Text>
-          <TouchableOpacity onPress={handlePhotoAction}>
-            <Text style={st.avatarEditHint}>{hasPhoto ? 'Change or remove photo' : 'Add profile picture'}</Text>
-          </TouchableOpacity>
         </View>
 
         {/* ── Profile details ── */}
         <View style={st.section}>
           <Text style={st.sectionTitle}>Profile</Text>
           <View style={st.card}>
-            <InfoRow icon="person-outline" label="Full Name" value={fullName || '—'} />
+            <TouchableOpacity onPress={() => {
+              const [first = '', last = ''] = fullName.split(' ');
+              router.push(`/dashboard/edit-name?firstName=${encodeURIComponent(first)}&lastName=${encodeURIComponent(last)}`);
+            }} activeOpacity={0.7}>
+              <InfoRow icon="person-outline" label="Full Name" value={fullName || '—'} showChevron />
+            </TouchableOpacity>
             <View style={st.divider} />
             <InfoRow icon="mail-outline"   label="Email"     value={email || '—'} />
           </View>
@@ -127,16 +104,16 @@ export default function SettingsScreen() {
         <View style={st.section}>
           <Text style={st.sectionTitle}>Preferences</Text>
           <View style={st.card}>
-            <TouchableOpacity style={st.infoRow} activeOpacity={0.7}>
+            <View style={[st.infoRow, { opacity: 0.45 }]}>
               <View style={st.infoIconWrap}>
                 <Ionicons name="notifications-outline" size={18} color={colors.doNow} />
               </View>
               <View style={st.infoText}>
-                <Text style={st.infoLabel}>Notifications</Text>
-                <Text style={st.infoValue}>Manage reminders</Text>
+                <Text style={[st.infoLabel, { textDecorationLine: 'line-through' }]}>Notifications</Text>
+                <Text style={[st.infoValue, { textDecorationLine: 'line-through' }]}>Manage reminders</Text>
               </View>
-              <Ionicons name="chevron-forward" size={16} color={colors.textMuted} />
-            </TouchableOpacity>
+              <Text style={{ fontSize: 11, color: colors.textMuted, fontFamily: fonts.body, fontStyle: 'italic' }}>Coming soon</Text>
+            </View>
             <View style={st.divider} />
             <TouchableOpacity style={st.infoRow} activeOpacity={0.7} onPress={() => router.push('/dashboard/help')}>
               <View style={st.infoIconWrap}>
