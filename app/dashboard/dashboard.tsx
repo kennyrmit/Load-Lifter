@@ -8,7 +8,7 @@ import {
 } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
-import { useRouter } from 'expo-router';
+import { useRouter, useFocusEffect } from 'expo-router';
 import { dashboardStyles as s, colors, fonts, spacing, radius } from '../styles/dashboardStyles';
 import { useTaskContext, QuadrantId, Task } from '../../context/TaskContext';
 
@@ -559,10 +559,15 @@ export default function DashboardScreen() {
 
   useEffect(() => {
     refreshTasks();
-    supabase.auth.getUser().then(({ data: { user } }) => {
-      setFirstName(user?.user_metadata?.first_name?.trim() ?? '');
-    });
   }, []);
+
+  useFocusEffect(
+    React.useCallback(() => {
+      supabase.auth.getSession().then(({ data: { session } }) => {
+        setFirstName(session?.user?.user_metadata?.first_name?.trim() ?? '');
+      });
+    }, [])
+  );
 
   const [activeTab,     setActiveTab]     = useState<ActiveTab>('dashboard');
   const [addVisible,    setAddVisible]    = useState(false);
