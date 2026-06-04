@@ -6,12 +6,13 @@ export const formStyles = StyleSheet.create({
   safeArea: {
     flex: 1,
     backgroundColor: palette.background,
-    paddingTop: 30,
+    paddingTop: 10,
     paddingHorizontal: 24,
   },
   content: {
     flexGrow: 1,
     justifyContent: "space-between",
+    paddingTop: 30,
     paddingBottom: 32,
   },
   formBody: {

@@ -4,6 +4,7 @@ import { palette } from "@/constants/palette";
 import { router } from "expo-router";
 import { Alert, Image, Pressable, StyleSheet, Text, View } from "react-native";
 import { supabase } from "@/lib/supabase";
+import { generateTasksForUser } from "@/lib/generateTasks";
 
 type Category = {
   label: string;
@@ -45,23 +46,25 @@ const categories: Category[] = [
   },
 ];
 
-async function finishOnboarding() {
+async function finishOnboarding(): Promise<string> {
   const { data: { session } } = await supabase.auth.getSession();
-  if (!session) return;
+  if (!session) throw new Error('No active session');
   const { error } = await supabase
     .from('profiles')
     .update({ onboarding_complete: true })
     .eq('id', session.user.id);
   if (error) throw error;
+  return session.user.id;
 }
 
 export default function Personal() {
   const handleFinish = async () => {
     try {
-      await finishOnboarding();
+      const userId = await finishOnboarding();
+      await generateTasksForUser(userId);
       router.replace("/dashboard/dashboard");
-    } catch {
-      Alert.alert("Error", "Something went wrong. Please try again.");
+    } catch (e: any) {
+      Alert.alert("Error", e?.message ?? "Something went wrong. Please try again.");
     }
   };
 

@@ -62,3 +62,71 @@ export async function generateUserTasks(data: OnboardingData): Promise<void> {
 
     if (insertError) throw insertError;
 }
+
+export async function generateTasksForUser(userId: string): Promise<void> {
+    const { data: profile, error: profileError } = await supabase
+        .from('profiles')
+        .select('*')
+        .eq('id', userId)
+        .single();
+
+    if (profileError || !profile) throw new Error('No profile found for user');
+
+    const { data: allTasks, error: tasksError } = await supabase
+        .from('task_library')
+        .select('*');
+
+    if (tasksError) throw tasksError;
+    if (!allTasks || allTasks.length === 0) return;
+
+    const hasChildren = profile.carries_load_for?.includes('children');
+    const hasPets     = profile.carries_load_for?.includes('pets');
+    const hasAgeing   = profile.carries_load_for?.includes('ageing_parents');
+    const hasCars     = profile.has_cars !== 'no';
+    const isHomeowner = profile.owns_or_rents === 'own';
+    const isRenter    = profile.owns_or_rents === 'rent';
+    const hasPool     = profile.home_type === 'house_with_pool';
+    const isUnit      = profile.home_type === 'unit';
+    const isFemale    = profile.gender === 'female';
+    const isMale      = profile.gender === 'male';
+
+    const matchingTasks = allTasks.filter((task: any) => {
+        if (task.always_show)                               return true;
+        if (task.show_if_children        && hasChildren)   return true;
+        if (task.show_if_pets            && hasPets)       return true;
+        if (task.show_if_cars            && hasCars)       return true;
+        if (task.show_if_homeowner       && isHomeowner)   return true;
+        if (task.show_if_renter          && isRenter)      return true;
+        if (task.show_if_pool            && hasPool)       return true;
+        if (task.show_if_ageing_parents  && hasAgeing)     return true;
+        if (task.show_if_female          && isFemale)      return true;
+        if (task.show_if_male            && isMale)        return true;
+        if (task.show_if_unitowner       && isUnit && isHomeowner) return true;
+        return false;
+    });
+
+    const { data: existingTasks } = await supabase
+        .from('user_tasks')
+        .select('library_task_id')
+        .eq('user_id', userId);
+
+    const existingIds = new Set(existingTasks?.map((t: any) => t.library_task_id) ?? []);
+
+    const toInsert = matchingTasks
+        .filter((task: any) => !existingIds.has(task.task_id))
+        .map((task: any) => ({
+            user_id: userId,
+            library_task_id: task.task_id,
+            title: task.task_name,
+            category_name: task.category_name,
+            quadrant: task.quadrant,
+            frequency: task.default_frequency,
+            applies_to: task.applies_to,
+            notes: task.notes_default ?? null,
+        }));
+
+    if (toInsert.length === 0) return;
+
+    const { error: insertError } = await supabase.from('user_tasks').insert(toInsert);
+    if (insertError) throw insertError;
+}
