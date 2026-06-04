@@ -4,12 +4,17 @@ import {
   View, Text, ScrollView, TouchableOpacity, ActivityIndicator,
   Pressable, Modal, TextInput, KeyboardAvoidingView, Platform,
   NativeSyntheticEvent, NativeScrollEvent, FlatList, StyleSheet,
+  LayoutAnimation, UIManager, Alert,
 } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { dashboardStyles as s, colors, fonts, spacing, radius } from '../styles/dashboardStyles';
 import { useTaskContext, QuadrantId, Task } from '../../context/TaskContext';
+
+if (Platform.OS === 'android') {
+  UIManager.setLayoutAnimationEnabledExperimental?.(true);
+}
 
 // ── Quadrant metadata ──────────────────────────────────────────────────────
 const QUADRANTS = [
@@ -27,7 +32,7 @@ const QUADRANT_LABELS: Record<QuadrantId, string> = {
   'good-to-know': 'Good to Know', 'for-later': 'For Later',
 };
 type SortMode = 'recent' | 'urgent' | 'alpha';
-type ActiveTab = 'dashboard' | 'completed' | 'help';
+type ActiveTab = 'dashboard' | 'completed' | 'tailor' | 'help';
 
 // ── Helpers ────────────────────────────────────────────────────────────────
 function formatDue(date: Date | null): string {
@@ -367,7 +372,19 @@ function TaskChip({ task, bgColor, highlighted, onComplete, onDelete, onPress }:
         <Text style={s.taskChipText} numberOfLines={2}>{task.label}</Text>
         {task.dueDate && <Text style={s.taskChipDate}><Ionicons name="time-outline" size={10} /> {formatDue(task.dueDate)}</Text>}
       </View>
-      <TouchableOpacity onPress={onDelete} hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}>
+      <TouchableOpacity
+        onPress={() =>
+          Alert.alert(
+            'Delete task?',
+            `"${task.label}" will be permanently removed.`,
+            [
+              { text: 'Cancel', style: 'cancel' },
+              { text: 'Delete', style: 'destructive', onPress: onDelete },
+            ]
+          )
+        }
+        hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}
+      >
         <Ionicons name="trash-outline" size={15} color="rgba(0,0,0,0.35)" />
       </TouchableOpacity>
     </TouchableOpacity>
@@ -375,9 +392,10 @@ function TaskChip({ task, bgColor, highlighted, onComplete, onDelete, onPress }:
 }
 
 // ── Quadrant card — fixed height + internal scroll ─────────────────────────
-function QuadrantCard({ qid, tasks, searchQuery, onComplete, onDelete }: {
+function QuadrantCard({ qid, tasks, searchQuery, onComplete, onDelete, isExpanded, onExpand, onCollapse }: {
   qid: QuadrantId; tasks: Task[]; searchQuery: string;
   onComplete: (id: string) => void; onDelete: (id: string) => void;
+  isExpanded: boolean; onExpand: () => void; onCollapse: () => void;
 }) {
   const meta = QUADRANTS.find(q => q.id === qid)!;
   const cardTasks = tasks.filter(t => t.quadrant === qid);
@@ -395,9 +413,28 @@ function QuadrantCard({ qid, tasks, searchQuery, onComplete, onDelete }: {
 
   return (
     <View style={[s.card, meta.cardStyle]}>
-      <Text style={s.cardTitle}>{meta.title}</Text>
+      <TouchableOpacity
+        style={s.cardHeader}
+        onPress={isExpanded ? onCollapse : onExpand}
+        activeOpacity={0.7}
+      >
+        <Text style={s.cardTitle}>{meta.title}</Text>
+        <View>
+          <Ionicons
+            name={isExpanded ? 'contract-outline' : 'expand-outline'}
+            size={16}
+            color="rgba(0,0,0,0.35)"
+          />
+        </View>
+      </TouchableOpacity>
       {displayTasks.length === 0 ? (
-        <Text style={s.cardDescription}>{meta.description}</Text>
+        <TouchableOpacity
+          onPress={isExpanded ? onCollapse : onExpand}
+          activeOpacity={0.7}
+          style={{ flex: 1 }}
+        >
+          <Text style={s.cardDescription}>{meta.description}</Text>
+        </TouchableOpacity>
       ) : (
         <ScrollView
           style={s.cardInnerScroll}
@@ -533,6 +570,22 @@ export default function DashboardScreen() {
   const [searchOpen,    setSearchOpen]    = useState(false);
   const [searchQuery,   setSearchQuery]   = useState('');
   const [sortMode,      setSortMode]      = useState<SortMode>('recent');
+  const [expandedQuadrant, setExpandedQuadrant] = useState<QuadrantId | null>(null);
+
+  const quadrantAnim = {
+    duration: 280,
+    create: { type: LayoutAnimation.Types.easeInEaseOut, property: LayoutAnimation.Properties.opacity },
+    update: { type: LayoutAnimation.Types.easeInEaseOut },
+    delete: { type: LayoutAnimation.Types.easeInEaseOut, property: LayoutAnimation.Properties.opacity },
+  };
+  const expandQuadrant = (qid: QuadrantId) => {
+    LayoutAnimation.configureNext(quadrantAnim);
+    setExpandedQuadrant(qid);
+  };
+  const collapseQuadrant = () => {
+    LayoutAnimation.configureNext(quadrantAnim);
+    setExpandedQuadrant(null);
+  };
 
   const sortedTasks = useMemo(() => {
     const copy = [...tasks];
@@ -556,7 +609,7 @@ export default function DashboardScreen() {
         <View style={s.headerLeft}>
           <Text style={s.greeting}>Hi {firstName || 'there'}</Text>
           <Text style={s.subtitle}>
-            {activeTab === 'completed' ? "Tasks you've finished." : "Let's see what needs tackling."}
+            {activeTab === 'completed' ? "Tasks you've finished." : activeTab === 'tailor' ? "Personalise your task list." : "Let's see what needs tackling."}
           </Text>
         </View>
         <View style={s.headerRight}>
@@ -602,14 +655,29 @@ export default function DashboardScreen() {
             </View>
           ) : (
             <View style={s.cardGrid}>
-              <View style={s.cardRow}>
-                <QuadrantCard qid="do-now"       tasks={sortedTasks} searchQuery={searchQuery} onComplete={completeTask} onDelete={deleteTask} />
-                <QuadrantCard qid="plan-ahead"   tasks={sortedTasks} searchQuery={searchQuery} onComplete={completeTask} onDelete={deleteTask} />
-              </View>
-              <View style={s.cardRow}>
-                <QuadrantCard qid="good-to-know" tasks={sortedTasks} searchQuery={searchQuery} onComplete={completeTask} onDelete={deleteTask} />
-                <QuadrantCard qid="for-later"    tasks={sortedTasks} searchQuery={searchQuery} onComplete={completeTask} onDelete={deleteTask} />
-              </View>
+              {expandedQuadrant ? (
+                <QuadrantCard
+                  qid={expandedQuadrant}
+                  tasks={sortedTasks}
+                  searchQuery={searchQuery}
+                  onComplete={completeTask}
+                  onDelete={deleteTask}
+                  isExpanded={true}
+                  onExpand={() => {}}
+                  onCollapse={collapseQuadrant}
+                />
+              ) : (
+                <>
+                  <View style={s.cardRow}>
+                    <QuadrantCard qid="do-now"       tasks={sortedTasks} searchQuery={searchQuery} onComplete={completeTask} onDelete={deleteTask} isExpanded={false} onExpand={() => expandQuadrant('do-now')}       onCollapse={() => {}} />
+                    <QuadrantCard qid="plan-ahead"   tasks={sortedTasks} searchQuery={searchQuery} onComplete={completeTask} onDelete={deleteTask} isExpanded={false} onExpand={() => expandQuadrant('plan-ahead')}   onCollapse={() => {}} />
+                  </View>
+                  <View style={s.cardRow}>
+                    <QuadrantCard qid="good-to-know" tasks={sortedTasks} searchQuery={searchQuery} onComplete={completeTask} onDelete={deleteTask} isExpanded={false} onExpand={() => expandQuadrant('good-to-know')} onCollapse={() => {}} />
+                    <QuadrantCard qid="for-later"    tasks={sortedTasks} searchQuery={searchQuery} onComplete={completeTask} onDelete={deleteTask} isExpanded={false} onExpand={() => expandQuadrant('for-later')}    onCollapse={() => {}} />
+                  </View>
+                </>
+              )}
             </View>
           )}
 
@@ -628,14 +696,20 @@ export default function DashboardScreen() {
         </View>
       )}
 
+      {activeTab === 'tailor' && (
+        <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
+          <Text style={{ fontSize: 16, color: colors.textMuted, fontFamily: fonts.body, fontStyle: 'italic' }}>
+            Coming soon
+          </Text>
+        </View>
+      )}
+
       {/* ── Bottom Tab Bar ── */}
       <View style={[s.tabBar, { paddingBottom: insets.bottom || spacing.sm }]}>
-        <BottomTab icon="checkmark-circle-outline" label={'Recently\nCompleted'} isActive={activeTab === 'completed'}
-          onPress={() => setActiveTab('completed')} />
-        <BottomTab icon="options-outline" label={'Tailor My\nTasks'} isActive={activeTab === 'dashboard'}
-          onPress={() => setActiveTab('dashboard')} />
-        <BottomTab icon="help-circle-outline" label="Help" isActive={false}
-          onPress={() => router.push('/dashboard/help')} />
+        <BottomTab icon="home-outline"            label="Home"               isActive={activeTab === 'dashboard'} onPress={() => setActiveTab('dashboard')} />
+        <BottomTab icon="checkmark-circle-outline" label={'Recently\nCompleted'} isActive={activeTab === 'completed'} onPress={() => setActiveTab('completed')} />
+        <BottomTab icon="options-outline"          label={'Tailor My\nTasks'}    isActive={activeTab === 'tailor'}    onPress={() => setActiveTab('tailor')} />
+        <BottomTab icon="help-circle-outline"      label="Help"               isActive={activeTab === 'help'}      onPress={() => router.push('/dashboard/help')} />
       </View>
 
       <AddTaskModal visible={addVisible} onClose={() => setAddVisible(false)} />
