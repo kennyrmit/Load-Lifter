@@ -1,8 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import {
-  View, Text, SafeAreaView, ScrollView, TouchableOpacity,
+  View, Text, ScrollView, TouchableOpacity,
   TextInput, StyleSheet, ActivityIndicator, Alert,
 } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter, useLocalSearchParams } from 'expo-router';
 import { colors, fonts, spacing, radius, shadows } from '../styles/dashboardStyles';
@@ -30,8 +31,8 @@ export default function EditNameScreen() {
     const first = firstName.trim();
     const last  = lastName.trim();
 
-    if (!first && !last) {
-      Alert.alert('Nothing to save', 'Please enter at least a first or last name.');
+    if (!first) {
+      Alert.alert('First name required', 'Please enter a first name.');
       return;
     }
 
