@@ -151,6 +151,7 @@ export default function CreateTask() {
         </Pressable>
       </View>
       <KeyboardAwareScrollView
+        style={{ flex: 1 }}
         contentContainerStyle={styles.formContent}
         showsVerticalScrollIndicator={false}
       >
@@ -243,19 +244,19 @@ export default function CreateTask() {
             value={notes}
           />
         </View>
+      </KeyboardAwareScrollView>
 
-        {/* Save Button */}
+      {/* Save Button — pinned to bottom */}
+      <View style={styles.footer}>
         <Pressable
-          onPress={() => {
-            void handleSaveTask();
-          }}
+          onPress={() => { void handleSaveTask(); }}
           style={styles.addTaskButton}
         >
           <Text style={styles.addTaskButtonText}>
             {taskCreationCopy.addTaskButton}
           </Text>
         </Pressable>
-      </KeyboardAwareScrollView>
+      </View>
     </SafeAreaView>
   );
 }
@@ -281,6 +282,7 @@ const styles = StyleSheet.create({
     gap: 28,
     paddingTop: 14,
     paddingHorizontal: 20,
+    paddingBottom: 80,
   },
   taskNameInput: {
     height: 75,
@@ -334,6 +336,14 @@ const styles = StyleSheet.create({
     fontSize: 16,
     lineHeight: 22,
     fontFamily: fonts.regular,
+  },
+  footer: {
+    paddingHorizontal: 20,
+    paddingTop: 12,
+    paddingBottom: 8,
+    borderTopWidth: 1,
+    borderTopColor: '#E8E8E2',
+    backgroundColor: palette.background,
   },
   addTaskButton: {
     minHeight: 56,
