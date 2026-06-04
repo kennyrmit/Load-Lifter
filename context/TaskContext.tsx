@@ -29,6 +29,7 @@ export type CompletedTask = Task & {
 type TaskContextType = {
   tasks: Task[];
   completedTasks: CompletedTask[];
+  isLoading: boolean;
   addTask: (label: string, quadrant: QuadrantId, dueDate: Date | null) => void;
   deleteTask: (id: string) => Promise<void>;
   completeTask: (id: string) => Promise<void>;
@@ -41,10 +42,12 @@ const TaskContext = createContext<TaskContextType | null>(null);
 export function TaskProvider({ children }: { children: ReactNode }) {
   const [tasks, setTasks]                   = useState<Task[]>([]);
   const [completedTasks, setCompletedTasks] = useState<CompletedTask[]>([]);
+  const [isLoading, setIsLoading]           = useState(true);
 
   const refreshTasks = async () => {
+    setIsLoading(true);
     const { data: { user } } = await supabase.auth.getUser();
-    if (!user) return;
+    if (!user) { setIsLoading(false); return; }
 
     const sevenDaysAgo = new Date();
     sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7);
@@ -56,7 +59,7 @@ export function TaskProvider({ children }: { children: ReactNode }) {
       .eq('is_dismissed', false)
       .or(`completed_at.is.null,completed_at.gte.${sevenDaysAgo.toISOString()}`);
 
-    if (error) { console.error('Supabase fetch error:', JSON.stringify(error)); return; }
+    if (error) { console.error('Supabase fetch error:', JSON.stringify(error)); setIsLoading(false); return; }
 
     const validRows = (data ?? []).filter(row => DB_QUADRANT_MAP[row.quadrant]);
 
@@ -89,6 +92,7 @@ export function TaskProvider({ children }: { children: ReactNode }) {
         completedAt: new Date(row.completed_at),
       }))
     );
+    setIsLoading(false);
   };
 
   useEffect(() => {
@@ -148,7 +152,7 @@ export function TaskProvider({ children }: { children: ReactNode }) {
   };
 
   return (
-    <TaskContext.Provider value={{ tasks, completedTasks, addTask, deleteTask, completeTask, undoTask, refreshTasks }}>
+    <TaskContext.Provider value={{ tasks, completedTasks, isLoading, addTask, deleteTask, completeTask, undoTask, refreshTasks }}>
       {children}
     </TaskContext.Provider>
   );

@@ -1,7 +1,7 @@
 import React, { useState, useMemo, useRef, useEffect } from 'react';
 import { supabase } from '../../lib/supabase';
 import {
-  View, Text, ScrollView, TouchableOpacity,
+  View, Text, ScrollView, TouchableOpacity, ActivityIndicator,
   Pressable, Modal, TextInput, KeyboardAvoidingView, Platform,
   NativeSyntheticEvent, NativeScrollEvent, FlatList, StyleSheet,
 } from 'react-native';
@@ -516,11 +516,12 @@ const cp = StyleSheet.create({
 export default function DashboardScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
-  const { tasks, completeTask, deleteTask } = useTaskContext();
+  const { tasks, completeTask, deleteTask, refreshTasks, isLoading } = useTaskContext();
 
   const [firstName, setFirstName] = useState('');
 
   useEffect(() => {
+    refreshTasks();
     supabase.auth.getUser().then(({ data: { user } }) => {
       setFirstName(user?.user_metadata?.first_name?.trim() ?? '');
     });
@@ -595,16 +596,22 @@ export default function DashboardScreen() {
             )}
           </View>
 
-          <View style={s.cardGrid}>
-            <View style={s.cardRow}>
-              <QuadrantCard qid="do-now"       tasks={sortedTasks} searchQuery={searchQuery} onComplete={completeTask} onDelete={deleteTask} />
-              <QuadrantCard qid="plan-ahead"   tasks={sortedTasks} searchQuery={searchQuery} onComplete={completeTask} onDelete={deleteTask} />
+          {isLoading ? (
+            <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
+              <ActivityIndicator size="large" color={colors.textPrimary} />
             </View>
-            <View style={s.cardRow}>
-              <QuadrantCard qid="good-to-know" tasks={sortedTasks} searchQuery={searchQuery} onComplete={completeTask} onDelete={deleteTask} />
-              <QuadrantCard qid="for-later"    tasks={sortedTasks} searchQuery={searchQuery} onComplete={completeTask} onDelete={deleteTask} />
+          ) : (
+            <View style={s.cardGrid}>
+              <View style={s.cardRow}>
+                <QuadrantCard qid="do-now"       tasks={sortedTasks} searchQuery={searchQuery} onComplete={completeTask} onDelete={deleteTask} />
+                <QuadrantCard qid="plan-ahead"   tasks={sortedTasks} searchQuery={searchQuery} onComplete={completeTask} onDelete={deleteTask} />
+              </View>
+              <View style={s.cardRow}>
+                <QuadrantCard qid="good-to-know" tasks={sortedTasks} searchQuery={searchQuery} onComplete={completeTask} onDelete={deleteTask} />
+                <QuadrantCard qid="for-later"    tasks={sortedTasks} searchQuery={searchQuery} onComplete={completeTask} onDelete={deleteTask} />
+              </View>
             </View>
-          </View>
+          )}
 
           <View style={s.addButtonWrapper}>
             <TouchableOpacity style={s.addButton} onPress={() => router.push('/tasks/create')} activeOpacity={0.85}>
