@@ -2,7 +2,8 @@ import { PersonaliseScreenLayout } from "@/components/personalise/shared/Persona
 import { fonts } from "@/constants/fonts";
 import { palette } from "@/constants/palette";
 import { router } from "expo-router";
-import { Image, Pressable, StyleSheet, Text, View } from "react-native";
+import { Alert, Image, Pressable, StyleSheet, Text, View } from "react-native";
+import { supabase } from "@/lib/supabase";
 
 type Category = {
   label: string;
@@ -40,11 +41,30 @@ const categories: Category[] = [
     label: "Ageing parents",
     description: "Add names and living situations so we can support elder care, safety and health tasks.",
     iconUri: "https://pics.freeicons.io/uploads/icons/png/857844771684947811-512.png",
-    route: "/personalise/ageingparents",
+    route: "/personalise/parents",
   },
 ];
 
+async function finishOnboarding() {
+  const { data: { session } } = await supabase.auth.getSession();
+  if (!session) return;
+  const { error } = await supabase
+    .from('profiles')
+    .update({ onboarding_complete: true })
+    .eq('id', session.user.id);
+  if (error) throw error;
+}
+
 export default function Personal() {
+  const handleFinish = async () => {
+    try {
+      await finishOnboarding();
+      router.replace("/dashboard/dashboard");
+    } catch {
+      Alert.alert("Error", "Something went wrong. Please try again.");
+    }
+  };
+
   return (
     <PersonaliseScreenLayout
       title="Let's make it personal"
@@ -52,8 +72,8 @@ export default function Personal() {
       footerText="You can come back and update these at any time."
       nextButtonText="Next"
       skipButtonText="Skip for now"
-      onNext={() => router.push("/personalise/children")}
-      onSkip={() => router.push("/personalise/children")}
+      onNext={handleFinish}
+      onSkip={handleFinish}
     >
       <View style={styles.categoriesList}>
         {categories.map((category) => (
@@ -63,7 +83,7 @@ export default function Personal() {
               styles.categoryCard,
               pressed && styles.categoryCardPressed,
             ]}
-            onPress={() => router.push(category.route)}
+            onPress={() => router.push(category.route as any)}
           >
             <Image source={{ uri: category.iconUri }} style={styles.icon} />
             <View style={styles.categoryText}>

@@ -50,7 +50,6 @@ export function OnboardingProvider({ children }: { children: React.ReactNode }) 
             gender: data.gender,
             age_bracket: data.ageBracket,
             free_text: data.additionalNotes,
-            onboarding_complete: true,
         });
 
         if (error) throw error;

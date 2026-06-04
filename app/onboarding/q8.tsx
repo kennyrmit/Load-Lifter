@@ -2,7 +2,7 @@ import { useOnboarding } from '@/lib/onboarding-context';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
-import { ActivityIndicator, Alert, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, Alert, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 export default function Q8() {
@@ -25,6 +25,8 @@ export default function Q8() {
 
     return (
         <SafeAreaView style={styles.container}>
+
+        <ScrollView contentContainerStyle={{ paddingBottom: 16 }} showsVerticalScrollIndicator={false}>
 
         {/* Back */}
         <TouchableOpacity style={styles.backButton} onPress={() => router.back()}>
@@ -57,13 +59,16 @@ export default function Q8() {
             onChangeText={text => setField('additionalNotes', text)}
         />
 
-        {/* Next */}
-        <TouchableOpacity style={styles.nextButton} onPress={handleNext} disabled={loading}>
-            {loading
-                ? <ActivityIndicator color="#FAFAFA" />
-                : <Text style={styles.nextButtonText}>Next</Text>
-            }
-        </TouchableOpacity>
+        </ScrollView>
+
+        <View style={styles.buttonContainer}>
+            <TouchableOpacity style={styles.nextButton} onPress={handleNext} disabled={loading}>
+                {loading
+                    ? <ActivityIndicator color="#FAFAFA" />
+                    : <Text style={styles.nextButtonText}>Next</Text>
+                }
+            </TouchableOpacity>
+        </View>
 
         </SafeAreaView>
     );
@@ -128,13 +133,19 @@ const styles = StyleSheet.create({
         marginBottom: 8,
         marginLeft: -8,
     },
+    buttonContainer: {
+        paddingHorizontal: 24,
+        paddingTop: 12,
+        paddingBottom: 0,
+        marginHorizontal: -24,
+        borderTopWidth: 1,
+        borderTopColor: '#C8C8C8',
+    },
     nextButton: {
         backgroundColor: '#1A2A42',
         paddingVertical: 18,
         borderRadius: 20,
         alignItems: 'center',
-        alignSelf: 'center',
-        width: '90%',
     },
     nextButtonText: {
         color: '#FAFAFA',
