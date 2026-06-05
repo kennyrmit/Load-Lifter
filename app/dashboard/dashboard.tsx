@@ -36,14 +36,14 @@ type SortMode = 'recent' | 'urgent' | 'alpha';
 type ActiveTab = 'dashboard' | 'completed' | 'tailor' | 'help';
 
 type TailorCategoryId = 'children' | 'pets' | 'cars' | 'partner' | 'ageing-parents' | 'where-you-live' | 'changes-people-pets';
-const TAILOR_CATEGORIES: { id: TailorCategoryId; label: string; icon: keyof typeof Ionicons.glyphMap }[] = [
-  { id: 'children',            label: 'Children',                  icon: 'people-outline' },
-  { id: 'pets',                label: 'Pets',                      icon: 'paw-outline' },
-  { id: 'cars',                label: 'Cars',                      icon: 'car-outline' },
-  { id: 'partner',             label: 'Partner',                   icon: 'heart-outline' },
-  { id: 'ageing-parents',      label: 'Ageing Parents',            icon: 'walk-outline' },
-  { id: 'where-you-live',      label: 'Where you live',            icon: 'home-outline' },
-  { id: 'changes-people-pets', label: 'Changes to\nPeople & Pets', icon: 'refresh-outline' },
+const TAILOR_CATEGORIES: { id: TailorCategoryId; label: string; icon: keyof typeof Ionicons.glyphMap; route: string }[] = [
+  { id: 'children',            label: 'Children',                  icon: 'people-outline',  route: '/personalise/children' },
+  { id: 'pets',                label: 'Pets',                      icon: 'paw-outline',     route: '/personalise/pets' },
+  { id: 'cars',                label: 'Cars',                      icon: 'car-outline',     route: '/personalise/cars' },
+  { id: 'partner',             label: 'Partner',                   icon: 'heart-outline',   route: '/personalise/partner' },
+  { id: 'ageing-parents',      label: 'Ageing Parents',            icon: 'walk-outline',    route: '/personalise/parents' },
+  { id: 'where-you-live',      label: 'Where you live',            icon: 'home-outline',    route: '/personalise/where-you-live' },
+  { id: 'changes-people-pets', label: 'Changes to\nPeople & Pets', icon: 'refresh-outline', route: '/personalise/changes' },
 ];
 
 // ── Helpers ────────────────────────────────────────────────────────────────
@@ -563,33 +563,21 @@ const cp = StyleSheet.create({
 
 // ── Tailor panel ──────────────────────────────────────────────────────────
 function TailorPanel() {
-  const [selected, setSelected] = useState<Set<TailorCategoryId>>(
-    new Set(TAILOR_CATEGORIES.map(c => c.id))
-  );
-  const toggle = (id: TailorCategoryId) => {
-    setSelected(prev => {
-      const next = new Set(prev);
-      next.has(id) ? next.delete(id) : next.add(id);
-      return next;
-    });
-  };
+  const router = useRouter();
   return (
     <ScrollView contentContainerStyle={ts.scroll} showsVerticalScrollIndicator={false}>
       <Text style={ts.subtitle}>
         Add a few details so we can personalise your{'\n'}reminders to your world
       </Text>
       <View style={ts.list}>
-        {TAILOR_CATEGORIES.map(cat => {
-          const isSelected = selected.has(cat.id);
-          return (
-            <TouchableOpacity key={cat.id} style={ts.row} onPress={() => toggle(cat.id)} activeOpacity={0.8}>
-              <View style={[ts.pill, isSelected && ts.pillSelected]}>
-                <Text style={[ts.pillText, isSelected && ts.pillTextSelected]}>{cat.label}</Text>
-              </View>
-              <Ionicons name={cat.icon} size={32} color={colors.textPrimary} style={ts.icon} />
-            </TouchableOpacity>
-          );
-        })}
+        {TAILOR_CATEGORIES.map(cat => (
+          <TouchableOpacity key={cat.id} style={ts.row} onPress={() => router.push(cat.route as any)} activeOpacity={0.8}>
+            <View style={[ts.pill, ts.pillSelected]}>
+              <Text style={[ts.pillText, ts.pillTextSelected]}>{cat.label}</Text>
+            </View>
+            <Ionicons name={cat.icon} size={32} color={colors.textPrimary} style={ts.icon} />
+          </TouchableOpacity>
+        ))}
       </View>
       <Text style={ts.note}>You can come back and update these at any time.</Text>
     </ScrollView>

@@ -6,6 +6,6 @@ type ActionFooter = {
 
 export const footerCopy: ActionFooter = {
   footer: "You can update this anytime.",
-  nextButton: "Next",
+  nextButton: "Save",
   skipButton: "Skip for now",
 };

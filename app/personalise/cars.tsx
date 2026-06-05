@@ -101,7 +101,7 @@ export default function Cars() {
       }
 
       // Navigate to next (partner) screen
-      router.push("/personal");
+      router.back();
     } catch (error) {
       const message =
         error instanceof Error ? error.message : "Failed to save cars.";
@@ -120,7 +120,7 @@ export default function Cars() {
       skipButtonText={carsScreenCopy.skipButton}
       onNext={handleSaveCars}
       onSkip={() => {
-        router.push("/personal");
+        router.back();
       }}
     >
       <SelectField

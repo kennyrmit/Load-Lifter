@@ -86,7 +86,7 @@ export default function Partner() {
       }
 
       // Navigate to next (parents) screen
-      router.push("/personal");
+      router.back();
     } catch (error) {
       const message =
         error instanceof Error ? error.message : "Failed to save partner.";
@@ -105,7 +105,7 @@ export default function Partner() {
       skipButtonText={partnerScreenCopy.skipButton}
       onNext={handleSavePartner}
       onSkip={() => {
-        router.push("/personal");
+        router.back();
       }}
     >
       <QuestionColumn question={partnerScreenCopy.partnerNameLabel}>
