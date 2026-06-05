@@ -4,7 +4,7 @@ import { styles } from "../styles/index.styles";
 
 export default function Index() {
   const router = useRouter();
-  
+
   return (
     <View style={styles.container}>
       <View style={styles.maxlogo}>
@@ -40,7 +40,7 @@ export default function Index() {
       <View style={styles.spacerLarge} />
 
       <Text style={styles.footerText}>T&Cs associated with signing up.</Text>
-      
+
     </View>
   );
 }

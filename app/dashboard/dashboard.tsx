@@ -10,6 +10,7 @@ import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter, useFocusEffect } from 'expo-router';
 import { dashboardStyles as s, colors, fonts, spacing, radius } from '../styles/dashboardStyles';
+import { st as ts } from '../../styles/tailortaskStyles';
 import { useTaskContext, QuadrantId, Task } from '../../context/TaskContext';
 
 if (Platform.OS === 'android') {
@@ -33,6 +34,17 @@ const QUADRANT_LABELS: Record<QuadrantId, string> = {
 };
 type SortMode = 'recent' | 'urgent' | 'alpha';
 type ActiveTab = 'dashboard' | 'completed' | 'tailor' | 'help';
+
+type TailorCategoryId = 'children' | 'pets' | 'cars' | 'partner' | 'ageing-parents' | 'where-you-live' | 'changes-people-pets';
+const TAILOR_CATEGORIES: { id: TailorCategoryId; label: string; icon: keyof typeof Ionicons.glyphMap }[] = [
+  { id: 'children',            label: 'Children',                  icon: 'people-outline' },
+  { id: 'pets',                label: 'Pets',                      icon: 'paw-outline' },
+  { id: 'cars',                label: 'Cars',                      icon: 'car-outline' },
+  { id: 'partner',             label: 'Partner',                   icon: 'heart-outline' },
+  { id: 'ageing-parents',      label: 'Ageing Parents',            icon: 'walk-outline' },
+  { id: 'where-you-live',      label: 'Where you live',            icon: 'home-outline' },
+  { id: 'changes-people-pets', label: 'Changes to\nPeople & Pets', icon: 'refresh-outline' },
+];
 
 // ── Helpers ────────────────────────────────────────────────────────────────
 function formatDue(date: Date | null): string {
@@ -549,6 +561,41 @@ const cp = StyleSheet.create({
   retentionNote: { fontSize: 12, color: colors.textMuted, fontFamily: fonts.body, fontStyle: 'italic', textAlign: 'center', marginTop: 8 },
 });
 
+// ── Tailor panel ──────────────────────────────────────────────────────────
+function TailorPanel() {
+  const [selected, setSelected] = useState<Set<TailorCategoryId>>(
+    new Set(TAILOR_CATEGORIES.map(c => c.id))
+  );
+  const toggle = (id: TailorCategoryId) => {
+    setSelected(prev => {
+      const next = new Set(prev);
+      next.has(id) ? next.delete(id) : next.add(id);
+      return next;
+    });
+  };
+  return (
+    <ScrollView contentContainerStyle={ts.scroll} showsVerticalScrollIndicator={false}>
+      <Text style={ts.subtitle}>
+        Add a few details so we can personalise your{'\n'}reminders to your world
+      </Text>
+      <View style={ts.list}>
+        {TAILOR_CATEGORIES.map(cat => {
+          const isSelected = selected.has(cat.id);
+          return (
+            <TouchableOpacity key={cat.id} style={ts.row} onPress={() => toggle(cat.id)} activeOpacity={0.8}>
+              <View style={[ts.pill, isSelected && ts.pillSelected]}>
+                <Text style={[ts.pillText, isSelected && ts.pillTextSelected]}>{cat.label}</Text>
+              </View>
+              <Ionicons name={cat.icon} size={32} color={colors.textPrimary} style={ts.icon} />
+            </TouchableOpacity>
+          );
+        })}
+      </View>
+      <Text style={ts.note}>You can come back and update these at any time.</Text>
+    </ScrollView>
+  );
+}
+
 // ── Main Screen ────────────────────────────────────────────────────────────
 export default function DashboardScreen() {
   const router = useRouter();
@@ -702,10 +749,8 @@ export default function DashboardScreen() {
       )}
 
       {activeTab === 'tailor' && (
-        <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
-          <Text style={{ fontSize: 16, color: colors.textMuted, fontFamily: fonts.body, fontStyle: 'italic' }}>
-            Coming soon
-          </Text>
+        <View style={{ flex: 1 }}>
+          <TailorPanel />
         </View>
       )}
 

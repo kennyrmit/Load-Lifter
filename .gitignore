@@ -30,6 +30,9 @@ yarn-error.*
 
 # macOS
 .DS_Store
+
+# JetBrains IDEs
+.idea/
 *.pem
 
 # JetBrains IDEs
