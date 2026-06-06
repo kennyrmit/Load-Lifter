@@ -1,7 +1,7 @@
 import { useOnboarding } from '@/lib/onboarding-context';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
-import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { Alert, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 const OPTIONS = [
@@ -13,10 +13,26 @@ export default function Q5() {
     const router = useRouter();
     const { data, setField } = useOnboarding();
     const selected = data.livesInAustralia;
+    const canProceed = selected !== null;
 
     const toggle = (id: string) => {
         setField('livesInAustralia', selected === id ? null : id);
     };
+
+    function handleNext() {
+        if (selected === 'no') {
+            Alert.alert(
+                'Just so you know',
+                'Load Lifter is designed for users in Australia. Some reminders and seasonal logic may not apply to you.',
+                [
+                    { text: 'Go back', style: 'cancel' },
+                    { text: 'Continue anyway', onPress: () => router.push('/onboarding/q6') },
+                ]
+            );
+        } else {
+            router.push('/onboarding/q6');
+        }
+    }
 
     return (
         <SafeAreaView style={styles.container}>
@@ -59,7 +75,11 @@ export default function Q5() {
         </ScrollView>
 
         <View style={styles.buttonContainer}>
-            <TouchableOpacity style={styles.nextButton} onPress={() => router.push('/onboarding/q6')}>
+            <TouchableOpacity
+                style={[styles.nextButton, !canProceed && styles.nextButtonDisabled]}
+                onPress={handleNext}
+                disabled={!canProceed}
+            >
                 <Text style={styles.nextButtonText}>Next</Text>
             </TouchableOpacity>
         </View>
@@ -157,5 +177,8 @@ const styles = StyleSheet.create({
         color: '#FAFAFA',
         fontSize: 16,
         fontWeight: '600',
+    },
+    nextButtonDisabled: {
+        opacity: 0.4,
     },
 });

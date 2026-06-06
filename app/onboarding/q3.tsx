@@ -14,6 +14,7 @@ export default function Q3() {
     const router = useRouter();
     const { data, setField } = useOnboarding();
     const selected = data.homeType;
+    const canProceed = selected !== null;
 
     const toggle = (id: string) => {
         setField('homeType', selected === id ? null : id);
@@ -60,7 +61,11 @@ export default function Q3() {
         </ScrollView>
 
         <View style={styles.buttonContainer}>
-            <TouchableOpacity style={styles.nextButton} onPress={() => router.push('/onboarding/q4')}>
+            <TouchableOpacity
+                style={[styles.nextButton, !canProceed && styles.nextButtonDisabled]}
+                onPress={() => router.push('/onboarding/q4')}
+                disabled={!canProceed}
+            >
                 <Text style={styles.nextButtonText}>Next</Text>
             </TouchableOpacity>
         </View>
@@ -153,5 +158,8 @@ const styles = StyleSheet.create({
         color: '#FAFAFA',
         fontSize: 16,
         fontWeight: '600',
+    },
+    nextButtonDisabled: {
+        opacity: 0.4,
     },
 });
