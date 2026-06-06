@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
 import {
   View, Text, ScrollView, TouchableOpacity,
-  StyleSheet, Alert,
+  StyleSheet, Alert, Modal, TextInput,
+  KeyboardAvoidingView, Platform, Pressable, ActivityIndicator,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
@@ -30,6 +31,9 @@ export default function SettingsScreen() {
   const router = useRouter();
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
+  const [deleteModalVisible, setDeleteModalVisible] = useState(false);
+  const [deleteConfirmText, setDeleteConfirmText]   = useState('');
+  const [isDeleting, setIsDeleting]                 = useState(false);
 
   useFocusEffect(
     React.useCallback(() => {
@@ -42,6 +46,31 @@ export default function SettingsScreen() {
       });
     }, [])
   );
+
+  const handleDeleteAccount = () => {
+    Alert.alert(
+      'Delete Account',
+      'This will permanently delete your account and all your data — tasks, preferences, and personal details. This cannot be undone.',
+      [
+        { text: 'Cancel', style: 'cancel' },
+        { text: 'Continue', style: 'destructive', onPress: () => setDeleteModalVisible(true) },
+      ]
+    );
+  };
+
+  const confirmDelete = async () => {
+    setIsDeleting(true);
+    const { error } = await supabase.rpc('delete_user');
+    if (error) {
+      setIsDeleting(false);
+      setDeleteModalVisible(false);
+      setDeleteConfirmText('');
+      Alert.alert('Error', 'Could not delete your account. Please try again.');
+      return;
+    }
+    await supabase.auth.signOut();
+    router.replace('/');
+  };
 
   const handleSignOut = () => {
     Alert.alert(
@@ -129,15 +158,71 @@ export default function SettingsScreen() {
           </View>
         </View>
 
-        {/* ── Sign out ── */}
+        {/* ── Account actions ── */}
         <View style={[st.section, { marginBottom: 40 }]}>
-          <TouchableOpacity style={st.signOutBtn} onPress={handleSignOut} activeOpacity={0.8}>
-            <Ionicons name="log-out-outline" size={20} color="#E05252" />
-            <Text style={st.signOutText}>Sign Out</Text>
-          </TouchableOpacity>
+          <Text style={st.sectionTitle}>Account</Text>
+          <View style={st.card}>
+            <TouchableOpacity style={st.infoRow} onPress={handleSignOut} activeOpacity={0.7}>
+              <View style={st.infoIconWrap}>
+                <Ionicons name="log-out-outline" size={18} color="#E05252" />
+              </View>
+              <View style={st.infoText}>
+                <Text style={[st.infoValue, { color: '#E05252' }]}>Sign Out</Text>
+              </View>
+            </TouchableOpacity>
+            <View style={st.divider} />
+            <TouchableOpacity style={st.infoRow} onPress={handleDeleteAccount} activeOpacity={0.7}>
+              <View style={st.infoIconWrap}>
+                <Ionicons name="person-remove-outline" size={18} color={colors.textMuted} />
+              </View>
+              <View style={st.infoText}>
+                <Text style={[st.infoValue, { color: colors.textMuted }]}>Delete Account</Text>
+              </View>
+            </TouchableOpacity>
+          </View>
         </View>
 
       </ScrollView>
+
+      {/* ── Type-to-confirm modal ── */}
+      <Modal visible={deleteModalVisible} transparent animationType="slide" onRequestClose={() => setDeleteModalVisible(false)}>
+        <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+          <Pressable style={st.modalOverlay} onPress={() => !isDeleting && setDeleteModalVisible(false)}>
+            <Pressable style={st.modalSheet} onPress={() => {}}>
+              <View style={st.modalHandle} />
+              <Ionicons name="warning-outline" size={36} color="#C0392B" style={{ alignSelf: 'center', marginBottom: spacing.md }} />
+              <Text style={st.modalTitle}>Delete your account?</Text>
+              <Text style={st.modalBody}>
+                This will permanently delete your account and all your data. This cannot be undone.{'\n\n'}Type <Text style={{ fontWeight: '700' }}>DELETE</Text> below to confirm.
+              </Text>
+              <TextInput
+                style={st.modalInput}
+                value={deleteConfirmText}
+                onChangeText={setDeleteConfirmText}
+                autoCapitalize="characters"
+                placeholder="Type DELETE to confirm"
+                placeholderTextColor={colors.textMuted}
+                editable={!isDeleting}
+              />
+              <TouchableOpacity
+                style={[st.modalDeleteBtn, deleteConfirmText !== 'DELETE' && st.modalDeleteBtnDisabled]}
+                onPress={confirmDelete}
+                disabled={deleteConfirmText !== 'DELETE' || isDeleting}
+                activeOpacity={0.8}
+              >
+                {isDeleting
+                  ? <ActivityIndicator color="#fff" />
+                  : <Text style={st.modalDeleteBtnText}>Delete My Account</Text>
+                }
+              </TouchableOpacity>
+              <TouchableOpacity style={st.modalCancelBtn} onPress={() => { setDeleteModalVisible(false); setDeleteConfirmText(''); }} disabled={isDeleting} activeOpacity={0.7}>
+                <Text style={st.modalCancelText}>Cancel</Text>
+              </TouchableOpacity>
+            </Pressable>
+          </Pressable>
+        </KeyboardAvoidingView>
+      </Modal>
+
     </SafeAreaView>
   );
 }
@@ -276,23 +361,81 @@ const st = StyleSheet.create({
     marginLeft: spacing.md + 34 + spacing.md,
   },
 
-  // ── Sign out ──
-  signOutBtn: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: spacing.sm,
+  // ── Delete modal ──
+  modalOverlay: {
+    flex: 1,
+    backgroundColor: 'rgba(0,0,0,0.45)',
+    justifyContent: 'flex-end',
+  },
+  modalSheet: {
     backgroundColor: colors.white,
+    borderTopLeftRadius: 24,
+    borderTopRightRadius: 24,
+    padding: spacing.lg,
+    paddingBottom: spacing.xl + 8,
+  },
+  modalHandle: {
+    width: 40,
+    height: 4,
+    borderRadius: 2,
+    backgroundColor: '#E0E0E0',
+    alignSelf: 'center',
+    marginBottom: spacing.lg,
+  },
+  modalTitle: {
+    fontSize: 20,
+    fontWeight: '700',
+    color: '#C0392B',
+    fontFamily: fonts.heading,
+    textAlign: 'center',
+    marginBottom: spacing.md,
+  },
+  modalBody: {
+    fontSize: 14,
+    color: colors.textSecondary,
+    fontFamily: fonts.body,
+    textAlign: 'center',
+    lineHeight: 21,
+    marginBottom: spacing.lg,
+  },
+  modalInput: {
+    borderWidth: 1.5,
+    borderColor: '#C0392B',
+    borderRadius: radius.lg,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.md,
+    fontSize: 15,
+    fontFamily: fonts.body,
+    color: colors.textPrimary,
+    marginBottom: spacing.lg,
+    textAlign: 'center',
+    letterSpacing: 2,
+  },
+  modalDeleteBtn: {
+    backgroundColor: '#C0392B',
     borderRadius: radius.lg,
     paddingVertical: spacing.md + 2,
-    borderWidth: 1.5,
-    borderColor: '#E0B0B0',
-    ...shadows.card,
+    alignItems: 'center',
+    marginBottom: spacing.sm,
+    minHeight: 50,
+    justifyContent: 'center',
   },
-  signOutText: {
+  modalDeleteBtnDisabled: {
+    opacity: 0.35,
+  },
+  modalDeleteBtnText: {
     fontSize: 16,
     fontWeight: '700',
-    color: '#E05252',
+    color: colors.white,
     fontFamily: fonts.bodyMedium,
+  },
+  modalCancelBtn: {
+    paddingVertical: spacing.md,
+    alignItems: 'center',
+  },
+  modalCancelText: {
+    fontSize: 15,
+    color: colors.textMuted,
+    fontFamily: fonts.body,
   },
 });
