@@ -1,15 +1,16 @@
 import { PersonaliseScreenLayout } from "@/components/personalise/shared/PersonaliseScreenLayout";
 import { fonts } from "@/constants/fonts";
 import { palette } from "@/constants/palette";
+import { Ionicons } from "@expo/vector-icons";
 import { router } from "expo-router";
-import { Alert, Image, Pressable, StyleSheet, Text, View } from "react-native";
+import { Alert, Pressable, StyleSheet, Text, View } from "react-native";
 import { supabase } from "@/lib/supabase";
 import { generateTasksForUser } from "@/lib/generateTasks";
 
 type Category = {
   label: string;
   description: string;
-  iconUri: string;
+  icon: keyof typeof Ionicons.glyphMap;
   route: string;
 };
 
@@ -17,31 +18,31 @@ const categories: Category[] = [
   {
     label: "Children",
     description: "Add names and ages so we can tailor school, health and birthday tasks.",
-    iconUri: "https://pics.freeicons.io/uploads/icons/png/16409949541582985683-512.png",
+    icon: "people-outline",
     route: "/personalise/children",
   },
   {
     label: "Pets",
     description: "Add types and names so we can surface grooming, vet and registration reminders.",
-    iconUri: "https://pics.freeicons.io/uploads/icons/png/8584218761644664435-512.png",
+    icon: "paw-outline",
     route: "/personalise/pets",
   },
   {
     label: "Cars",
     description: "Add car type and registration details so we can surface servicing, insurance and registration reminders.",
-    iconUri: "https://pics.freeicons.io/uploads/icons/png/10320105721596026964-512.png",
+    icon: "car-outline",
     route: "/personalise/cars",
   },
   {
     label: "Partner",
     description: "Add age so we can personalise health and relationship tasks.",
-    iconUri: "https://pics.freeicons.io/uploads/icons/png/326301991586787866-512.png",
+    icon: "heart-outline",
     route: "/personalise/partner",
   },
   {
     label: "Ageing parents",
     description: "Add names and living situations so we can support elder care, safety and health tasks.",
-    iconUri: "https://pics.freeicons.io/uploads/icons/png/857844771684947811-512.png",
+    icon: "walk-outline",
     route: "/personalise/parents",
   },
 ];
@@ -86,7 +87,9 @@ export default function Personal() {
             ]}
             onPress={() => router.push(category.route as any)}
           >
-            <Image source={{ uri: category.iconUri }} style={styles.icon} />
+            <View style={styles.iconContainer}>
+              <Ionicons name={category.icon} size={26} color={palette.surface} />
+            </View>
             <View style={styles.categoryText}>
               <Text style={styles.categoryLabel}>{category.label}</Text>
               <Text style={styles.categoryDescription}>{category.description}</Text>
@@ -113,9 +116,13 @@ const styles = StyleSheet.create({
   categoryCardPressed: {
     opacity: 0.7,
   },
-  icon: {
+  iconContainer: {
     width: 48,
     height: 48,
+    borderRadius: 12,
+    backgroundColor: palette.success,
+    justifyContent: "center",
+    alignItems: "center",
   },
   categoryText: {
     flex: 1,

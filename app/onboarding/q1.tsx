@@ -38,7 +38,7 @@ export default function Q1() {
 
         {/* Question */}
         <Text style={[styles.subtext, { marginBottom: 20 }]}>
-            Let's start with a few questions to understand who you're carry the load for so we can support you where it count.
+            Let's start with a few questions to understand who you carry the load for so we can support you where it counts.
         </Text>
 
         <Text style={styles.question}>
