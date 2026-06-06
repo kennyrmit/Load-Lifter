@@ -4,7 +4,7 @@ import {
   View, Text, ScrollView, TouchableOpacity, ActivityIndicator,
   Pressable, Modal, TextInput, KeyboardAvoidingView, Platform,
   NativeSyntheticEvent, NativeScrollEvent, FlatList, StyleSheet,
-  LayoutAnimation, UIManager, Alert,
+  Alert,
 } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
@@ -13,9 +13,6 @@ import { dashboardStyles as s, colors, fonts, spacing, radius } from '../styles/
 import { st as ts } from '../../styles/tailortaskStyles';
 import { useTaskContext, QuadrantId, Task } from '../../context/TaskContext';
 
-if (Platform.OS === 'android') {
-  UIManager.setLayoutAnimationEnabledExperimental?.(true);
-}
 
 // ── Quadrant metadata ──────────────────────────────────────────────────────
 const QUADRANTS = [
@@ -609,14 +606,8 @@ export default function DashboardScreen() {
   const [sortMode,      setSortMode]      = useState<SortMode>('recent');
   const [expandedQuadrant, setExpandedQuadrant] = useState<QuadrantId | null>(null);
 
-  const expandQuadrant = (qid: QuadrantId) => {
-    LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
-    setExpandedQuadrant(qid);
-  };
-  const collapseQuadrant = () => {
-    LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
-    setExpandedQuadrant(null);
-  };
+  const expandQuadrant = (qid: QuadrantId) => setExpandedQuadrant(qid);
+  const collapseQuadrant = () => setExpandedQuadrant(null);
 
   const sortedTasks = useMemo(() => {
     const copy = [...tasks];
