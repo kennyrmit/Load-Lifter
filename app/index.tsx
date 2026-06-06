@@ -1,9 +1,32 @@
 import { useRouter } from "expo-router";
+import { useEffect, useState } from "react";
 import { Image, Text, TouchableOpacity, View } from "react-native";
+import { supabase } from "../lib/supabase";
 import { styles } from "../styles/index.styles";
 
 export default function Index() {
   const router = useRouter();
+  const [checking, setChecking] = useState(true);
+
+  useEffect(() => {
+    supabase.auth.getSession().then(async ({ data: { session } }) => {
+      if (!session) { setChecking(false); return; }
+
+      const { data: profile } = await supabase
+        .from('profiles')
+        .select('onboarding_complete')
+        .eq('id', session.user.id)
+        .single();
+
+      if (profile?.onboarding_complete) {
+        router.replace('/dashboard/dashboard');
+      } else {
+        router.replace('/onboarding/welcome');
+      }
+    });
+  }, []);
+
+  if (checking) return null;
 
   return (
     <View style={styles.container}>
