@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
+import React, { createContext, useContext, useState, useEffect, useCallback, ReactNode } from 'react';
 import { supabase } from '../lib/supabase';
 
 export type QuadrantId = 'do-now' | 'plan-ahead' | 'good-to-know' | 'for-later';
@@ -44,7 +44,7 @@ export function TaskProvider({ children }: { children: ReactNode }) {
   const [completedTasks, setCompletedTasks] = useState<CompletedTask[]>([]);
   const [isLoading, setIsLoading]           = useState(true);
 
-  const refreshTasks = async () => {
+  const refreshTasks = useCallback(async () => {
     setIsLoading(true);
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) { setIsLoading(false); return; }
@@ -93,7 +93,7 @@ export function TaskProvider({ children }: { children: ReactNode }) {
       }))
     );
     setIsLoading(false);
-  };
+  }, []);
 
   useEffect(() => {
     const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {

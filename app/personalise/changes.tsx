@@ -1,30 +1,165 @@
 import { PersonaliseScreenLayout } from "@/components/personalise/shared/PersonaliseScreenLayout";
+import { generateEntityTasks } from "@/lib/generateEntityTasks";
+import { supabase } from "@/lib/supabase";
+import { Ionicons } from "@expo/vector-icons";
 import { router } from "expo-router";
-import { Text, StyleSheet } from "react-native";
+import { useCallback, useEffect, useState } from "react";
+import { Alert, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { palette } from "@/constants/palette";
 import { fonts } from "@/constants/fonts";
 
+type Entity = { id: string; name: string };
+
+type EntitySection = {
+  label: string;
+  table: string;
+  nameField: string;
+  entities: Entity[];
+};
+
+async function fetchEntities(userId: string): Promise<EntitySection[]> {
+  const [childrenRes, petsRes, carsRes, parentsRes] = await Promise.all([
+    supabase.from("children").select("id, name").eq("user_id", userId),
+    supabase.from("pets").select("id, name").eq("user_id", userId),
+    supabase.from("cars").select("id, make").eq("user_id", userId),
+    supabase.from("ageing_parents").select("id, name").eq("user_id", userId),
+  ]);
+
+  return [
+    {
+      label: "Children",
+      table: "children",
+      nameField: "name",
+      entities: (childrenRes.data ?? []).map(e => ({ id: e.id, name: e.name })),
+    },
+    {
+      label: "Pets",
+      table: "pets",
+      nameField: "name",
+      entities: (petsRes.data ?? []).map(e => ({ id: e.id, name: e.name })),
+    },
+    {
+      label: "Cars",
+      table: "cars",
+      nameField: "make",
+      entities: (carsRes.data ?? []).map(e => ({ id: e.id, name: e.make })),
+    },
+    {
+      label: "Ageing Parents",
+      table: "ageing_parents",
+      nameField: "name",
+      entities: (parentsRes.data ?? []).map(e => ({ id: e.id, name: e.name })),
+    },
+  ];
+}
+
 export default function Changes() {
+  const [sections, setSections] = useState<EntitySection[]>([]);
+  const [userId, setUserId] = useState<string | null>(null);
+
+  const load = useCallback(async (uid: string) => {
+    const data = await fetchEntities(uid);
+    setSections(data);
+  }, []);
+
+  useEffect(() => {
+    supabase.auth.getUser().then(({ data: { user } }) => {
+      if (!user) return;
+      setUserId(user.id);
+      load(user.id);
+    });
+  }, [load]);
+
+  const handleRemove = (section: EntitySection, entity: Entity) => {
+    Alert.alert(
+      `Remove ${entity.name}?`,
+      `This will hide all tasks linked to ${entity.name}. This cannot be undone automatically.`,
+      [
+        { text: "Cancel", style: "cancel" },
+        {
+          text: "Remove",
+          style: "destructive",
+          onPress: async () => {
+            if (!userId) return;
+            const { error } = await supabase
+              .from(section.table)
+              .delete()
+              .eq("id", entity.id);
+            if (error) {
+              Alert.alert("Error", `Could not remove ${entity.name}.`);
+              return;
+            }
+            await generateEntityTasks(userId);
+            load(userId);
+          },
+        },
+      ]
+    );
+  };
+
   return (
     <PersonaliseScreenLayout
       title="Changes to People & Pets"
-      intro="Let us know about any changes to your household — new additions, life events, or updates — so your task list stays current."
-      footerText="You can come back and update these at any time."
+      intro="Remove a person, pet, or car to hide their associated tasks from your list."
+      footerText="You can re-add them at any time through the personalise screens."
       nextButtonText="Done"
       onNext={() => router.back()}
-      onSkip={() => router.back()}
     >
-      <Text style={styles.comingSoon}>More details coming soon.</Text>
+      {sections.map(section => (
+        <View key={section.table} style={styles.section}>
+          <Text style={styles.sectionLabel}>{section.label}</Text>
+          {section.entities.length === 0 ? (
+            <Text style={styles.emptyText}>None added</Text>
+          ) : (
+            section.entities.map(entity => (
+              <View key={entity.id} style={styles.row}>
+                <Text style={styles.entityName}>{entity.name}</Text>
+                <TouchableOpacity
+                  onPress={() => handleRemove(section, entity)}
+                  hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+                >
+                  <Ionicons name="trash-outline" size={20} color={palette.muted} />
+                </TouchableOpacity>
+              </View>
+            ))
+          )}
+        </View>
+      ))}
     </PersonaliseScreenLayout>
   );
 }
 
 const styles = StyleSheet.create({
-  comingSoon: {
+  section: {
+    marginBottom: 24,
+  },
+  sectionLabel: {
+    fontFamily: fonts.medium,
+    fontSize: 13,
+    color: palette.muted,
+    textTransform: "uppercase",
+    letterSpacing: 0.8,
+    marginBottom: 8,
+  },
+  emptyText: {
     fontFamily: fonts.regular,
     fontSize: 15,
     color: palette.muted,
-    textAlign: "center",
-    marginTop: 24,
+    paddingVertical: 12,
+  },
+  row: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    paddingVertical: 14,
+    paddingHorizontal: 16,
+    backgroundColor: palette.surface,
+    borderRadius: 12,
+    marginBottom: 8,
+  },
+  entityName: {
+    fontFamily: fonts.regular,
+    fontSize: 16,
+    color: palette.primary,
   },
 });

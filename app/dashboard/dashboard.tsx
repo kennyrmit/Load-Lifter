@@ -592,16 +592,13 @@ export default function DashboardScreen() {
 
   const [firstName, setFirstName] = useState('');
 
-  useEffect(() => {
-    refreshTasks();
-  }, []);
-
   useFocusEffect(
     React.useCallback(() => {
       supabase.auth.getSession().then(({ data: { session } }) => {
         setFirstName(session?.user?.user_metadata?.first_name?.trim() ?? '');
       });
-    }, [])
+      refreshTasks();
+    }, [refreshTasks])
   );
 
   const [activeTab,     setActiveTab]     = useState<ActiveTab>('dashboard');
@@ -612,18 +609,12 @@ export default function DashboardScreen() {
   const [sortMode,      setSortMode]      = useState<SortMode>('recent');
   const [expandedQuadrant, setExpandedQuadrant] = useState<QuadrantId | null>(null);
 
-  const quadrantAnim = {
-    duration: 280,
-    create: { type: LayoutAnimation.Types.easeInEaseOut, property: LayoutAnimation.Properties.opacity },
-    update: { type: LayoutAnimation.Types.easeInEaseOut },
-    delete: { type: LayoutAnimation.Types.easeInEaseOut, property: LayoutAnimation.Properties.opacity },
-  };
   const expandQuadrant = (qid: QuadrantId) => {
-    LayoutAnimation.configureNext(quadrantAnim);
+    LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
     setExpandedQuadrant(qid);
   };
   const collapseQuadrant = () => {
-    LayoutAnimation.configureNext(quadrantAnim);
+    LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
     setExpandedQuadrant(null);
   };
 

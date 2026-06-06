@@ -12,6 +12,7 @@ import {
   numberOfOptions,
 } from "@/constants/personalise/shared/dropdownOption";
 import { useResizableList } from "@/hooks/useResizableList";
+import { generateEntityTasks } from "@/lib/generateEntityTasks";
 import { getOrCreateSession } from "@/services/auth";
 import { router } from "expo-router";
 import { Alert, TextInput, View } from "react-native";
@@ -99,6 +100,8 @@ export default function Cars() {
           throw insertError;
         }
       }
+
+      await generateEntityTasks(userId);
 
       // Navigate to next (partner) screen
       router.back();

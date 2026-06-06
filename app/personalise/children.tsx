@@ -9,6 +9,7 @@ import { QuestionColumn } from "@/components/personalise/shared/questionColumn";
 import { SelectField } from "@/components/personalise/shared/SelectField";
 import { numberOfOptions } from "@/constants/personalise/shared/dropdownOption";
 import { useResizableList } from "@/hooks/useResizableList";
+import { generateEntityTasks } from "@/lib/generateEntityTasks";
 import { getOrCreateSession } from "@/services/auth";
 import { router } from "expo-router";
 import { Alert, StyleSheet, TextInput, View } from "react-native";
@@ -109,6 +110,8 @@ export default function Children() {
           throw insertError;
         }
       }
+
+      await generateEntityTasks(userId);
 
       // Navigate to pets screen
       router.back();
