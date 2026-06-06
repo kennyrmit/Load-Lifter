@@ -680,7 +680,7 @@ export default function DashboardScreen() {
             )}
           </View>
 
-          {isLoading ? (
+          {isLoading && tasks.length === 0 ? (
             <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
               <ActivityIndicator size="large" color={colors.textPrimary} />
             </View>

@@ -160,9 +160,10 @@ export default function Sport() {
       title={sportScreenCopy.title}
       intro={sportScreenCopy.intro}
       footerText={sportScreenCopy.footer}
-      nextButtonText={sportScreenCopy.nextButton}
+      nextButtonText={isSaving ? "Saving…" : sportScreenCopy.nextButton}
       skipButtonText={sportScreenCopy.skipButton}
       onNext={handleSaveSport}
+      disabled={isSaving}
       onSkip={() => {
         router.back();
       }}

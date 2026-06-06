@@ -101,9 +101,10 @@ export default function Partner() {
       title={partnerScreenCopy.title}
       intro={partnerScreenCopy.intro}
       footerText={partnerScreenCopy.footer}
-      nextButtonText={partnerScreenCopy.nextButton}
+      nextButtonText={isSaving ? "Saving…" : partnerScreenCopy.nextButton}
       skipButtonText={partnerScreenCopy.skipButton}
       onNext={handleSavePartner}
+      disabled={isSaving}
       onSkip={() => {
         router.back();
       }}

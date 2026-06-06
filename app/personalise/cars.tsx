@@ -119,9 +119,10 @@ export default function Cars() {
       title={carsScreenCopy.title}
       intro={carsScreenCopy.intro}
       footerText={carsScreenCopy.footer}
-      nextButtonText={carsScreenCopy.nextButton}
+      nextButtonText={isSaving ? "Saving…" : carsScreenCopy.nextButton}
       skipButtonText={carsScreenCopy.skipButton}
       onNext={handleSaveCars}
+      disabled={isSaving}
       onSkip={() => {
         router.back();
       }}

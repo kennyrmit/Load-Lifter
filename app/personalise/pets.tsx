@@ -108,9 +108,10 @@ export default function Pets() {
       title={petsScreenCopy.title}
       intro={petsScreenCopy.intro}
       footerText={petsScreenCopy.footer}
-      nextButtonText={petsScreenCopy.nextButton}
+      nextButtonText={isSaving ? "Saving…" : petsScreenCopy.nextButton}
       skipButtonText={petsScreenCopy.skipButton}
       onNext={handleSavePets}
+      disabled={isSaving}
       onSkip={() => {
         router.back();
       }}

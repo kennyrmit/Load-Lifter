@@ -129,8 +129,9 @@ export default function Children() {
       title={childrenScreenCopy.title}
       intro={childrenScreenCopy.intro}
       footerText={childrenScreenCopy.footer}
-      nextButtonText={childrenScreenCopy.nextButton}
+      nextButtonText={isSaving ? "Saving…" : childrenScreenCopy.nextButton}
       skipButtonText={childrenScreenCopy.skipButton}
+      disabled={isSaving}
       onNext={handleSaveChildren}
       onSkip={() => {
         router.back();

@@ -7,7 +7,8 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
-import { colors, st } from '../styles/tailortaskStyles';
+import { st } from '../styles/tailortaskStyles';
+import { palette } from '@/constants/palette';
 
 type CategoryId =
   | 'children'
@@ -80,7 +81,7 @@ export default function TailorTaskScreen() {
                 <Ionicons
                   name={cat.icon}
                   size={32}
-                  color={colors.textPrimary}
+                  color={palette.primary}
                   style={st.icon}
                 />
               </TouchableOpacity>

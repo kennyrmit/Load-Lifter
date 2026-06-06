@@ -12,6 +12,7 @@ type PersonaliseScreenLayoutProps = {
   skipButtonText?: string;
   onNext: () => void;
   onSkip?: () => void;
+  disabled?: boolean;
   children: React.ReactNode;
 };
 
@@ -23,6 +24,7 @@ export function PersonaliseScreenLayout({
   skipButtonText,
   onNext,
   onSkip,
+  disabled,
   children,
 }: PersonaliseScreenLayoutProps) {
   return (
@@ -46,6 +48,7 @@ export function PersonaliseScreenLayout({
         skipButtonText={skipButtonText}
         onNext={onNext}
         onSkip={onSkip}
+        disabled={disabled}
       />
     </SafeAreaView>
   );

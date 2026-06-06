@@ -12,6 +12,7 @@ type Entity = { id: string; name: string };
 
 type EntitySection = {
   label: string;
+  icon: keyof typeof Ionicons.glyphMap;
   table: string;
   nameField: string;
   entities: Entity[];
@@ -28,24 +29,28 @@ async function fetchEntities(userId: string): Promise<EntitySection[]> {
   return [
     {
       label: "Children",
+      icon: "people-outline" as const,
       table: "children",
       nameField: "name",
       entities: (childrenRes.data ?? []).map(e => ({ id: e.id, name: e.name })),
     },
     {
       label: "Pets",
+      icon: "paw-outline" as const,
       table: "pets",
       nameField: "name",
       entities: (petsRes.data ?? []).map(e => ({ id: e.id, name: e.name })),
     },
     {
       label: "Cars",
+      icon: "car-outline" as const,
       table: "cars",
       nameField: "make",
       entities: (carsRes.data ?? []).map(e => ({ id: e.id, name: e.make })),
     },
     {
       label: "Ageing Parents",
+      icon: "walk-outline" as const,
       table: "ageing_parents",
       nameField: "name",
       entities: (parentsRes.data ?? []).map(e => ({ id: e.id, name: e.name })),
@@ -73,7 +78,7 @@ export default function Changes() {
   const handleRemove = (section: EntitySection, entity: Entity) => {
     Alert.alert(
       `Remove ${entity.name}?`,
-      `This will hide all tasks linked to ${entity.name}. This cannot be undone automatically.`,
+      `Tasks linked to ${entity.name} will be removed from your list. You can re-add them later through the personalise screens.`,
       [
         { text: "Cancel", style: "cancel" },
         {
@@ -107,7 +112,10 @@ export default function Changes() {
     >
       {sections.map(section => (
         <View key={section.table} style={styles.section}>
-          <Text style={styles.sectionLabel}>{section.label}</Text>
+          <View style={styles.sectionHeader}>
+            <Ionicons name={section.icon} size={16} color={palette.muted} />
+            <Text style={styles.sectionLabel}>{section.label}</Text>
+          </View>
           {section.entities.length === 0 ? (
             <Text style={styles.emptyText}>None added</Text>
           ) : (
@@ -118,7 +126,7 @@ export default function Changes() {
                   onPress={() => handleRemove(section, entity)}
                   hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
                 >
-                  <Ionicons name="trash-outline" size={20} color={palette.muted} />
+                  <Ionicons name="eye-off-outline" size={20} color={palette.muted} />
                 </TouchableOpacity>
               </View>
             ))
@@ -133,13 +141,18 @@ const styles = StyleSheet.create({
   section: {
     marginBottom: 24,
   },
+  sectionHeader: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+    marginBottom: 8,
+  },
   sectionLabel: {
     fontFamily: fonts.medium,
     fontSize: 13,
     color: palette.muted,
     textTransform: "uppercase",
     letterSpacing: 0.8,
-    marginBottom: 8,
   },
   emptyText: {
     fontFamily: fonts.regular,
@@ -155,6 +168,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     backgroundColor: palette.surface,
     borderRadius: 12,
+    borderWidth: 1,
+    borderColor: palette.border,
     marginBottom: 8,
   },
   entityName: {

@@ -8,6 +8,7 @@ type ActionFooterProps = {
   footerText: string;
   onNext: () => void;
   onSkip?: () => void;
+  disabled?: boolean;
 };
 
 export function ActionFooter({
@@ -16,12 +17,13 @@ export function ActionFooter({
   footerText,
   onNext,
   onSkip,
+  disabled,
 }: ActionFooterProps) {
   return (
     <View style={styles.container}>
       <Text style={styles.footer}>{footerText}</Text>
       <View style={styles.buttonsContainer}>
-        <Pressable style={styles.nextButton} onPress={onNext}>
+        <Pressable style={[styles.nextButton, disabled && { opacity: 0.5 }]} onPress={onNext} disabled={disabled}>
           <Text style={styles.buttonText}>{nextButtonText}</Text>
         </Pressable>
         {skipButtonText && onSkip && (

@@ -1,24 +1,14 @@
-import { StyleSheet, Platform } from 'react-native';
+import { StyleSheet } from 'react-native';
+import { palette } from '@/constants/palette';
+import { fonts } from '@/constants/fonts';
 
-export const colors = {
-  background:    '#F5F5F0',
-  white:         '#FFFFFF',
-  planAhead:     '#56CC9D',
-  textPrimary:   '#1A2A42',
-  textSecondary: '#4A4A6A',
-};
-
-export const fonts = {
-  body: Platform.select({ ios: 'System', android: 'Roboto', default: 'System' }),
-};
-
-export const spacing = { xs: 4, sm: 8, md: 16, lg: 24, xl: 32, xxl: 48 };
-export const radius  = { sm: 8, md: 16, lg: 20, full: 9999 };
+const spacing = { xs: 4, sm: 8, md: 16, lg: 24, xl: 32, xxl: 48 };
+const radius  = { sm: 8, md: 16, lg: 20, full: 9999 };
 
 export const st = StyleSheet.create({
   safe: {
     flex: 1,
-    backgroundColor: colors.white,
+    backgroundColor: palette.background,
   },
   scroll: {
     paddingHorizontal: spacing.lg,
@@ -29,17 +19,15 @@ export const st = StyleSheet.create({
   // Header
   title: {
     fontSize: 28,
-    fontWeight: '700',
-    color: colors.textPrimary,
-    fontFamily: fonts.body,
+    fontFamily: fonts.bold,
+    color: palette.primary,
     textAlign: 'center',
     marginBottom: spacing.md,
   },
   subtitle: {
     fontSize: 14,
-    fontWeight: '600',
-    color: colors.textPrimary,
-    fontFamily: fonts.body,
+    fontFamily: fonts.semibold,
+    color: palette.primary,
     textAlign: 'left',
     marginBottom: spacing.xl,
     lineHeight: 20,
@@ -59,24 +47,23 @@ export const st = StyleSheet.create({
     flex: 1,
     borderRadius: radius.full,
     borderWidth: 2,
-    borderColor: colors.planAhead,
+    borderColor: palette.success,
     paddingVertical: 14,
     paddingHorizontal: spacing.lg,
     backgroundColor: 'transparent',
     justifyContent: 'center',
   },
   pillSelected: {
-    backgroundColor: colors.planAhead,
+    backgroundColor: palette.success,
   },
   pillText: {
     fontSize: 15,
-    fontWeight: '600',
-    color: colors.planAhead,
-    fontFamily: fonts.body,
+    fontFamily: fonts.semibold,
+    color: palette.success,
     textAlign: 'center',
   },
   pillTextSelected: {
-    color: colors.white,
+    color: palette.surface,
   },
   icon: {
     width: 40,
@@ -86,9 +73,8 @@ export const st = StyleSheet.create({
   // Footer
   note: {
     fontSize: 13,
-    fontWeight: '600',
-    color: colors.textPrimary,
-    fontFamily: fonts.body,
+    fontFamily: fonts.semibold,
+    color: palette.primary,
     textAlign: 'center',
     marginBottom: spacing.lg,
   },
@@ -98,16 +84,15 @@ export const st = StyleSheet.create({
   },
   btnContinue: {
     flex: 1,
-    backgroundColor: colors.textPrimary,
+    backgroundColor: palette.primary,
     borderRadius: radius.lg,
     paddingVertical: 16,
     alignItems: 'center',
   },
   btnContinueText: {
-    color: colors.white,
+    color: palette.surface,
     fontSize: 16,
-    fontWeight: '700',
-    fontFamily: fonts.body,
+    fontFamily: fonts.bold,
   },
   btnSkip: {
     flex: 1,
@@ -117,9 +102,8 @@ export const st = StyleSheet.create({
     alignItems: 'center',
   },
   btnSkipText: {
-    color: colors.textPrimary,
+    color: palette.primary,
     fontSize: 16,
-    fontWeight: '600',
-    fontFamily: fonts.body,
+    fontFamily: fonts.semibold,
   },
 });
