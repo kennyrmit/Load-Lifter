@@ -94,8 +94,12 @@ export default function Changes() {
               Alert.alert("Error", `Could not remove ${entity.name}.`);
               return;
             }
-            await generateEntityTasks(userId);
-            load(userId);
+            try {
+              await generateEntityTasks(userId);
+              load(userId);
+            } catch {
+              Alert.alert("Error", `Could not update tasks for ${entity.name}.`);
+            }
           },
         },
       ]
