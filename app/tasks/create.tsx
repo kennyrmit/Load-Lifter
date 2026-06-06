@@ -147,7 +147,7 @@ export default function CreateTask() {
     <SafeAreaView style={styles.screen}>
       <View style={styles.header}>
         <Pressable onPress={() => router.back()}>
-          <Ionicons color="#5AB9A8" name="chevron-back" size={28} />
+          <Ionicons color={palette.success} name="chevron-back" size={28} />
         </Pressable>
       </View>
       <KeyboardAwareScrollView
@@ -342,7 +342,7 @@ const styles = StyleSheet.create({
     paddingTop: 12,
     paddingBottom: 8,
     borderTopWidth: 1,
-    borderTopColor: '#E8E8E2',
+    borderTopColor: palette.border,
     backgroundColor: palette.background,
   },
   addTaskButton: {
@@ -350,7 +350,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     borderRadius: 16,
-    backgroundColor: palette.success,
+    backgroundColor: palette.primary,
   },
   addTaskButtonText: {
     color: palette.surface,
