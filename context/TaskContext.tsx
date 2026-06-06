@@ -10,6 +10,13 @@ const DB_QUADRANT_MAP: Record<string, QuadrantId> = {
   for_later: 'for-later',
 };
 
+const UI_TO_DB_QUADRANT: Record<QuadrantId, string> = {
+  'do-now':       'do_now',
+  'plan-ahead':   'do_soon',
+  'good-to-know': 'ongoing',
+  'for-later':    'for_later',
+};
+
 export type Task = {
   id: string;
   label: string;
@@ -26,11 +33,20 @@ export type CompletedTask = Task & {
   completedAt: Date;
 };
 
+type TaskUpdates = {
+  label?: string;
+  notes?: string | null;
+  dueDate?: Date | null;
+  quadrant?: QuadrantId;
+  frequency?: string | null;
+};
+
 type TaskContextType = {
   tasks: Task[];
   completedTasks: CompletedTask[];
   isLoading: boolean;
   addTask: (label: string, quadrant: QuadrantId, dueDate: Date | null) => void;
+  updateTask: (id: string, updates: TaskUpdates) => Promise<void>;
   deleteTask: (id: string) => Promise<void>;
   completeTask: (id: string) => Promise<void>;
   undoTask: (id: string) => Promise<void>;
@@ -114,6 +130,20 @@ export function TaskProvider({ children }: { children: ReactNode }) {
     }]);
   };
 
+  const updateTask = async (id: string, updates: TaskUpdates) => {
+    const dbUpdates: Record<string, any> = {};
+    if (updates.label     !== undefined) dbUpdates.title     = updates.label;
+    if (updates.notes     !== undefined) dbUpdates.notes     = updates.notes;
+    if (updates.dueDate   !== undefined) dbUpdates.due_date  = updates.dueDate?.toISOString() ?? null;
+    if (updates.quadrant  !== undefined) dbUpdates.quadrant  = UI_TO_DB_QUADRANT[updates.quadrant];
+    if (updates.frequency !== undefined) dbUpdates.frequency = updates.frequency;
+
+    const { error } = await supabase.from('user_tasks').update(dbUpdates).eq('id', id);
+    if (error) { console.error('updateTask error:', error); return; }
+
+    setTasks(prev => prev.map(t => t.id === id ? { ...t, ...updates } : t));
+  };
+
   const deleteTask = async (id: string) => {
     const { error } = await supabase
       .from('user_tasks')
@@ -152,7 +182,7 @@ export function TaskProvider({ children }: { children: ReactNode }) {
   };
 
   return (
-    <TaskContext.Provider value={{ tasks, completedTasks, isLoading, addTask, deleteTask, completeTask, undoTask, refreshTasks }}>
+    <TaskContext.Provider value={{ tasks, completedTasks, isLoading, addTask, updateTask, deleteTask, completeTask, undoTask, refreshTasks }}>
       {children}
     </TaskContext.Provider>
   );

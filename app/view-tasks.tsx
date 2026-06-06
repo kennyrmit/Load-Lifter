@@ -1,30 +1,45 @@
 import { fonts } from "@/constants/fonts";
 import { palette } from "@/constants/palette";
-import { useTaskContext } from "@/context/TaskContext";
+import { taskCreationFrequencyOptions } from "@/constants/taskCreation/taskCreationOptions";
+import { useTaskContext, type QuadrantId } from "@/context/TaskContext";
+import { DateTimePickerAndroid, type DateTimePickerEvent } from "@react-native-community/datetimepicker";
+import { Picker } from "@react-native-picker/picker";
 import { router, useLocalSearchParams } from "expo-router";
 import { useState } from "react";
 import {
   Alert,
+  KeyboardAvoidingView,
   Modal,
+  Platform,
   Pressable,
   ScrollView,
   Share,
   StyleSheet,
   Text,
   TextInput,
+  TouchableOpacity,
   View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { formStyles } from "@/components/personalise/shared/formStyles";
+
+const QUADRANT_OPTIONS: { label: string; value: QuadrantId }[] = [
+  { label: "Do Now",       value: "do-now" },
+  { label: "Plan Ahead",   value: "plan-ahead" },
+  { label: "Good to Know", value: "good-to-know" },
+  { label: "For Later",    value: "for-later" },
+];
 
 export default function ViewTasks() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { tasks, completeTask } = useTaskContext();
+  const { tasks, completeTask, updateTask } = useTaskContext();
   const task = tasks.find((t) => t.id === id);
 
   const [isEditOpen, setIsEditOpen] = useState(false);
-  const [editedLabel, setEditedLabel] = useState(task?.label ?? "");
-  const [editedNotes, setEditedNotes] = useState(task?.notes ?? "");
+  const [editedLabel,     setEditedLabel]     = useState(task?.label ?? "");
+  const [editedNotes,     setEditedNotes]     = useState(task?.notes ?? "");
+  const [editedDueDate,   setEditedDueDate]   = useState<Date | null>(task?.dueDate ?? null);
+  const [editedQuadrant,  setEditedQuadrant]  = useState<QuadrantId>(task?.quadrant ?? "good-to-know");
+  const [editedFrequency, setEditedFrequency] = useState<string>(task?.frequency ?? "one_off");
 
   if (!task) {
     return (
@@ -43,6 +58,20 @@ export default function ViewTasks() {
         year: "numeric",
       })
     : "No due date";
+
+  const formatEditedDue = editedDueDate
+    ? editedDueDate.toLocaleDateString("en-AU", { day: "numeric", month: "short", year: "numeric" })
+    : "No due date";
+
+  const openDatePicker = () => {
+    DateTimePickerAndroid.open({
+      value: editedDueDate ?? new Date(),
+      mode: "date",
+      onChange: (event: DateTimePickerEvent, date?: Date) => {
+        if (event.type !== "dismissed" && date) setEditedDueDate(date);
+      },
+    });
+  };
 
   const shareTask = async () => {
     const message = [
@@ -66,12 +95,24 @@ export default function ViewTasks() {
     router.back();
   };
 
+  const handleSave = async () => {
+    if (!editedLabel.trim()) return;
+    await updateTask(task.id, {
+      label:     editedLabel.trim(),
+      notes:     editedNotes.trim() || null,
+      dueDate:   editedDueDate,
+      quadrant:  editedQuadrant,
+      frequency: editedFrequency,
+    });
+    setIsEditOpen(false);
+  };
+
   const infoRows: { label: string; value: string }[] = [
-    { label: "Due", value: formattedDue },
+    { label: "Due",        value: formattedDue },
     { label: "Applies to", value: task.appliesTo ?? "—" },
-    { label: "Frequency", value: task.frequency ?? "—" },
-    { label: "Quadrant", value: task.quadrant },
-    { label: "Notes", value: task.notes ?? "—" },
+    { label: "Frequency",  value: task.frequency ?? "—" },
+    { label: "Quadrant",   value: task.quadrant },
+    { label: "Notes",      value: task.notes ?? "—" },
   ];
 
   return (
@@ -138,48 +179,99 @@ export default function ViewTasks() {
         animationType="slide"
         onRequestClose={() => setIsEditOpen(false)}
       >
-        <View style={styles.modalOverlay}>
-          <View style={styles.modalContent}>
-            <Text style={styles.modalTitle}>Edit task</Text>
+        <KeyboardAvoidingView
+          style={{ flex: 1 }}
+          behavior={Platform.OS === "ios" ? "padding" : undefined}
+        >
+          <View style={styles.modalOverlay}>
+            <View style={styles.modalContent}>
+              <Text style={styles.modalTitle}>Edit task</Text>
+              <ScrollView showsVerticalScrollIndicator={true} keyboardShouldPersistTaps="handled">
 
-            <Text style={styles.fieldLabel}>Name</Text>
-            <TextInput
-              style={formStyles.responseCard}
-              value={editedLabel}
-              onChangeText={setEditedLabel}
-              placeholder="Task name"
-              placeholderTextColor={palette.muted}
-            />
+                {/* Name */}
+                <Text style={styles.fieldLabel}>Name</Text>
+                <TextInput
+                  style={styles.textInput}
+                  value={editedLabel}
+                  onChangeText={setEditedLabel}
+                  placeholder="Task name"
+                  placeholderTextColor={palette.muted}
+                />
 
-            <Text style={styles.fieldLabel}>Notes</Text>
-            <TextInput
-              style={[formStyles.notesInput, { marginBottom: 8 }]}
-              value={editedNotes}
-              onChangeText={setEditedNotes}
-              placeholder="Notes"
-              placeholderTextColor={palette.muted}
-              multiline
-            />
+                {/* Due Date */}
+                <Text style={styles.fieldLabel}>Due Date</Text>
+                <Pressable style={styles.responseCard} onPress={openDatePicker}>
+                  <Text style={[styles.responseText, !editedDueDate && { color: palette.muted }]}>
+                    {formatEditedDue}
+                  </Text>
+                </Pressable>
+                {editedDueDate && (
+                  <TouchableOpacity onPress={() => setEditedDueDate(null)}>
+                    <Text style={styles.clearText}>Clear date</Text>
+                  </TouchableOpacity>
+                )}
 
-            <View style={styles.modalButtons}>
-              <Pressable
-                style={({ pressed }) => [styles.actionButton, styles.actionDone, pressed && styles.pressed]}
-                onPress={() => {
-                  // TODO: wire up save to context/supabase
-                  setIsEditOpen(false);
-                }}
-              >
-                <Text style={styles.actionButtonText}>Save</Text>
-              </Pressable>
-              <Pressable
-                style={({ pressed }) => [styles.actionButton, styles.actionShare, pressed && styles.pressed]}
-                onPress={() => setIsEditOpen(false)}
-              >
-                <Text style={styles.actionButtonText}>Cancel</Text>
-              </Pressable>
+                {/* Quadrant */}
+                <Text style={styles.fieldLabel}>Quadrant</Text>
+                <View style={styles.pickerCard}>
+                  <Picker
+                    selectedValue={editedQuadrant}
+                    onValueChange={(v) => setEditedQuadrant(v as QuadrantId)}
+                    dropdownIconColor={palette.primary}
+                    mode="dropdown"
+                  >
+                    {QUADRANT_OPTIONS.map((opt) => (
+                      <Picker.Item key={opt.value} label={opt.label} value={opt.value} color={palette.primary} />
+                    ))}
+                  </Picker>
+                </View>
+
+                {/* Frequency */}
+                <Text style={styles.fieldLabel}>Frequency</Text>
+                <View style={styles.pickerCard}>
+                  <Picker
+                    selectedValue={editedFrequency}
+                    onValueChange={(v) => setEditedFrequency(v)}
+                    dropdownIconColor={palette.primary}
+                    mode="dropdown"
+                  >
+                    {taskCreationFrequencyOptions.map((opt) => (
+                      <Picker.Item key={opt.value} label={opt.label} value={opt.value} color={palette.primary} />
+                    ))}
+                  </Picker>
+                </View>
+
+                {/* Notes */}
+                <Text style={styles.fieldLabel}>Notes</Text>
+                <TextInput
+                  style={[styles.textInput, styles.notesInput]}
+                  value={editedNotes}
+                  onChangeText={setEditedNotes}
+                  placeholder="Notes"
+                  placeholderTextColor={palette.muted}
+                  multiline
+                />
+
+              </ScrollView>
+
+              {/* Sticky footer — always visible */}
+              <View style={styles.modalButtons}>
+                <Pressable
+                  style={({ pressed }) => [styles.actionButton, styles.actionDone, pressed && styles.pressed]}
+                  onPress={handleSave}
+                >
+                  <Text style={styles.actionButtonText}>Save</Text>
+                </Pressable>
+                <Pressable
+                  style={({ pressed }) => [styles.actionButton, styles.actionShare, pressed && styles.pressed]}
+                  onPress={() => setIsEditOpen(false)}
+                >
+                  <Text style={styles.actionButtonText}>Cancel</Text>
+                </Pressable>
+              </View>
             </View>
           </View>
-        </View>
+        </KeyboardAvoidingView>
       </Modal>
     </SafeAreaView>
   );
@@ -298,6 +390,7 @@ const styles = StyleSheet.create({
   pressed: {
     opacity: 0.7,
   },
+  // Modal
   modalOverlay: {
     flex: 1,
     backgroundColor: palette.overlay,
@@ -307,10 +400,10 @@ const styles = StyleSheet.create({
   },
   modalContent: {
     width: "100%",
+    maxHeight: "85%",
     backgroundColor: palette.surface,
     borderRadius: 20,
     padding: 24,
-    gap: 10,
     shadowColor: "#000",
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.12,
@@ -321,17 +414,58 @@ const styles = StyleSheet.create({
     fontFamily: fonts.semibold,
     fontSize: 20,
     color: palette.primary,
-    marginBottom: 6,
+    marginBottom: 12,
   },
   fieldLabel: {
     fontFamily: fonts.semibold,
     fontSize: 13,
     color: palette.secondary,
-    marginTop: 4,
+    marginTop: 12,
+    marginBottom: 6,
+  },
+  textInput: {
+    borderRadius: 16,
+    backgroundColor: palette.responseCard,
+    paddingHorizontal: 16,
+    paddingVertical: 12,
+    color: palette.primary,
+    fontSize: 16,
+    fontFamily: fonts.regular,
+  },
+  notesInput: {
+    minHeight: 80,
+    textAlignVertical: "top",
+  },
+  responseCard: {
+    borderRadius: 16,
+    backgroundColor: palette.responseCard,
+    paddingHorizontal: 16,
+    paddingVertical: 16,
+    justifyContent: "center",
+  },
+  responseText: {
+    color: palette.primary,
+    fontSize: 16,
+    fontFamily: fonts.regular,
+  },
+  clearText: {
+    fontSize: 13,
+    color: palette.muted,
+    fontFamily: fonts.regular,
+    textDecorationLine: "underline",
+    marginTop: 6,
+    marginLeft: 4,
+  },
+  pickerCard: {
+    borderRadius: 16,
+    backgroundColor: palette.responseCard,
+    overflow: "hidden",
+    paddingHorizontal: 8,
   },
   modalButtons: {
     flexDirection: "row",
     gap: 12,
-    marginTop: 8,
+    marginTop: 20,
+    marginBottom: 4,
   },
 });
