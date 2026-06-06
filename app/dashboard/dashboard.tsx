@@ -448,7 +448,6 @@ function QuadrantCard({ qid, tasks, searchQuery, onComplete, onDelete, isExpande
         <ScrollView
           style={s.cardInnerScroll}
           showsVerticalScrollIndicator={false}
-          nestedScrollEnabled
         >
           <View style={s.taskChipList}>
             {displayTasks.map(task => (
@@ -511,6 +510,7 @@ function CompletedPanel() {
 
   return (
     <FlatList
+      style={{ flex: 1 }}
       data={completedTasks}
       keyExtractor={item => item.id}
       contentContainerStyle={{ padding: spacing.lg, gap: 10 }}
@@ -562,7 +562,7 @@ const cp = StyleSheet.create({
 function TailorPanel() {
   const router = useRouter();
   return (
-    <ScrollView contentContainerStyle={ts.scroll} showsVerticalScrollIndicator={false}>
+    <ScrollView style={{ flex: 1 }} contentContainerStyle={ts.scroll} showsVerticalScrollIndicator={false}>
       <Text style={ts.subtitle}>
         Add a few details so we can personalise your{'\n'}reminders to your world
       </Text>
