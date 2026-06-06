@@ -64,9 +64,12 @@ export default function ViewTasks() {
     : "No due date";
 
   const openDatePicker = () => {
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
     DateTimePickerAndroid.open({
-      value: editedDueDate ?? new Date(),
+      value: editedDueDate ?? today,
       mode: "date",
+      minimumDate: today,
       onChange: (event: DateTimePickerEvent, date?: Date) => {
         if (event.type !== "dismissed" && date) setEditedDueDate(date);
       },
