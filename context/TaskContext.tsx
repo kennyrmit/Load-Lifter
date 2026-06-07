@@ -31,7 +31,29 @@ export type Task = {
 
 export type CompletedTask = Task & {
   completedAt: Date;
+  recurringChildId?: string;
 };
+
+function toLocalDateString(date: Date): string {
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+}
+
+const RECURRING_FREQUENCIES = new Set([
+  'weekly', 'monthly', 'quarterly', 'every_6_months', 'annually',
+]);
+
+function getNextDueDate(frequency: string | null, from: Date): Date | null {
+  if (!frequency || !RECURRING_FREQUENCIES.has(frequency)) return null;
+  const next = new Date(from);
+  switch (frequency) {
+    case 'weekly':         next.setDate(next.getDate() + 7);         break;
+    case 'monthly':        next.setMonth(next.getMonth() + 1);       break;
+    case 'quarterly':      next.setMonth(next.getMonth() + 3);       break;
+    case 'every_6_months': next.setMonth(next.getMonth() + 6);       break;
+    case 'annually':       next.setFullYear(next.getFullYear() + 1); break;
+  }
+  return next;
+}
 
 type TaskUpdates = {
   label?: string;
@@ -70,7 +92,7 @@ export function TaskProvider({ children }: { children: ReactNode }) {
 
     const { data, error } = await supabase
       .from('user_tasks')
-      .select('id, title, quadrant, due_date, created_at, notes, frequency, applies_to, completed_at')
+      .select('id, title, quadrant, due_date, created_at, notes, frequency, applies_to, completed_at, recurring_child_id')
       .eq('user_id', user.id)
       .eq('is_dismissed', false)
       .or(`completed_at.is.null,completed_at.gte.${sevenDaysAgo.toISOString()}`);
@@ -85,7 +107,7 @@ export function TaskProvider({ children }: { children: ReactNode }) {
         id:          String(row.id),
         label:       row.title,
         quadrant:    DB_QUADRANT_MAP[row.quadrant],
-        dueDate:     row.due_date   ? new Date(row.due_date)   : null,
+        dueDate:     row.due_date   ? new Date(row.due_date + 'T00:00:00')   : null,
         createdAt:   row.created_at ? new Date(row.created_at) : new Date(),
         notes:       row.notes      ?? null,
         frequency:   row.frequency  ?? null,
@@ -100,12 +122,13 @@ export function TaskProvider({ children }: { children: ReactNode }) {
         id:          String(row.id),
         label:       row.title,
         quadrant:    DB_QUADRANT_MAP[row.quadrant],
-        dueDate:     row.due_date   ? new Date(row.due_date)   : null,
+        dueDate:     row.due_date   ? new Date(row.due_date + 'T00:00:00')   : null,
         createdAt:   row.created_at ? new Date(row.created_at) : new Date(),
-        notes:       row.notes      ?? null,
-        frequency:   row.frequency  ?? null,
-        appliesTo:   row.applies_to ?? null,
-        completedAt: new Date(row.completed_at),
+        notes:            row.notes             ?? null,
+        frequency:        row.frequency         ?? null,
+        appliesTo:        row.applies_to        ?? null,
+        completedAt:      new Date(row.completed_at),
+        recurringChildId: row.recurring_child_id ? String(row.recurring_child_id) : undefined,
       }))
     );
     setIsLoading(false);
@@ -134,7 +157,7 @@ export function TaskProvider({ children }: { children: ReactNode }) {
     const dbUpdates: Record<string, any> = {};
     if (updates.label     !== undefined) dbUpdates.title     = updates.label;
     if (updates.notes     !== undefined) dbUpdates.notes     = updates.notes;
-    if (updates.dueDate   !== undefined) dbUpdates.due_date  = updates.dueDate?.toISOString() ?? null;
+    if (updates.dueDate   !== undefined) dbUpdates.due_date  = updates.dueDate ? toLocalDateString(updates.dueDate) : null;
     if (updates.quadrant  !== undefined) dbUpdates.quadrant  = UI_TO_DB_QUADRANT[updates.quadrant];
     if (updates.frequency !== undefined) dbUpdates.frequency = updates.frequency;
 
@@ -157,27 +180,91 @@ export function TaskProvider({ children }: { children: ReactNode }) {
     const task = tasks.find(t => t.id === id);
     if (!task) return;
     const completedAt = new Date();
+
     const { error } = await supabase
       .from('user_tasks')
       .update({ completed_at: completedAt.toISOString() })
       .eq('id', id);
     if (error) { console.error('completeTask error:', error); return; }
+
     setTasks(prev => prev.filter(t => t.id !== id));
-    setCompletedTasks(prev => [{ ...task, completedAt }, ...prev]);
+
+    let recurringChildId: string | undefined;
+    const nextDue = getNextDueDate(task.frequency, completedAt);
+    if (nextDue) {
+      const { data: { user } } = await supabase.auth.getUser();
+      if (user) {
+        const { data: newRow, error: insertError } = await supabase
+          .from('user_tasks')
+          .insert({
+            user_id:         user.id,
+            title:           task.label,
+            notes:           task.notes,
+            quadrant:        UI_TO_DB_QUADRANT[task.quadrant],
+            frequency:       task.frequency,
+            applies_to:      task.appliesTo,
+            due_date:        toLocalDateString(nextDue),
+            is_dismissed:    false,
+            library_task_id: null,
+            category_name:   null,
+            completed_at:    null,
+          })
+          .select('id')
+          .single();
+        if (!insertError && newRow) {
+          recurringChildId = String(newRow.id);
+
+          await supabase
+            .from('user_tasks')
+            .update({ recurring_child_id: newRow.id })
+            .eq('id', id);
+
+          setTasks(prev => [...prev, {
+            id:          String(newRow.id),
+            label:       task.label,
+            quadrant:    task.quadrant,
+            dueDate:     nextDue,
+            createdAt:   new Date(),
+            notes:       task.notes,
+            frequency:   task.frequency,
+            appliesTo:   task.appliesTo,
+            completedAt: null,
+          }]);
+        }
+      }
+    }
+
+    setCompletedTasks(prev => [
+      { ...task, completedAt, recurringChildId },
+      ...prev,
+    ]);
   };
 
-  // Move a completed task back to the active tasks list
-  const undoTask = async (id: string) => {
+  const undoTask = async (id: string): Promise<void> => {
     const task = completedTasks.find(t => t.id === id);
     if (!task) return;
+
+    if (task.recurringChildId) {
+      const { data: childRow } = await supabase
+        .from('user_tasks')
+        .select('completed_at')
+        .eq('id', task.recurringChildId)
+        .single();
+
+      if (childRow?.completed_at) return;
+
+      await supabase.from('user_tasks').delete().eq('id', task.recurringChildId);
+      setTasks(prev => prev.filter(t => t.id !== task.recurringChildId));
+    }
+
     const { error } = await supabase
       .from('user_tasks')
       .update({ completed_at: null })
       .eq('id', id);
     if (error) { console.error('undoTask error:', error); return; }
+
     setCompletedTasks(prev => prev.filter(t => t.id !== id));
-    // Restore as active task (strip completedAt)
-    const { completedAt: _completedAt, ...restored } = task;
+    const { completedAt: _c, recurringChildId: _r, ...restored } = task;
     setTasks(prev => [{ ...restored, completedAt: null }, ...prev]);
   };
 

@@ -1,10 +1,9 @@
-import React, { useState, useMemo, useRef, useEffect } from 'react';
+import React, { useState, useMemo } from 'react';
 import { supabase } from '../../lib/supabase';
 import {
   View, Text, ScrollView, TouchableOpacity, ActivityIndicator,
   Pressable, Modal, TextInput, KeyboardAvoidingView, Platform,
-  NativeSyntheticEvent, NativeScrollEvent, FlatList, StyleSheet,
-  Alert,
+  FlatList, StyleSheet, Alert,
 } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
@@ -47,10 +46,8 @@ const TAILOR_CATEGORIES: { id: TailorCategoryId; label: string; icon: keyof type
 function formatDue(date: Date | null): string {
   if (!date) return '';
   const now = new Date();
-  const isToday = date.toDateString() === now.toDateString();
-  const time = date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-  if (isToday) return `Today ${time}`;
-  return `${date.toLocaleDateString('en-AU', { day: 'numeric', month: 'short' })} ${time}`;
+  if (date.toDateString() === now.toDateString()) return 'Today';
+  return date.toLocaleDateString('en-AU', { day: 'numeric', month: 'short' });
 }
 
 function formatCompleted(date: Date): string {
@@ -135,113 +132,22 @@ function CalendarPicker({ selected, onSelect }: { selected: Date | null; onSelec
 // Web   → two <select> dropdowns (rendered via a web-native View trick)
 // Native → scroll drum
 // ──────────────────────────────────────────────────────────────────────────
-const ITEM_H = 44;
-const DRUM_VISIBLE = 5;
-
-function DrumColumn({ items, selectedIndex, onSelect }: {
-  items: string[]; selectedIndex: number; onSelect: (i: number) => void;
-}) {
-  const ref = useRef<ScrollView>(null);
-  useEffect(() => {
-    // slight delay so layout is complete before scrolling
-    setTimeout(() => ref.current?.scrollTo({ y: selectedIndex * ITEM_H, animated: false }), 50);
-  }, []);
-
-  const onMomentumEnd = (e: NativeSyntheticEvent<NativeScrollEvent>) => {
-    const idx = Math.round(e.nativeEvent.contentOffset.y / ITEM_H);
-    const clamped = Math.max(0, Math.min(idx, items.length - 1));
-    onSelect(clamped);
-    ref.current?.scrollTo({ y: clamped * ITEM_H, animated: true });
-  };
-
-  return (
-    <View style={s.drumColumn}>
-      <View style={s.drumHighlight} pointerEvents="none" />
-      <ScrollView ref={ref}
-        showsVerticalScrollIndicator={false}
-        snapToInterval={ITEM_H}
-        decelerationRate="fast"
-        onMomentumScrollEnd={onMomentumEnd}
-        contentContainerStyle={{ paddingVertical: ITEM_H * 2 }}
-        style={{ height: ITEM_H * DRUM_VISIBLE }}
-      >
-        {items.map((item, i) => (
-          <TouchableOpacity key={item} style={s.drumItem} onPress={() => {
-            onSelect(i); ref.current?.scrollTo({ y: i * ITEM_H, animated: true });
-          }}>
-            <Text style={[s.drumItemText, i === selectedIndex && s.drumItemTextSelected]}>{item}</Text>
-          </TouchableOpacity>
-        ))}
-      </ScrollView>
-    </View>
-  );
-}
-
-function TimePicker({ hour, minute, onHourChange, onMinuteChange }: {
-  hour: number; minute: number; onHourChange: (h: number) => void; onMinuteChange: (m: number) => void;
-}) {
-  const hours   = Array.from({ length: 24 }, (_, i) => String(i).padStart(2, '0'));
-  const minutes = Array.from({ length: 60 }, (_, i) => String(i).padStart(2, '0'));
-
-  // Web: simple clean number inputs
-  if (Platform.OS === 'web') {
-    return (
-      <View style={s.webTimeRow}>
-        <Text style={s.webTimeLabel}>Hour</Text>
-        <TextInput
-          style={s.webTimeInput}
-          value={String(hour).padStart(2, '0')}
-          onChangeText={v => { const n = parseInt(v, 10); if (!isNaN(n) && n >= 0 && n <= 23) onHourChange(n); }}
-          keyboardType="number-pad"
-          maxLength={2}
-          selectTextOnFocus
-        />
-        <Text style={s.drumColon}>:</Text>
-        <TextInput
-          style={s.webTimeInput}
-          value={String(minute).padStart(2, '0')}
-          onChangeText={v => { const n = parseInt(v, 10); if (!isNaN(n) && n >= 0 && n <= 59) onMinuteChange(n); }}
-          keyboardType="number-pad"
-          maxLength={2}
-          selectTextOnFocus
-        />
-        <Text style={s.webTimeLabel}>Min</Text>
-      </View>
-    );
-  }
-
-  // Native: original scroll drum
-  return (
-    <View style={s.drumWrap}>
-      <DrumColumn items={hours}   selectedIndex={hour}   onSelect={onHourChange} />
-      <Text style={s.drumColon}>:</Text>
-      <DrumColumn items={minutes} selectedIndex={minute} onSelect={onMinuteChange} />
-    </View>
-  );
-}
-
 // ── Add Task Modal ─────────────────────────────────────────────────────────
-function AddTaskModal({ visible, onClose }: { visible: boolean; onClose: () => void }) {
+function AddTaskModal({ visible, onClose }: { visible: boolean; onClose: () => void; }) {
   const { addTask } = useTaskContext();
   const [step,     setStep]     = useState<'pick' | 'details'>('pick');
   const [quadrant, setQuadrant] = useState<QuadrantId | null>(null);
   const [label,    setLabel]    = useState('');
   const [selDate,  setSelDate]  = useState<Date | null>(null);
-  const [hour,     setHour]     = useState(9);
-  const [minute,   setMinute]   = useState(0);
-  const [showTime, setShowTime] = useState(false);
 
   const reset = () => {
-    setStep('pick'); setQuadrant(null); setLabel('');
-    setSelDate(null); setHour(9); setMinute(0); setShowTime(false);
+    setStep('pick'); setQuadrant(null); setLabel(''); setSelDate(null);
   };
   const handleClose = () => { reset(); onClose(); };
 
   const handleAdd = () => {
     if (!quadrant || !label.trim()) return;
-    let dueDate: Date | null = null;
-    if (selDate) { dueDate = new Date(selDate); dueDate.setHours(hour, minute, 0, 0); }
-    addTask(label.trim(), quadrant, dueDate);
+    addTask(label.trim(), quadrant, selDate);
     reset(); onClose();
   };
 
@@ -302,24 +208,12 @@ function AddTaskModal({ visible, onClose }: { visible: boolean; onClose: () => v
                 <Text style={[s.modalFieldLabel, { marginTop: 4 }]}>
                   Due Date <Text style={s.modalOptional}>(optional)</Text>
                 </Text>
-                <CalendarPicker selected={selDate} onSelect={(d) => { setSelDate(d); setShowTime(true); }} />
+                <CalendarPicker selected={selDate} onSelect={setSelDate} />
 
                 {selDate && (
-                  <>
-                    <TouchableOpacity style={s.timeToggle} onPress={() => setShowTime(v => !v)}>
-                      <Ionicons name="time-outline" size={16} color={colors.textSecondary} />
-                      <Text style={s.timeToggleText}>
-                        {showTime ? 'Hide time' : `Time: ${String(hour).padStart(2,'0')}:${String(minute).padStart(2,'0')}`}
-                      </Text>
-                      <Ionicons name={showTime ? 'chevron-up' : 'chevron-down'} size={14} color={colors.textMuted} />
-                    </TouchableOpacity>
-                    {showTime && (
-                      <TimePicker hour={hour} minute={minute} onHourChange={setHour} onMinuteChange={setMinute} />
-                    )}
-                    <TouchableOpacity style={s.clearDateBtn} onPress={() => { setSelDate(null); setShowTime(false); }}>
-                      <Text style={s.clearDateText}>Clear date</Text>
-                    </TouchableOpacity>
-                  </>
+                  <TouchableOpacity style={s.clearDateBtn} onPress={() => setSelDate(null)}>
+                    <Text style={s.clearDateText}>Clear date</Text>
+                  </TouchableOpacity>
                 )}
 
                 <TouchableOpacity
@@ -515,7 +409,7 @@ function CompletedPanel() {
       keyExtractor={item => item.id}
       contentContainerStyle={{ padding: spacing.lg, gap: 10 }}
       scrollEnabled
-      ListHeaderComponent={<Text style={cp.retentionNote}>Completed tasks are kept for 7 days.</Text>}
+      ListHeaderComponent={<Text style={cp.retentionNote}>Completed tasks can be undone within 7 days.</Text>}
       renderItem={({ item }) => (
         <View style={cp.row}>
           <View style={[cp.circle, { backgroundColor: QUADRANT_COLORS[item.quadrant] }]}>
@@ -530,10 +424,12 @@ function CompletedPanel() {
               <Text style={cp.time}>{formatCompleted(item.completedAt)}</Text>
             </View>
           </View>
-          <TouchableOpacity style={cp.undoBtn} onPress={() => undoTask(item.id)} activeOpacity={0.7}>
-            <Ionicons name="arrow-undo-outline" size={13} color={colors.textSecondary} />
-            <Text style={cp.undoText}>Undo</Text>
-          </TouchableOpacity>
+          {!item.recurringChildId || !completedTasks.some(t => t.id === item.recurringChildId) ? (
+            <TouchableOpacity style={cp.undoBtn} onPress={() => undoTask(item.id)} activeOpacity={0.7}>
+              <Ionicons name="arrow-undo-outline" size={13} color={colors.textSecondary} />
+              <Text style={cp.undoText}>Undo</Text>
+            </TouchableOpacity>
+          ) : null}
         </View>
       )}
     />
