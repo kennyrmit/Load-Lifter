@@ -1,3 +1,4 @@
+import { generateEntityTasks } from "@/lib/generateEntityTasks";
 import { PersonaliseScreenLayout } from "@/components/personalise/shared/PersonaliseScreenLayout";
 import { QuestionColumn } from "@/components/personalise/shared/questionColumn";
 import { SelectField } from "@/components/personalise/shared/SelectField";
@@ -145,6 +146,7 @@ export default function Sport() {
         throw insertError;
       }
 
+      await generateEntityTasks(userId);
       router.back();
     } catch (error) {
       const message =

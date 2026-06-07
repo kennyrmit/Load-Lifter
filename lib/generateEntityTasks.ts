@@ -6,22 +6,34 @@ export async function generateEntityTasks(userId: string): Promise<void> {
     const { data: libraryTasks, error: libError } = await supabase
         .from('task_library')
         .select('task_id, task_name, category_name, quadrant, default_frequency, applies_to, notes_default')
-        .in('applies_to', ['child', 'pet', 'car', 'ageing_parent']);
+        .in('applies_to', ['child', 'pet', 'car', 'ageing_parent', 'sports_hobbies']);
     if (libError) throw libError;
     if (!libraryTasks || libraryTasks.length === 0) return;
 
-    const [childrenRes, petsRes, carsRes, parentsRes] = await Promise.all([
+    const [childrenRes, petsRes, carsRes, parentsRes, sportsRes, partnerRes] = await Promise.all([
         supabase.from('children').select('id, name').eq('user_id', userId),
         supabase.from('pets').select('id, name').eq('user_id', userId),
         supabase.from('cars').select('id, make').eq('user_id', userId),
         supabase.from('ageing_parents').select('id, name').eq('user_id', userId),
+        supabase.from('sport').select('id, sport_name, applies_to_id').eq('user_id', userId),
+        supabase.from('partner').select('id').eq('user_id', userId),
     ]);
 
+    // Sports can be assigned to the user, a child, or a partner.
+    // Filter out any sport records whose applies_to_id no longer exists.
+    const validEntityIds = new Set([
+        userId,
+        ...(childrenRes.data ?? []).map(e => e.id),
+        ...(partnerRes.data  ?? []).map(e => e.id),
+    ]);
+    const validSports = (sportsRes.data ?? []).filter(s => validEntityIds.has(s.applies_to_id));
+
     const entities: Record<string, EntityMap> = {
-        child:         (childrenRes.data ?? []).map(e => ({ id: e.id, name: e.name })),
-        pet:           (petsRes.data     ?? []).map(e => ({ id: e.id, name: e.name })),
-        car:           (carsRes.data     ?? []).map(e => ({ id: e.id, name: e.make })),
-        ageing_parent: (parentsRes.data  ?? []).map(e => ({ id: e.id, name: e.name })),
+        child:          (childrenRes.data ?? []).map(e => ({ id: e.id, name: e.name })),
+        pet:            (petsRes.data     ?? []).map(e => ({ id: e.id, name: e.name })),
+        car:            (carsRes.data     ?? []).map(e => ({ id: e.id, name: e.make })),
+        ageing_parent:  (parentsRes.data  ?? []).map(e => ({ id: e.id, name: e.name })),
+        sports_hobbies: validSports.map(e => ({ id: e.id, name: e.sport_name })),
     };
 
     // Delete all existing entity-linked tasks — safe to call multiple times

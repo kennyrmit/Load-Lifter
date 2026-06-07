@@ -45,6 +45,12 @@ const categories: Category[] = [
     icon: "walk-outline",
     route: "/personalise/parents",
   },
+  {
+    label: "Sports & Hobbies",
+    description: "Add sports and activities so we can handle registrations, schedules, equipment and weekly routines.",
+    icon: "trophy-outline",
+    route: "/personalise/sports",
+  },
 ];
 
 async function finishOnboarding(): Promise<string> {

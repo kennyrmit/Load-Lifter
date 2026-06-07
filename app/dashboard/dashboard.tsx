@@ -9,7 +9,6 @@ import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter, useFocusEffect } from 'expo-router';
 import { dashboardStyles as s, colors, fonts, spacing, radius } from '../styles/dashboardStyles';
-import { st as ts } from '../../styles/tailortaskStyles';
 import { useTaskContext, QuadrantId, Task } from '../../context/TaskContext';
 
 
@@ -31,15 +30,16 @@ const QUADRANT_LABELS: Record<QuadrantId, string> = {
 type SortMode = 'recent' | 'urgent' | 'alpha';
 type ActiveTab = 'dashboard' | 'completed' | 'tailor' | 'help';
 
-type TailorCategoryId = 'children' | 'pets' | 'cars' | 'partner' | 'ageing-parents' | 'where-you-live' | 'changes-people-pets';
-const TAILOR_CATEGORIES: { id: TailorCategoryId; label: string; icon: keyof typeof Ionicons.glyphMap; route: string }[] = [
-  { id: 'children',            label: 'Children',                  icon: 'people-outline',  route: '/personalise/children' },
-  { id: 'pets',                label: 'Pets',                      icon: 'paw-outline',     route: '/personalise/pets' },
-  { id: 'cars',                label: 'Cars',                      icon: 'car-outline',     route: '/personalise/cars' },
-  { id: 'partner',             label: 'Partner',                   icon: 'heart-outline',   route: '/personalise/partner' },
-  { id: 'ageing-parents',      label: 'Ageing Parents',            icon: 'walk-outline',    route: '/personalise/parents' },
-  { id: 'where-you-live',      label: 'Where you live',            icon: 'home-outline',    route: '/personalise/where-you-live' },
-  { id: 'changes-people-pets', label: 'Changes to\nPeople & Pets', icon: 'refresh-outline', route: '/personalise/changes' },
+type TailorCategoryId = 'children' | 'pets' | 'cars' | 'partner' | 'ageing-parents' | 'sports' | 'where-you-live' | 'changes-people-pets';
+const TAILOR_CATEGORIES: { id: TailorCategoryId; label: string; description: string; icon: keyof typeof Ionicons.glyphMap; route: string }[] = [
+  { id: 'children',            label: 'Children',             description: 'Add names and ages so we can tailor school, health and birthday tasks.',                         icon: 'people-outline',  route: '/personalise/children' },
+  { id: 'pets',                label: 'Pets',                 description: 'Add types and names so we can surface grooming, vet and registration reminders.',               icon: 'paw-outline',     route: '/personalise/pets' },
+  { id: 'cars',                label: 'Cars',                 description: 'Add car details so we can surface servicing, insurance and registration reminders.',            icon: 'car-outline',     route: '/personalise/cars' },
+  { id: 'partner',             label: 'Partner',              description: 'Add age so we can personalise health and relationship tasks.',                                  icon: 'heart-outline',   route: '/personalise/partner' },
+  { id: 'ageing-parents',      label: 'Ageing Parents',       description: 'Add names and living situations so we can support elder care and health tasks.',                icon: 'walk-outline',    route: '/personalise/parents' },
+  { id: 'sports',              label: 'Sports & Hobbies',     description: 'Add sports and activities so we can handle registrations, schedules and equipment.',            icon: 'trophy-outline',  route: '/personalise/sports' },
+  { id: 'where-you-live',      label: 'Where you live',       description: 'Add your home type so we can surface the right household tasks.',                              icon: 'home-outline',    route: '/personalise/where-you-live' },
+  { id: 'changes-people-pets', label: 'Changes to People & Pets', description: 'Remove a person, pet or car to hide their associated tasks.',                             icon: 'refresh-outline', route: '/personalise/changes' },
 ];
 
 // ── Helpers ────────────────────────────────────────────────────────────────
@@ -458,21 +458,30 @@ const cp = StyleSheet.create({
 function TailorPanel() {
   const router = useRouter();
   return (
-    <ScrollView style={{ flex: 1 }} contentContainerStyle={ts.scroll} showsVerticalScrollIndicator={false}>
-      <Text style={ts.subtitle}>
-        Add a few details so we can personalise your{'\n'}reminders to your world
+    <ScrollView style={{ flex: 1 }} contentContainerStyle={{ padding: spacing.lg, paddingBottom: 40, gap: 12 }} showsVerticalScrollIndicator={false}>
+      <Text style={{ fontFamily: fonts.body, fontSize: 14, color: colors.textSecondary, marginBottom: 4 }}>
+        Add details so your task list reflects your real life.
       </Text>
-      <View style={ts.list}>
-        {TAILOR_CATEGORIES.map(cat => (
-          <TouchableOpacity key={cat.id} style={ts.row} onPress={() => router.push(cat.route as any)} activeOpacity={0.8}>
-            <View style={[ts.pill, ts.pillSelected]}>
-              <Text style={[ts.pillText, ts.pillTextSelected]}>{cat.label}</Text>
-            </View>
-            <Ionicons name={cat.icon} size={32} color={colors.textPrimary} style={ts.icon} />
-          </TouchableOpacity>
-        ))}
-      </View>
-      <Text style={ts.note}>You can come back and update these at any time.</Text>
+      {TAILOR_CATEGORIES.map(cat => (
+        <TouchableOpacity
+          key={cat.id}
+          style={{ flexDirection: 'row', alignItems: 'center', gap: 16, backgroundColor: colors.white, borderRadius: radius.lg, padding: spacing.md }}
+          onPress={() => router.push(cat.route as any)}
+          activeOpacity={0.8}
+        >
+          <View style={{ width: 48, height: 48, borderRadius: 12, backgroundColor: colors.goodToKnow, justifyContent: 'center', alignItems: 'center' }}>
+            <Ionicons name={cat.icon} size={24} color="#fff" />
+          </View>
+          <View style={{ flex: 1, gap: 3 }}>
+            <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 16, color: colors.textPrimary }}>{cat.label}</Text>
+            <Text style={{ fontFamily: fonts.body, fontSize: 13, color: colors.textSecondary }}>{cat.description}</Text>
+          </View>
+          <Ionicons name="chevron-forward" size={16} color={colors.textMuted} />
+        </TouchableOpacity>
+      ))}
+      <Text style={{ fontFamily: fonts.body, fontSize: 12, color: colors.textMuted, textAlign: 'center', marginTop: 4 }}>
+        You can come back and update these at any time.
+      </Text>
     </ScrollView>
   );
 }

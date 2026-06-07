@@ -19,11 +19,12 @@ type EntitySection = {
 };
 
 async function fetchEntities(userId: string): Promise<EntitySection[]> {
-  const [childrenRes, petsRes, carsRes, parentsRes] = await Promise.all([
+  const [childrenRes, petsRes, carsRes, parentsRes, partnerRes] = await Promise.all([
     supabase.from("children").select("id, name").eq("user_id", userId),
     supabase.from("pets").select("id, name").eq("user_id", userId),
     supabase.from("cars").select("id, make").eq("user_id", userId),
     supabase.from("ageing_parents").select("id, name").eq("user_id", userId),
+    supabase.from("partner").select("id, name").eq("user_id", userId),
   ]);
 
   return [
@@ -54,6 +55,13 @@ async function fetchEntities(userId: string): Promise<EntitySection[]> {
       table: "ageing_parents",
       nameField: "name",
       entities: (parentsRes.data ?? []).map(e => ({ id: e.id, name: e.name })),
+    },
+    {
+      label: "Partner",
+      icon: "heart-outline" as const,
+      table: "partner",
+      nameField: "name",
+      entities: (partnerRes.data ?? []).map(e => ({ id: e.id, name: e.name })),
     },
   ];
 }
@@ -143,7 +151,7 @@ export default function Changes() {
 
 const styles = StyleSheet.create({
   section: {
-    marginBottom: 24,
+    marginBottom: 12,
   },
   sectionHeader: {
     flexDirection: "row",
