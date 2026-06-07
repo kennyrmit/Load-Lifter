@@ -70,6 +70,8 @@ type TaskContextType = {
   addTask: (label: string, quadrant: QuadrantId, dueDate: Date | null) => void;
   updateTask: (id: string, updates: TaskUpdates) => Promise<void>;
   deleteTask: (id: string) => Promise<void>;
+  dismissOccurrence: (id: string) => Promise<void>;
+  dismissTask: (id: string) => Promise<void>;
   completeTask: (id: string) => Promise<void>;
   undoTask: (id: string) => Promise<void>;
   refreshTasks: () => Promise<void>;
@@ -176,6 +178,54 @@ export function TaskProvider({ children }: { children: ReactNode }) {
     setTasks(prev => prev.filter(t => t.id !== id));
   };
 
+  const dismissOccurrence = async (id: string) => {
+    const task = tasks.find(t => t.id === id);
+    if (!task) return;
+
+    const nextDue = getNextDueDate(task.frequency, new Date());
+    if (nextDue) {
+      const { data: { user } } = await supabase.auth.getUser();
+      if (user) {
+        const { data: newRow, error: insertError } = await supabase
+          .from('user_tasks')
+          .insert({
+            user_id:         user.id,
+            title:           task.label,
+            notes:           task.notes,
+            quadrant:        UI_TO_DB_QUADRANT[task.quadrant],
+            frequency:       task.frequency,
+            applies_to:      task.appliesTo,
+            due_date:        toLocalDateString(nextDue),
+            is_dismissed:    false,
+            library_task_id: null,
+            category_name:   null,
+            completed_at:    null,
+          })
+          .select('id')
+          .single();
+        if (!insertError && newRow) {
+          setTasks(prev => [...prev, {
+            id:          String(newRow.id),
+            label:       task.label,
+            quadrant:    task.quadrant,
+            dueDate:     nextDue,
+            createdAt:   new Date(),
+            notes:       task.notes,
+            frequency:   task.frequency,
+            appliesTo:   task.appliesTo,
+            completedAt: null,
+          }]);
+        }
+      }
+    }
+
+    await deleteTask(id);
+  };
+
+  const dismissTask = async (id: string) => {
+    await deleteTask(id);
+  };
+
   const completeTask = async (id: string) => {
     const task = tasks.find(t => t.id === id);
     if (!task) return;
@@ -269,7 +319,7 @@ export function TaskProvider({ children }: { children: ReactNode }) {
   };
 
   return (
-    <TaskContext.Provider value={{ tasks, completedTasks, isLoading, addTask, updateTask, deleteTask, completeTask, undoTask, refreshTasks }}>
+    <TaskContext.Provider value={{ tasks, completedTasks, isLoading, addTask, updateTask, deleteTask, dismissOccurrence, dismissTask, completeTask, undoTask, refreshTasks }}>
       {children}
     </TaskContext.Provider>
   );

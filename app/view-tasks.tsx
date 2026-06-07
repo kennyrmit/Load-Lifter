@@ -31,10 +31,11 @@ const QUADRANT_OPTIONS: { label: string; value: QuadrantId }[] = [
 
 export default function ViewTasks() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { tasks, completeTask, updateTask } = useTaskContext();
+  const { tasks, completeTask, updateTask, dismissOccurrence, dismissTask } = useTaskContext();
   const task = tasks.find((t) => t.id === id);
 
-  const [isEditOpen, setIsEditOpen] = useState(false);
+  const [isEditOpen,    setIsEditOpen]    = useState(false);
+  const [isDismissOpen, setIsDismissOpen] = useState(false);
   const [editedLabel,     setEditedLabel]     = useState(task?.label ?? "");
   const [editedNotes,     setEditedNotes]     = useState(task?.notes ?? "");
   const [editedDueDate,   setEditedDueDate]   = useState<Date | null>(task?.dueDate ?? null);
@@ -168,6 +169,13 @@ export default function ViewTasks() {
           </Pressable>
 
           <Pressable
+            style={({ pressed }) => [styles.dismissButton, pressed && styles.pressed]}
+            onPress={() => setIsDismissOpen(true)}
+          >
+            <Text style={styles.dismissButtonText}>Dismiss task</Text>
+          </Pressable>
+
+          <Pressable
             style={({ pressed }) => [styles.backButton, pressed && styles.pressed]}
             onPress={() => router.back()}
           >
@@ -175,6 +183,50 @@ export default function ViewTasks() {
           </Pressable>
         </View>
       </ScrollView>
+
+      <Modal
+        visible={isDismissOpen}
+        transparent
+        animationType="fade"
+        onRequestClose={() => setIsDismissOpen(false)}
+      >
+        <View style={styles.modalOverlay}>
+          <View style={styles.modalContent}>
+            <Text style={styles.modalTitle}>Dismiss task</Text>
+
+            <Pressable
+              style={({ pressed }) => [styles.dismissOption, pressed && styles.pressed]}
+              onPress={async () => {
+                setIsDismissOpen(false);
+                await dismissOccurrence(task.id);
+                router.back();
+              }}
+            >
+              <Text style={styles.dismissOptionLabel}>Dismiss this occurrence</Text>
+              <Text style={styles.dismissOptionDesc}>Skips this instance. For recurring tasks, the next occurrence will still appear on schedule.</Text>
+            </Pressable>
+
+            <Pressable
+              style={({ pressed }) => [styles.dismissOption, pressed && styles.pressed]}
+              onPress={async () => {
+                setIsDismissOpen(false);
+                await dismissTask(task.id);
+                router.back();
+              }}
+            >
+              <Text style={styles.dismissOptionLabel}>Dismiss permanently</Text>
+              <Text style={styles.dismissOptionDesc}>Removes this task entirely.</Text>
+            </Pressable>
+
+            <Pressable
+              style={({ pressed }) => [styles.backButton, { marginTop: 8 }, pressed && styles.pressed]}
+              onPress={() => setIsDismissOpen(false)}
+            >
+              <Text style={styles.backButtonText}>Cancel</Text>
+            </Pressable>
+          </View>
+        </View>
+      </Modal>
 
       <Modal
         visible={isEditOpen}
@@ -470,5 +522,37 @@ const styles = StyleSheet.create({
     gap: 12,
     marginTop: 20,
     marginBottom: 4,
+  },
+  dismissButton: {
+    paddingVertical: 13,
+    alignItems: "center",
+    justifyContent: "center",
+    borderRadius: 16,
+    borderWidth: 1.5,
+    borderColor: "#D94F4F",
+    backgroundColor: "transparent",
+  },
+  dismissButtonText: {
+    fontFamily: fonts.semibold,
+    fontSize: 14,
+    color: "#D94F4F",
+  },
+  dismissOption: {
+    paddingVertical: 14,
+    paddingHorizontal: 4,
+    borderBottomWidth: 1,
+    borderBottomColor: palette.border,
+  },
+  dismissOptionLabel: {
+    fontFamily: fonts.semibold,
+    fontSize: 15,
+    color: palette.primary,
+    marginBottom: 3,
+  },
+  dismissOptionDesc: {
+    fontFamily: fonts.regular,
+    fontSize: 13,
+    color: palette.secondary,
+    lineHeight: 18,
   },
 });

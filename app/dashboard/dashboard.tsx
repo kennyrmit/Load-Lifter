@@ -45,8 +45,15 @@ const TAILOR_CATEGORIES: { id: TailorCategoryId; label: string; description: str
 // ── Helpers ────────────────────────────────────────────────────────────────
 function formatDue(date: Date | null): string {
   if (!date) return '';
-  const now = new Date();
-  if (date.toDateString() === now.toDateString()) return 'Today';
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  const due = new Date(date);
+  due.setHours(0, 0, 0, 0);
+  if (due.getTime() === today.getTime()) return 'Today';
+  if (due < today) {
+    const days = Math.round((today.getTime() - due.getTime()) / 86400000);
+    return `${days} day${days === 1 ? '' : 's'} overdue`;
+  }
   return date.toLocaleDateString('en-AU', { day: 'numeric', month: 'short' });
 }
 
@@ -55,6 +62,33 @@ function isOverdue(date: Date | null): boolean {
   const today = new Date();
   today.setHours(0, 0, 0, 0);
   return date < today;
+}
+
+const ESCALATION_DAYS: Record<string, number> = {
+  weekly:                 1,
+  monthly:                3,
+  quarterly:              7,
+  every_6_months:         14,
+  annually:               30,
+  every_x_years:          30,
+  specific_date:          7,
+  seasonal_weather_based: 0,
+  as_needed_user_decides: 0,
+  triggered_by_event:     0,
+  manual_reminder:        0,
+};
+
+function getDisplayQuadrant(task: Task): QuadrantId {
+  if (!task.dueDate) return task.quadrant;
+  const threshold = task.frequency ? (ESCALATION_DAYS[task.frequency] ?? 7) : 7;
+  if (threshold === 0) return task.quadrant;
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  const due = new Date(task.dueDate);
+  due.setHours(0, 0, 0, 0);
+  const daysUntilDue = Math.round((due.getTime() - today.getTime()) / 86400000);
+  if (daysUntilDue <= threshold) return 'do-now';
+  return task.quadrant;
 }
 
 function formatCompleted(date: Date): string {
@@ -269,65 +303,96 @@ function FilterModal({ visible, current, onSelect, onClose }: {
 }
 
 // ── Task chip ──────────────────────────────────────────────────────────────
-function TaskChip({ task, bgColor, highlighted, onComplete, onDelete, onPress }: {
+function TaskChip({ task, bgColor, highlighted, onComplete, onPress }: {
   task: Task; bgColor: string; highlighted: boolean;
-  onComplete: () => void; onDelete: () => void; onPress: () => void;
+  onComplete: () => void; onPress: () => void;
 }) {
+  const [isDismissOpen, setIsDismissOpen] = useState(false);
+  const { dismissOccurrence, dismissTask } = useTaskContext();
+
   return (
-    <TouchableOpacity onPress={onPress} activeOpacity={0.75} style={[s.taskChip, { backgroundColor: bgColor }, highlighted && s.taskChipHighlighted]}>
-      <TouchableOpacity onPress={onComplete} hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}>
-        <Ionicons name="checkmark-circle-outline" size={18} color="rgba(0,0,0,0.45)" />
+    <>
+      <TouchableOpacity onPress={onPress} activeOpacity={0.75} style={[s.taskChip, { backgroundColor: bgColor }, highlighted && s.taskChipHighlighted]}>
+        <TouchableOpacity onPress={onComplete} hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}>
+          <Ionicons name="checkmark-circle-outline" size={18} color="rgba(0,0,0,0.45)" />
+        </TouchableOpacity>
+        <View style={s.taskChipMiddle}>
+          <Text style={s.taskChipText} numberOfLines={2}>{task.label}</Text>
+          {task.dueDate && (() => {
+            const overdue = isOverdue(task.dueDate);
+            return (
+              <Text style={overdue ? s.taskChipDateOverdue : s.taskChipDate}>
+                <Ionicons name={overdue ? 'alert-circle-outline' : 'time-outline'} size={10} />
+                {' '}{formatDue(task.dueDate)}
+              </Text>
+            );
+          })()}
+        </View>
+        <TouchableOpacity
+          onPress={() => setIsDismissOpen(true)}
+          hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}
+        >
+          <Ionicons name="trash-outline" size={15} color="rgba(0,0,0,0.35)" />
+        </TouchableOpacity>
       </TouchableOpacity>
-      <View style={s.taskChipMiddle}>
-        <Text style={s.taskChipText} numberOfLines={2}>{task.label}</Text>
-        {task.dueDate && (() => {
-          const overdue = isOverdue(task.dueDate);
-          return (
-            <Text style={overdue ? s.taskChipDateOverdue : s.taskChipDate}>
-              <Ionicons name={overdue ? 'alert-circle-outline' : 'time-outline'} size={10} />
-              {' '}{formatDue(task.dueDate)}
-            </Text>
-          );
-        })()}
-      </View>
-      <TouchableOpacity
-        onPress={() =>
-          Alert.alert(
-            'Delete task?',
-            `"${task.label}" will be permanently removed.`,
-            [
-              { text: 'Cancel', style: 'cancel' },
-              { text: 'Delete', style: 'destructive', onPress: onDelete },
-            ]
-          )
-        }
-        hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}
-      >
-        <Ionicons name="trash-outline" size={15} color="rgba(0,0,0,0.35)" />
-      </TouchableOpacity>
-    </TouchableOpacity>
+
+      <Modal visible={isDismissOpen} transparent animationType="fade" onRequestClose={() => setIsDismissOpen(false)}>
+        <Pressable style={[s.modalOverlay, { justifyContent: 'center', alignItems: 'center', padding: 24 }]} onPress={() => setIsDismissOpen(false)}>
+          <Pressable style={[s.modalSheet, { borderRadius: 20, width: '100%', paddingBottom: 8 }]} onPress={() => {}}>
+            <Text style={s.modalTitle}>Dismiss task</Text>
+            <TouchableOpacity
+              style={{ paddingVertical: 14, borderBottomWidth: 1, borderBottomColor: '#EDEDED' }}
+              activeOpacity={0.75}
+              onPress={async () => { setIsDismissOpen(false); await dismissOccurrence(task.id); }}
+            >
+              <Text style={{ fontSize: 15, fontWeight: '600', color: colors.textPrimary, fontFamily: fonts.bodyMedium, marginBottom: 3 }}>Dismiss this occurrence</Text>
+              <Text style={{ fontSize: 13, color: colors.textSecondary, fontFamily: fonts.body, lineHeight: 18 }}>Skips this instance. Recurring tasks will reappear on schedule.</Text>
+            </TouchableOpacity>
+            <TouchableOpacity
+              style={{ paddingVertical: 14, borderBottomWidth: 1, borderBottomColor: '#EDEDED' }}
+              activeOpacity={0.75}
+              onPress={async () => { setIsDismissOpen(false); await dismissTask(task.id); }}
+            >
+              <Text style={{ fontSize: 15, fontWeight: '600', color: colors.textPrimary, fontFamily: fonts.bodyMedium, marginBottom: 3 }}>Dismiss permanently</Text>
+              <Text style={{ fontSize: 13, color: colors.textSecondary, fontFamily: fonts.body, lineHeight: 18 }}>Removes this task entirely.</Text>
+            </TouchableOpacity>
+            <TouchableOpacity
+              style={{ paddingVertical: 13, marginTop: 8, alignItems: 'center', borderRadius: 16, backgroundColor: '#F0F0EE' }}
+              activeOpacity={0.75}
+              onPress={() => setIsDismissOpen(false)}
+            >
+              <Text style={{ fontSize: 14, fontWeight: '600', color: colors.textSecondary, fontFamily: fonts.bodyMedium }}>Cancel</Text>
+            </TouchableOpacity>
+          </Pressable>
+        </Pressable>
+      </Modal>
+    </>
   );
 }
 
 // ── Quadrant card — fixed height + internal scroll ─────────────────────────
-function QuadrantCard({ qid, tasks, searchQuery, onComplete, onDelete, isExpanded, onExpand, onCollapse }: {
+function QuadrantCard({ qid, tasks, searchQuery, onComplete, isExpanded, onExpand, onCollapse }: {
   qid: QuadrantId; tasks: Task[]; searchQuery: string;
-  onComplete: (id: string) => void; onDelete: (id: string) => void;
+  onComplete: (id: string) => void;
   isExpanded: boolean; onExpand: () => void; onCollapse: () => void;
 }) {
   const meta = QUADRANTS.find(q => q.id === qid)!;
-  const cardTasks = tasks.filter(t => t.quadrant === qid);
+  const cardTasks = tasks.filter(t => getDisplayQuadrant(t) === qid);
   const q = searchQuery.trim().toLowerCase();
   const router = useRouter();
 
-  // Float matching tasks to top when searching
+  // Float matching tasks to top when searching; float overdue to top otherwise
   const displayTasks = q.length > 0
     ? [...cardTasks].sort((a, b) => {
         const aMatch = a.label.toLowerCase().includes(q) ? 0 : 1;
         const bMatch = b.label.toLowerCase().includes(q) ? 0 : 1;
         return aMatch - bMatch;
       })
-    : cardTasks;
+    : [...cardTasks].sort((a, b) => {
+        const aOver = isOverdue(a.dueDate) ? 0 : 1;
+        const bOver = isOverdue(b.dueDate) ? 0 : 1;
+        return aOver - bOver;
+      });
 
   return (
     <View style={[s.card, meta.cardStyle]}>
@@ -362,8 +427,8 @@ function QuadrantCard({ qid, tasks, searchQuery, onComplete, onDelete, isExpande
             {displayTasks.map(task => (
               <TaskChip key={task.id} task={task} bgColor={meta.taskBg}
                 highlighted={q.length > 0 && task.label.toLowerCase().includes(q)}
-                onComplete={() => onComplete(task.id)} onDelete={() => onDelete(task.id)}
-                 onPress={() => router.push(`/view-tasks?id=${task.id}`)}/>
+                onComplete={() => onComplete(task.id)}
+                onPress={() => router.push(`/view-tasks?id=${task.id}`)}/>
             ))}
           </View>
         </ScrollView>
@@ -505,7 +570,7 @@ function TailorPanel() {
 export default function DashboardScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
-  const { tasks, completeTask, deleteTask, refreshTasks, isLoading } = useTaskContext();
+  const { tasks, completeTask, refreshTasks, isLoading } = useTaskContext();
 
   const [firstName, setFirstName] = useState('');
 
@@ -603,7 +668,6 @@ export default function DashboardScreen() {
                   tasks={sortedTasks}
                   searchQuery={searchQuery}
                   onComplete={completeTask}
-                  onDelete={deleteTask}
                   isExpanded={true}
                   onExpand={() => {}}
                   onCollapse={collapseQuadrant}
@@ -611,12 +675,12 @@ export default function DashboardScreen() {
               ) : (
                 <>
                   <View style={s.cardRow}>
-                    <QuadrantCard qid="do-now"       tasks={sortedTasks} searchQuery={searchQuery} onComplete={completeTask} onDelete={deleteTask} isExpanded={false} onExpand={() => expandQuadrant('do-now')}       onCollapse={() => {}} />
-                    <QuadrantCard qid="plan-ahead"   tasks={sortedTasks} searchQuery={searchQuery} onComplete={completeTask} onDelete={deleteTask} isExpanded={false} onExpand={() => expandQuadrant('plan-ahead')}   onCollapse={() => {}} />
+                    <QuadrantCard qid="do-now"       tasks={sortedTasks} searchQuery={searchQuery} onComplete={completeTask} isExpanded={false} onExpand={() => expandQuadrant('do-now')}       onCollapse={() => {}} />
+                    <QuadrantCard qid="plan-ahead"   tasks={sortedTasks} searchQuery={searchQuery} onComplete={completeTask} isExpanded={false} onExpand={() => expandQuadrant('plan-ahead')}   onCollapse={() => {}} />
                   </View>
                   <View style={s.cardRow}>
-                    <QuadrantCard qid="good-to-know" tasks={sortedTasks} searchQuery={searchQuery} onComplete={completeTask} onDelete={deleteTask} isExpanded={false} onExpand={() => expandQuadrant('good-to-know')} onCollapse={() => {}} />
-                    <QuadrantCard qid="for-later"    tasks={sortedTasks} searchQuery={searchQuery} onComplete={completeTask} onDelete={deleteTask} isExpanded={false} onExpand={() => expandQuadrant('for-later')}    onCollapse={() => {}} />
+                    <QuadrantCard qid="good-to-know" tasks={sortedTasks} searchQuery={searchQuery} onComplete={completeTask} isExpanded={false} onExpand={() => expandQuadrant('good-to-know')} onCollapse={() => {}} />
+                    <QuadrantCard qid="for-later"    tasks={sortedTasks} searchQuery={searchQuery} onComplete={completeTask} isExpanded={false} onExpand={() => expandQuadrant('for-later')}    onCollapse={() => {}} />
                   </View>
                 </>
               )}
