@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useEffect, useCallback, ReactNode } from 'react';
+import React, { createContext, useContext, useState, useEffect, useCallback, useRef, ReactNode } from 'react';
 import { supabase } from '../lib/supabase';
 
 export type QuadrantId = 'do-now' | 'plan-ahead' | 'good-to-know' | 'for-later';
@@ -119,60 +119,65 @@ export function TaskProvider({ children }: { children: ReactNode }) {
   const [completedTasks, setCompletedTasks] = useState<CompletedTask[]>([]);
   const [isLoading, setIsLoading]           = useState(true);
 
+  const isRefreshing = useRef(false);
+
   const refreshTasks = useCallback(async () => {
+    if (isRefreshing.current) return;
+    isRefreshing.current = true;
     setIsLoading(true);
     try {
-    const { data: { user } } = await supabase.auth.getUser();
-    if (!user) { setIsLoading(false); return; }
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) return;
 
-    const sevenDaysAgo = new Date();
-    sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7);
+      const sevenDaysAgo = new Date();
+      sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7);
 
-    const { data, error } = await supabase
-      .from('user_tasks')
-      .select('id, title, quadrant, due_date, created_at, notes, frequency, applies_to, completed_at, recurring_child_id')
-      .eq('user_id', user.id)
-      .eq('is_dismissed', false)
-      .or(`completed_at.is.null,completed_at.gte.${sevenDaysAgo.toISOString()}`);
+      const { data, error } = await supabase
+        .from('user_tasks')
+        .select('id, title, quadrant, due_date, created_at, notes, frequency, applies_to, completed_at, recurring_child_id')
+        .eq('user_id', user.id)
+        .eq('is_dismissed', false)
+        .or(`completed_at.is.null,completed_at.gte.${sevenDaysAgo.toISOString()}`);
 
-    if (error) { console.error('Supabase fetch error:', JSON.stringify(error)); setIsLoading(false); return; }
+      if (error) { console.error('Supabase fetch error:', JSON.stringify(error)); return; }
 
-    const validRows = (data ?? []).filter(row => DB_QUADRANT_MAP[row.quadrant]);
+      const validRows = (data ?? []).filter(row => DB_QUADRANT_MAP[row.quadrant]);
 
-    setTasks(validRows
-      .filter(row => !row.completed_at)
-      .map(row => ({
-        id:          String(row.id),
-        label:       row.title,
-        quadrant:    DB_QUADRANT_MAP[row.quadrant],
-        dueDate:     row.due_date   ? new Date(row.due_date + 'T00:00:00')   : null,
-        createdAt:   row.created_at ? new Date(row.created_at) : new Date(),
-        notes:       row.notes      ?? null,
-        frequency:   row.frequency  ?? null,
-        appliesTo:   row.applies_to ?? null,
-        completedAt: null,
-      }))
-    );
+      setTasks(validRows
+        .filter(row => !row.completed_at)
+        .map(row => ({
+          id:          String(row.id),
+          label:       row.title,
+          quadrant:    DB_QUADRANT_MAP[row.quadrant],
+          dueDate:     row.due_date   ? new Date(row.due_date + 'T00:00:00')   : null,
+          createdAt:   row.created_at ? new Date(row.created_at) : new Date(),
+          notes:       row.notes      ?? null,
+          frequency:   row.frequency  ?? null,
+          appliesTo:   row.applies_to ?? null,
+          completedAt: null,
+        }))
+      );
 
-    setCompletedTasks(validRows
-      .filter(row => row.completed_at)
-      .map(row => ({
-        id:          String(row.id),
-        label:       row.title,
-        quadrant:    DB_QUADRANT_MAP[row.quadrant],
-        dueDate:     row.due_date   ? new Date(row.due_date + 'T00:00:00')   : null,
-        createdAt:   row.created_at ? new Date(row.created_at) : new Date(),
-        notes:            row.notes             ?? null,
-        frequency:        row.frequency         ?? null,
-        appliesTo:        row.applies_to        ?? null,
-        completedAt:      new Date(row.completed_at),
-        recurringChildId: row.recurring_child_id ? String(row.recurring_child_id) : undefined,
-      }))
-    );
-    setIsLoading(false);
+      setCompletedTasks(validRows
+        .filter(row => row.completed_at)
+        .map(row => ({
+          id:          String(row.id),
+          label:       row.title,
+          quadrant:    DB_QUADRANT_MAP[row.quadrant],
+          dueDate:     row.due_date   ? new Date(row.due_date + 'T00:00:00')   : null,
+          createdAt:   row.created_at ? new Date(row.created_at) : new Date(),
+          notes:            row.notes             ?? null,
+          frequency:        row.frequency         ?? null,
+          appliesTo:        row.applies_to        ?? null,
+          completedAt:      new Date(row.completed_at),
+          recurringChildId: row.recurring_child_id ? String(row.recurring_child_id) : undefined,
+        }))
+      );
     } catch (err) {
       console.error('refreshTasks error:', err);
+    } finally {
       setIsLoading(false);
+      isRefreshing.current = false;
     }
   }, []);
 

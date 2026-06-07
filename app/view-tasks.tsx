@@ -113,19 +113,27 @@ export default function ViewTasks() {
   };
 
   const markDone = async () => {
-    await completeTask(task.id);
+    try {
+      await completeTask(task.id);
+    } catch (err) {
+      console.error('markDone error:', err);
+    }
     router.back();
   };
 
   const handleSave = async () => {
     if (!editedLabel.trim()) return;
-    await updateTask(task.id, {
-      label:     editedLabel.trim(),
-      notes:     editedNotes.trim() || null,
-      dueDate:   editedDueDate,
-      quadrant:  editedQuadrant,
-      frequency: editedFrequency,
-    });
+    try {
+      await updateTask(task.id, {
+        label:     editedLabel.trim(),
+        notes:     editedNotes.trim() || null,
+        dueDate:   editedDueDate,
+        quadrant:  editedQuadrant,
+        frequency: editedFrequency,
+      });
+    } catch (err) {
+      console.error('handleSave error:', err);
+    }
     setIsEditOpen(false);
   };
 
@@ -223,7 +231,11 @@ export default function ViewTasks() {
                   disabled={noOccurrenceDismiss}
                   onPress={async () => {
                     setIsDismissOpen(false);
-                    await dismissOccurrence(task.id);
+                    try {
+                      await dismissOccurrence(task.id);
+                    } catch (err) {
+                      console.error('dismissOccurrence error:', err);
+                    }
                     router.back();
                   }}
                 >
@@ -237,7 +249,11 @@ export default function ViewTasks() {
               style={({ pressed }) => [styles.dismissOption, pressed && styles.pressed]}
               onPress={async () => {
                 setIsDismissOpen(false);
-                await dismissTask(task.id);
+                try {
+                  await dismissTask(task.id);
+                } catch (err) {
+                  console.error('dismissTask error:', err);
+                }
                 router.back();
               }}
             >
