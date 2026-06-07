@@ -42,6 +42,15 @@ const RECURRING_FREQUENCIES = new Set([
   'weekly', 'monthly', 'quarterly', 'every_6_months', 'annually',
 ]);
 
+const REGENERATE_WITHOUT_DATE = new Set([
+  'as_needed_user_decides',
+  'seasonal_weather_based',
+  'every_x_years',
+  'triggered_by_event',
+  'manual_reminder',
+  'specific_date',
+]);
+
 function getNextDueDate(frequency: string | null, from: Date): Date | null {
   if (!frequency || !RECURRING_FREQUENCIES.has(frequency)) return null;
   const next = new Date(from);
@@ -86,6 +95,7 @@ export function TaskProvider({ children }: { children: ReactNode }) {
 
   const refreshTasks = useCallback(async () => {
     setIsLoading(true);
+    try {
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) { setIsLoading(false); return; }
 
@@ -134,6 +144,10 @@ export function TaskProvider({ children }: { children: ReactNode }) {
       }))
     );
     setIsLoading(false);
+    } catch (err) {
+      console.error('refreshTasks error:', err);
+      setIsLoading(false);
+    }
   }, []);
 
   useEffect(() => {
@@ -183,7 +197,8 @@ export function TaskProvider({ children }: { children: ReactNode }) {
     if (!task) return;
 
     const nextDue = getNextDueDate(task.frequency, new Date());
-    if (nextDue) {
+    const shouldRegenerate = nextDue || REGENERATE_WITHOUT_DATE.has(task.frequency ?? '');
+    if (shouldRegenerate) {
       const { data: { user } } = await supabase.auth.getUser();
       if (user) {
         const { data: newRow, error: insertError } = await supabase
@@ -195,7 +210,7 @@ export function TaskProvider({ children }: { children: ReactNode }) {
             quadrant:        UI_TO_DB_QUADRANT[task.quadrant],
             frequency:       task.frequency,
             applies_to:      task.appliesTo,
-            due_date:        toLocalDateString(nextDue),
+            due_date:        nextDue ? toLocalDateString(nextDue) : null,
             is_dismissed:    false,
             library_task_id: null,
             category_name:   null,
@@ -240,8 +255,9 @@ export function TaskProvider({ children }: { children: ReactNode }) {
     setTasks(prev => prev.filter(t => t.id !== id));
 
     let recurringChildId: string | undefined;
+    const isAsNeeded = REGENERATE_WITHOUT_DATE.has(task.frequency ?? '');
     const nextDue = getNextDueDate(task.frequency, completedAt);
-    if (nextDue) {
+    if (nextDue || isAsNeeded) {
       const { data: { user } } = await supabase.auth.getUser();
       if (user) {
         const { data: newRow, error: insertError } = await supabase
@@ -253,7 +269,7 @@ export function TaskProvider({ children }: { children: ReactNode }) {
             quadrant:        UI_TO_DB_QUADRANT[task.quadrant],
             frequency:       task.frequency,
             applies_to:      task.appliesTo,
-            due_date:        toLocalDateString(nextDue),
+            due_date:        nextDue ? toLocalDateString(nextDue) : null,
             is_dismissed:    false,
             library_task_id: null,
             category_name:   null,

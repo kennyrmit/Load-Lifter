@@ -48,6 +48,7 @@ export const formStyles = StyleSheet.create({
   pickerItemText: {
     fontSize: 14,
     fontFamily: fonts.regular,
+    color: palette.primary,
   },
   placeholderText: {
     color: palette.muted,

@@ -3,7 +3,7 @@ import { supabase } from '../../lib/supabase';
 import {
   View, Text, ScrollView, TouchableOpacity, ActivityIndicator,
   Pressable, Modal, TextInput, KeyboardAvoidingView, Platform,
-  FlatList, StyleSheet, Alert,
+  FlatList, StyleSheet,
 } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
@@ -54,7 +54,7 @@ function formatDue(date: Date | null): string {
     const days = Math.round((today.getTime() - due.getTime()) / 86400000);
     return `${days} day${days === 1 ? '' : 's'} overdue`;
   }
-  return date.toLocaleDateString('en-AU', { day: 'numeric', month: 'short' });
+  return date.toLocaleDateString('en-AU', { day: 'numeric', month: 'short', year: 'numeric' });
 }
 
 function isOverdue(date: Date | null): boolean {
@@ -80,8 +80,9 @@ const ESCALATION_DAYS: Record<string, number> = {
 
 function getDisplayQuadrant(task: Task): QuadrantId {
   if (!task.dueDate) return task.quadrant;
-  const threshold = task.frequency ? (ESCALATION_DAYS[task.frequency] ?? 7) : 7;
-  if (threshold === 0) return task.quadrant;
+  const frequencyThreshold = task.frequency ? (ESCALATION_DAYS[task.frequency] ?? 3) : 3;
+  // Any task with a due date escalates — use 3 days minimum for frequencies with no window
+  const threshold = frequencyThreshold === 0 ? 3 : frequencyThreshold;
   const today = new Date();
   today.setHours(0, 0, 0, 0);
   const due = new Date(task.dueDate);
@@ -340,14 +341,25 @@ function TaskChip({ task, bgColor, highlighted, onComplete, onPress }: {
         <Pressable style={[s.modalOverlay, { justifyContent: 'center', alignItems: 'center', padding: 24 }]} onPress={() => setIsDismissOpen(false)}>
           <Pressable style={[s.modalSheet, { borderRadius: 20, width: '100%', paddingBottom: 8 }]} onPress={() => {}}>
             <Text style={s.modalTitle}>Dismiss task</Text>
-            <TouchableOpacity
-              style={{ paddingVertical: 14, borderBottomWidth: 1, borderBottomColor: '#EDEDED' }}
-              activeOpacity={0.75}
-              onPress={async () => { setIsDismissOpen(false); await dismissOccurrence(task.id); }}
-            >
-              <Text style={{ fontSize: 15, fontWeight: '600', color: colors.textPrimary, fontFamily: fonts.bodyMedium, marginBottom: 3 }}>Dismiss this occurrence</Text>
-              <Text style={{ fontSize: 13, color: colors.textSecondary, fontFamily: fonts.body, lineHeight: 18 }}>Skips this instance. Recurring tasks will reappear on schedule.</Text>
-            </TouchableOpacity>
+            {(() => {
+              const noOccurrenceDismiss = task.frequency === 'as_needed_user_decides';
+              const occurrenceDesc = noOccurrenceDismiss
+                ? 'Not available for this task type. Use "Dismiss permanently" to remove it.'
+                : 'Skips this instance. Recurring tasks will reappear on schedule.';
+              return (
+                <TouchableOpacity
+                  style={{ paddingVertical: 14, borderBottomWidth: 1, borderBottomColor: '#EDEDED', opacity: noOccurrenceDismiss ? 0.35 : 1 }}
+                  activeOpacity={0.75}
+                  disabled={noOccurrenceDismiss}
+                  onPress={async () => { setIsDismissOpen(false); await dismissOccurrence(task.id); }}
+                >
+                  <Text style={{ fontSize: 15, fontWeight: '600', color: colors.textPrimary, fontFamily: fonts.bodyMedium, marginBottom: 3 }}>Dismiss this occurrence</Text>
+                  <Text style={{ fontSize: 13, color: colors.textSecondary, fontFamily: fonts.body, lineHeight: 18 }}>
+                    {occurrenceDesc}
+                  </Text>
+                </TouchableOpacity>
+              );
+            })()}
             <TouchableOpacity
               style={{ paddingVertical: 14, borderBottomWidth: 1, borderBottomColor: '#EDEDED' }}
               activeOpacity={0.75}
@@ -578,8 +590,8 @@ export default function DashboardScreen() {
     React.useCallback(() => {
       supabase.auth.getSession().then(({ data: { session } }) => {
         setFirstName(session?.user?.user_metadata?.first_name?.trim() ?? '');
-      });
-      refreshTasks();
+      }).catch(() => {});
+      refreshTasks().catch(err => console.error('useFocusEffect refreshTasks error:', err));
     }, [refreshTasks])
   );
 

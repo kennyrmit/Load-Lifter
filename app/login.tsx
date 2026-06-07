@@ -1,7 +1,7 @@
 import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
 import { useState } from "react";
-import { Image, Text, TextInput, TouchableOpacity, View } from "react-native";
+import { Image, Modal, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
 import { supabase } from "../lib/supabase";
 import { styles } from "./styles/index.styles";
 
@@ -11,6 +11,20 @@ export default function Login() {
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  const [resetVisible, setResetVisible] = useState(false);
+  const [resetEmail, setResetEmail] = useState("");
+  const [resetStatus, setResetStatus] = useState<"idle" | "sent" | "error">("idle");
+  const [resetLoading, setResetLoading] = useState(false);
+
+  const handleResetPassword = async () => {
+    if (!resetEmail) return;
+    setResetLoading(true);
+    const { error } = await supabase.auth.resetPasswordForEmail(resetEmail.trim(), {
+      redirectTo: 'loadlifter://auth/reset-password',
+    });
+    setResetLoading(false);
+    setResetStatus(error ? "error" : "sent");
+  };
 
   const handleLogin = async () => {
     setError("");
@@ -90,17 +104,121 @@ export default function Login() {
               <Text style={styles.primaryButtonText}>{loading ? "Logging in..." : "Log In"}</Text>
             </TouchableOpacity>
           </View>
+
+          <TouchableOpacity style={styles.footer} onPress={() => { setResetVisible(true); setResetStatus("idle"); setResetEmail(""); }}>
+            <Text>Forgot your username or password?</Text>
+            <Text style={{ color: "#5AB9A8", fontWeight: "600" }}>Tap here to reset.</Text>
+          </TouchableOpacity>
         </View>
 
-        <View style={styles.footer}>
-          <Text>Forgot your username or password?</Text>
-          <Text>Tap here to reset.</Text>
-        </View>
       </View>
 
       <View style={styles.spacerLarge2} />
 
       <Text style={styles.footerText}>T&Cs associated with signing up.</Text>
+
+      <Modal visible={resetVisible} transparent animationType="fade" onRequestClose={() => setResetVisible(false)}>
+        <View style={st.overlay}>
+          <View style={st.card}>
+            <Text style={st.title}>Reset your password</Text>
+
+            {resetStatus === "sent" ? (
+              <>
+                <Text style={st.body}>Check your email — we've sent you a link to reset your password.</Text>
+                <TouchableOpacity style={st.primaryBtn} onPress={() => setResetVisible(false)}>
+                  <Text style={st.primaryBtnText}>Done</Text>
+                </TouchableOpacity>
+              </>
+            ) : (
+              <>
+                <Text style={st.body}>Enter your email address and we'll send you a reset link.</Text>
+                <TextInput
+                  style={st.input}
+                  placeholder="Email address"
+                  placeholderTextColor="#999"
+                  value={resetEmail}
+                  onChangeText={setResetEmail}
+                  autoCapitalize="none"
+                  keyboardType="email-address"
+                />
+                {resetStatus === "error" && (
+                  <Text style={st.errorText}>Something went wrong. Please try again.</Text>
+                )}
+                <TouchableOpacity style={st.primaryBtn} onPress={handleResetPassword} disabled={resetLoading}>
+                  <Text style={st.primaryBtnText}>{resetLoading ? "Sending…" : "Send reset link"}</Text>
+                </TouchableOpacity>
+                <TouchableOpacity style={st.cancelBtn} onPress={() => setResetVisible(false)}>
+                  <Text style={st.cancelBtnText}>Cancel</Text>
+                </TouchableOpacity>
+              </>
+            )}
+          </View>
+        </View>
+      </Modal>
     </View>
   );
 }
+
+const st = StyleSheet.create({
+  overlay: {
+    flex: 1,
+    backgroundColor: "rgba(0,0,0,0.4)",
+    justifyContent: "center",
+    alignItems: "center",
+    padding: 24,
+  },
+  card: {
+    width: "100%",
+    backgroundColor: "#fff",
+    borderRadius: 20,
+    padding: 24,
+  },
+  title: {
+    fontSize: 18,
+    fontWeight: "700",
+    color: "#1A2A42",
+    marginBottom: 8,
+  },
+  body: {
+    fontSize: 14,
+    color: "#666",
+    lineHeight: 20,
+    marginBottom: 16,
+  },
+  input: {
+    borderWidth: 1,
+    borderColor: "#EDEDED",
+    borderRadius: 10,
+    paddingHorizontal: 14,
+    paddingVertical: 12,
+    fontSize: 15,
+    color: "#1A2A42",
+    marginBottom: 12,
+  },
+  errorText: {
+    fontSize: 13,
+    color: "#D94F4F",
+    marginBottom: 10,
+  },
+  primaryBtn: {
+    backgroundColor: "#1A2A42",
+    borderRadius: 12,
+    paddingVertical: 14,
+    alignItems: "center",
+    marginBottom: 10,
+  },
+  primaryBtnText: {
+    color: "#fff",
+    fontWeight: "600",
+    fontSize: 15,
+  },
+  cancelBtn: {
+    alignItems: "center",
+    paddingVertical: 10,
+  },
+  cancelBtnText: {
+    color: "#5AB9A8",
+    fontWeight: "600",
+    fontSize: 15,
+  },
+});

@@ -118,6 +118,7 @@ export const styles = StyleSheet.create({
     padding: 10,
     backgroundColor: "white",
     width: 180,
+    color: "#1A2A42",
   },
   formContainer: {
     width: "85%",

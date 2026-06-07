@@ -41,6 +41,7 @@ export function SelectField<Tvalue extends string | number>({
         )}
         {options.map((option) => (
           <Picker.Item
+            color={palette.primary}
             style={formStyles.pickerItemText}
             key={option.value}
             label={option.label}

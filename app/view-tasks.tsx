@@ -194,17 +194,26 @@ export default function ViewTasks() {
           <View style={styles.modalContent}>
             <Text style={styles.modalTitle}>Dismiss task</Text>
 
-            <Pressable
-              style={({ pressed }) => [styles.dismissOption, pressed && styles.pressed]}
-              onPress={async () => {
-                setIsDismissOpen(false);
-                await dismissOccurrence(task.id);
-                router.back();
-              }}
-            >
-              <Text style={styles.dismissOptionLabel}>Dismiss this occurrence</Text>
-              <Text style={styles.dismissOptionDesc}>Skips this instance. For recurring tasks, the next occurrence will still appear on schedule.</Text>
-            </Pressable>
+            {(() => {
+              const noOccurrenceDismiss = task.frequency === 'as_needed_user_decides';
+              const occurrenceDesc = noOccurrenceDismiss
+                ? 'Not available for this task type. Use "Dismiss permanently" to remove it.'
+                : 'Skips this instance. For recurring tasks, the next occurrence will still appear on schedule.';
+              return (
+                <Pressable
+                  style={[styles.dismissOption, noOccurrenceDismiss && { opacity: 0.35 }]}
+                  disabled={noOccurrenceDismiss}
+                  onPress={async () => {
+                    setIsDismissOpen(false);
+                    await dismissOccurrence(task.id);
+                    router.back();
+                  }}
+                >
+                  <Text style={styles.dismissOptionLabel}>Dismiss this occurrence</Text>
+                  <Text style={styles.dismissOptionDesc}>{occurrenceDesc}</Text>
+                </Pressable>
+              );
+            })()}
 
             <Pressable
               style={({ pressed }) => [styles.dismissOption, pressed && styles.pressed]}

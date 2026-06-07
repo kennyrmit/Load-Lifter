@@ -181,11 +181,6 @@ export default function SignUp() {
           </View>
         </View>
 
-        <View style={styles.footer}>
-          <Text>Forgot your username or password?</Text>
-          <Text>Tap here to reset.</Text>
-        </View>
-
         <View style={styles.spacerLarge2} />
         <Text style={styles.footerText}>T&Cs associated with signing up.</Text>
       </ScrollView>
