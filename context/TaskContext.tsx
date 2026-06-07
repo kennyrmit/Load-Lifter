@@ -51,6 +51,32 @@ const REGENERATE_WITHOUT_DATE = new Set([
   'specific_date',
 ]);
 
+const REGEN_ESCALATION_DAYS: Partial<Record<string, number>> = {
+  weekly:                 1,
+  monthly:                3,
+  quarterly:              7,
+  every_6_months:         14,
+  annually:               30,
+  every_x_years:          30,
+  specific_date:          7,
+};
+
+function resolveRegenQuadrant(
+  quadrant: QuadrantId,
+  frequency: string | null,
+  nextDue: Date | null,
+): QuadrantId {
+  if (quadrant !== 'do-now' || !nextDue) return quadrant;
+  const raw = frequency ? (REGEN_ESCALATION_DAYS[frequency] ?? 3) : 3;
+  const threshold = raw === 0 ? 3 : raw;
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  const due = new Date(nextDue);
+  due.setHours(0, 0, 0, 0);
+  const daysUntil = Math.round((due.getTime() - today.getTime()) / 86400000);
+  return daysUntil > threshold ? 'plan-ahead' : 'do-now';
+}
+
 function getNextDueDate(frequency: string | null, from: Date): Date | null {
   if (!frequency || !RECURRING_FREQUENCIES.has(frequency)) return null;
   const next = new Date(from);
@@ -76,7 +102,7 @@ type TaskContextType = {
   tasks: Task[];
   completedTasks: CompletedTask[];
   isLoading: boolean;
-  addTask: (label: string, quadrant: QuadrantId, dueDate: Date | null) => void;
+  addTask: (label: string, quadrant: QuadrantId, dueDate: Date | null) => Promise<void>;
   updateTask: (id: string, updates: TaskUpdates) => Promise<void>;
   deleteTask: (id: string) => Promise<void>;
   dismissOccurrence: (id: string) => Promise<void>;
@@ -162,10 +188,37 @@ export function TaskProvider({ children }: { children: ReactNode }) {
     return () => subscription.unsubscribe();
   }, []);
 
-  const addTask = (label: string, quadrant: QuadrantId, dueDate: Date | null) => {
+  const addTask = async (label: string, quadrant: QuadrantId, dueDate: Date | null) => {
+    const { data: { user } } = await supabase.auth.getUser();
+    if (!user) return;
+
+    const { data: newRow, error } = await supabase
+      .from('user_tasks')
+      .insert({
+        user_id:         user.id,
+        title:           label,
+        quadrant:        UI_TO_DB_QUADRANT[quadrant],
+        due_date:        dueDate ? toLocalDateString(dueDate) : null,
+        is_dismissed:    false,
+        library_task_id: null,
+        category_name:   null,
+        completed_at:    null,
+      })
+      .select('id, created_at')
+      .single();
+
+    if (error || !newRow) { console.error('addTask error:', error); return; }
+
     setTasks(prev => [...prev, {
-      id: Date.now().toString(), label, quadrant, dueDate, createdAt: new Date(),
-      notes: null, frequency: null, appliesTo: null, completedAt: null,
+      id:          String(newRow.id),
+      label,
+      quadrant,
+      dueDate,
+      createdAt:   new Date(newRow.created_at),
+      notes:       null,
+      frequency:   null,
+      appliesTo:   null,
+      completedAt: null,
     }]);
   };
 
@@ -201,13 +254,14 @@ export function TaskProvider({ children }: { children: ReactNode }) {
     if (shouldRegenerate) {
       const { data: { user } } = await supabase.auth.getUser();
       if (user) {
+        const regenQuadrant = resolveRegenQuadrant(task.quadrant, task.frequency, nextDue);
         const { data: newRow, error: insertError } = await supabase
           .from('user_tasks')
           .insert({
             user_id:         user.id,
             title:           task.label,
             notes:           task.notes,
-            quadrant:        UI_TO_DB_QUADRANT[task.quadrant],
+            quadrant:        UI_TO_DB_QUADRANT[regenQuadrant],
             frequency:       task.frequency,
             applies_to:      task.appliesTo,
             due_date:        nextDue ? toLocalDateString(nextDue) : null,
@@ -222,7 +276,7 @@ export function TaskProvider({ children }: { children: ReactNode }) {
           setTasks(prev => [...prev, {
             id:          String(newRow.id),
             label:       task.label,
-            quadrant:    task.quadrant,
+            quadrant:    regenQuadrant,
             dueDate:     nextDue,
             createdAt:   new Date(),
             notes:       task.notes,
@@ -260,13 +314,14 @@ export function TaskProvider({ children }: { children: ReactNode }) {
     if (nextDue || isAsNeeded) {
       const { data: { user } } = await supabase.auth.getUser();
       if (user) {
+        const regenQuadrant = resolveRegenQuadrant(task.quadrant, task.frequency, nextDue);
         const { data: newRow, error: insertError } = await supabase
           .from('user_tasks')
           .insert({
             user_id:         user.id,
             title:           task.label,
             notes:           task.notes,
-            quadrant:        UI_TO_DB_QUADRANT[task.quadrant],
+            quadrant:        UI_TO_DB_QUADRANT[regenQuadrant],
             frequency:       task.frequency,
             applies_to:      task.appliesTo,
             due_date:        nextDue ? toLocalDateString(nextDue) : null,
@@ -288,7 +343,7 @@ export function TaskProvider({ children }: { children: ReactNode }) {
           setTasks(prev => [...prev, {
             id:          String(newRow.id),
             label:       task.label,
-            quadrant:    task.quadrant,
+            quadrant:    regenQuadrant,
             dueDate:     nextDue,
             createdAt:   new Date(),
             notes:       task.notes,

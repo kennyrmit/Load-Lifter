@@ -187,9 +187,9 @@ function AddTaskModal({ visible, onClose }: { visible: boolean; onClose: () => v
   };
   const handleClose = () => { reset(); onClose(); };
 
-  const handleAdd = () => {
+  const handleAdd = async () => {
     if (!quadrant || !label.trim()) return;
-    addTask(label.trim(), quadrant, selDate);
+    await addTask(label.trim(), quadrant, selDate);
     reset(); onClose();
   };
 

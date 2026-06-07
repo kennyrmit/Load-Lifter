@@ -5,7 +5,7 @@ import { useTaskContext, type QuadrantId } from "@/context/TaskContext";
 import DateTimePicker, { DateTimePickerAndroid, type DateTimePickerEvent } from "@react-native-community/datetimepicker";
 import { Picker } from "@react-native-picker/picker";
 import { router, useLocalSearchParams } from "expo-router";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   Alert,
   KeyboardAvoidingView,
@@ -43,11 +43,24 @@ export default function ViewTasks() {
   const [editedQuadrant,  setEditedQuadrant]  = useState<QuadrantId>(task?.quadrant ?? "good-to-know");
   const [editedFrequency, setEditedFrequency] = useState<string>(task?.frequency ?? "one_off");
 
+  useEffect(() => {
+    if (task) {
+      setEditedLabel(task.label ?? "");
+      setEditedNotes(task.notes ?? "");
+      setEditedDueDate(task.dueDate ?? null);
+      setEditedQuadrant(task.quadrant ?? "good-to-know");
+      setEditedFrequency(task.frequency ?? "one_off");
+    }
+  }, [task?.id]);
+
   if (!task) {
     return (
       <SafeAreaView style={styles.safeArea}>
         <View style={styles.centred}>
           <Text style={styles.title}>Task not found.</Text>
+          <Pressable onPress={() => router.back()} style={{ marginTop: 16 }}>
+            <Text style={{ color: '#5AB9A8', fontWeight: '600', fontSize: 15 }}>Go back</Text>
+          </Pressable>
         </View>
       </SafeAreaView>
     );

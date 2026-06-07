@@ -13,8 +13,11 @@ function parseParams(url: string): Record<string, string> {
   const [, rest] = url.split(/[?#]/);
   if (!rest) return params;
   rest.split("&").forEach(pair => {
-    const [key, val] = pair.split("=");
-    if (key) params[decodeURIComponent(key)] = decodeURIComponent(val ?? "");
+    const eqIdx = pair.indexOf("=");
+    if (eqIdx === -1) return;
+    const key = decodeURIComponent(pair.slice(0, eqIdx));
+    const val = decodeURIComponent(pair.slice(eqIdx + 1));
+    if (key) params[key] = val;
   });
   return params;
 }
@@ -60,7 +63,7 @@ export default function ResetPassword() {
     setErrorMsg("");
     if (!password || !confirmPassword) { setErrorMsg("Please fill in both fields."); return; }
     if (password !== confirmPassword)  { setErrorMsg("Passwords do not match."); return; }
-    if (password.length < 6)           { setErrorMsg("Password must be at least 6 characters."); return; }
+    if (password.length < 8)           { setErrorMsg("Password must be at least 8 characters."); return; }
 
     setScreenState("saving");
     const { error } = await supabase.auth.updateUser({ password });

@@ -41,7 +41,11 @@ export default function Login() {
     if (error) {
       setError(error.message);
     } else {
-      const userId = signInData.user?.id;
+      if (!signInData.user) {
+        setError("Login failed. Please try again.");
+        return;
+      }
+      const userId = signInData.user.id;
       const { data: profile } = await supabase
         .from('profiles')
         .select('onboarding_complete')

@@ -23,7 +23,7 @@ export default function Index() {
       } else {
         router.replace('/onboarding/welcome');
       }
-    });
+    }).catch(() => setChecking(false));
   }, []);
 
   if (checking) return null;
