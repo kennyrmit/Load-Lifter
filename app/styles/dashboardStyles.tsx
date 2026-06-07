@@ -218,6 +218,17 @@ export const dashboardStyles = StyleSheet.create({
 
   // ── Task chips ──
   taskChipList: { gap: 6 },
+  showMoreBtn: {
+    alignItems: 'center',
+    paddingVertical: 8,
+    marginTop: 2,
+  },
+  showMoreText: {
+    fontSize: 12,
+    fontFamily: fonts.body,
+    color: 'rgba(0,0,0,0.45)',
+    fontWeight: '600',
+  },
   taskChip: {
     flexDirection: "row",
     alignItems: "center",

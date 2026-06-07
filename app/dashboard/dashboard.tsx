@@ -406,6 +406,11 @@ function QuadrantCard({ qid, tasks, searchQuery, onComplete, isExpanded, onExpan
         return aOver - bOver;
       });
 
+  const DO_NOW_CAP = 5;
+  const isCapped = qid === 'do-now' && !isExpanded && displayTasks.length > DO_NOW_CAP;
+  const visibleTasks = isCapped ? displayTasks.slice(0, DO_NOW_CAP) : displayTasks;
+  const hiddenCount = isCapped ? displayTasks.length - DO_NOW_CAP : 0;
+
   return (
     <View style={[s.card, meta.cardStyle]}>
       <TouchableOpacity
@@ -436,13 +441,18 @@ function QuadrantCard({ qid, tasks, searchQuery, onComplete, isExpanded, onExpan
           showsVerticalScrollIndicator={false}
         >
           <View style={s.taskChipList}>
-            {displayTasks.map(task => (
+            {visibleTasks.map(task => (
               <TaskChip key={task.id} task={task} bgColor={meta.taskBg}
                 highlighted={q.length > 0 && task.label.toLowerCase().includes(q)}
                 onComplete={() => onComplete(task.id)}
                 onPress={() => router.push(`/view-tasks?id=${task.id}`)}/>
             ))}
           </View>
+          {hiddenCount > 0 && (
+            <TouchableOpacity onPress={onExpand} activeOpacity={0.7} style={s.showMoreBtn}>
+              <Text style={s.showMoreText}>+ {hiddenCount} more</Text>
+            </TouchableOpacity>
+          )}
         </ScrollView>
       )}
     </View>
