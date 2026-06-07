@@ -15,7 +15,7 @@ import type {
   AppliesTo,
   Frequency,
 } from "@/types/taskCreation/taskCreationTypes";
-import {
+import DateTimePicker, {
   DateTimePickerAndroid,
   type DateTimePickerEvent,
 } from "@react-native-community/datetimepicker";
@@ -26,6 +26,8 @@ import { useEffect, useState } from "react";
 import { Ionicons } from "@expo/vector-icons";
 import {
   Alert,
+  Modal,
+  Platform,
   Pressable,
   StyleSheet,
   Text,
@@ -66,6 +68,7 @@ export default function CreateTask() {
   const [notes, setNotes] = useState("");
   const [taskNameError, setTaskNameError] = useState("");
   const [isSaving, setIsSaving] = useState(false);
+  const [showIOSPicker, setShowIOSPicker] = useState(false);
   const minimumDueDate = getTodayStart();
 
   const [firstName, setFirstName] = useState<string | null>(null);
@@ -80,15 +83,18 @@ export default function CreateTask() {
   }, []);
 
   function handleOpenDatePicker() {
-    const nextDate = clampDueDate(dueDate);
-    setDueDate(nextDate);
-
-    DateTimePickerAndroid.open({
-      value: nextDate,
-      mode: "date",
-      minimumDate: minimumDueDate,
-      onChange: handleDateChange,
-    });
+    if (Platform.OS === 'android') {
+      const nextDate = clampDueDate(dueDate);
+      setDueDate(nextDate);
+      DateTimePickerAndroid.open({
+        value: nextDate,
+        mode: "date",
+        minimumDate: minimumDueDate,
+        onChange: handleDateChange,
+      });
+    } else {
+      setShowIOSPicker(true);
+    }
   }
 
   /* Reset the form to default values */
@@ -257,6 +263,27 @@ export default function CreateTask() {
           </Text>
         </Pressable>
       </View>
+
+      {Platform.OS === 'ios' && (
+        <Modal visible={showIOSPicker} transparent animationType="slide">
+          <View style={{ flex: 1, justifyContent: 'flex-end', backgroundColor: 'rgba(0,0,0,0.3)' }}>
+            <View style={{ backgroundColor: '#fff', borderTopLeftRadius: 16, borderTopRightRadius: 16 }}>
+              <View style={{ flexDirection: 'row', justifyContent: 'flex-end', paddingHorizontal: 16, paddingTop: 12 }}>
+                <Pressable onPress={() => setShowIOSPicker(false)}>
+                  <Text style={{ color: '#5AB9A8', fontSize: 16, fontFamily: fonts.semibold }}>Done</Text>
+                </Pressable>
+              </View>
+              <DateTimePicker
+                value={dueDate}
+                mode="date"
+                display="spinner"
+                minimumDate={minimumDueDate}
+                onChange={(_event, date) => { if (date) setDueDate(clampDueDate(date)); }}
+              />
+            </View>
+          </View>
+        </Modal>
+      )}
     </SafeAreaView>
   );
 }

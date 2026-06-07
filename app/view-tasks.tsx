@@ -2,7 +2,7 @@ import { fonts } from "@/constants/fonts";
 import { palette } from "@/constants/palette";
 import { taskCreationFrequencyOptions } from "@/constants/taskCreation/taskCreationOptions";
 import { useTaskContext, type QuadrantId } from "@/context/TaskContext";
-import { DateTimePickerAndroid, type DateTimePickerEvent } from "@react-native-community/datetimepicker";
+import DateTimePicker, { DateTimePickerAndroid, type DateTimePickerEvent } from "@react-native-community/datetimepicker";
 import { Picker } from "@react-native-picker/picker";
 import { router, useLocalSearchParams } from "expo-router";
 import { useState } from "react";
@@ -36,6 +36,7 @@ export default function ViewTasks() {
 
   const [isEditOpen,    setIsEditOpen]    = useState(false);
   const [isDismissOpen, setIsDismissOpen] = useState(false);
+  const [showIOSPicker, setShowIOSPicker] = useState(false);
   const [editedLabel,     setEditedLabel]     = useState(task?.label ?? "");
   const [editedNotes,     setEditedNotes]     = useState(task?.notes ?? "");
   const [editedDueDate,   setEditedDueDate]   = useState<Date | null>(task?.dueDate ?? null);
@@ -67,14 +68,18 @@ export default function ViewTasks() {
   const openDatePicker = () => {
     const today = new Date();
     today.setHours(0, 0, 0, 0);
-    DateTimePickerAndroid.open({
-      value: editedDueDate ?? today,
-      mode: "date",
-      minimumDate: today,
-      onChange: (event: DateTimePickerEvent, date?: Date) => {
-        if (event.type !== "dismissed" && date) setEditedDueDate(date);
-      },
-    });
+    if (Platform.OS === 'android') {
+      DateTimePickerAndroid.open({
+        value: editedDueDate ?? today,
+        mode: "date",
+        minimumDate: today,
+        onChange: (event: DateTimePickerEvent, date?: Date) => {
+          if (event.type !== "dismissed" && date) setEditedDueDate(date);
+        },
+      });
+    } else {
+      setShowIOSPicker(true);
+    }
   };
 
   const shareTask = async () => {
@@ -337,6 +342,27 @@ export default function ViewTasks() {
           </View>
         </KeyboardAvoidingView>
       </Modal>
+
+      {Platform.OS === 'ios' && (
+        <Modal visible={showIOSPicker} transparent animationType="slide">
+          <View style={{ flex: 1, justifyContent: 'flex-end', backgroundColor: 'rgba(0,0,0,0.3)' }}>
+            <View style={{ backgroundColor: '#fff', borderTopLeftRadius: 16, borderTopRightRadius: 16 }}>
+              <View style={{ flexDirection: 'row', justifyContent: 'flex-end', paddingHorizontal: 16, paddingTop: 12 }}>
+                <TouchableOpacity onPress={() => setShowIOSPicker(false)}>
+                  <Text style={{ color: '#5AB9A8', fontSize: 16, fontWeight: '600' }}>Done</Text>
+                </TouchableOpacity>
+              </View>
+              <DateTimePicker
+                value={editedDueDate ?? new Date()}
+                mode="date"
+                display="spinner"
+                minimumDate={(() => { const t = new Date(); t.setHours(0,0,0,0); return t; })()}
+                onChange={(_event, date) => { if (date) setEditedDueDate(date); }}
+              />
+            </View>
+          </View>
+        </Modal>
+      )}
     </SafeAreaView>
   );
 }
