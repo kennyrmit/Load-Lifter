@@ -17,6 +17,7 @@ export const colors = {
   tabBarBorder: "#DEDED8",
   tabActive: "#1A2A42",
   tabInactive: "#9A9AAA",
+  overdue: "#D94F4F",
 };
 
 export const fonts = {
@@ -242,6 +243,12 @@ export const dashboardStyles = StyleSheet.create({
     fontSize: 11,
     color: colors.textOnCard,
     opacity: 0.65,
+    fontFamily: fonts.body,
+    marginTop: 1,
+  },
+  taskChipDateOverdue: {
+    fontSize: 11,
+    color: colors.overdue,
     fontFamily: fonts.body,
     marginTop: 1,
   },

@@ -50,6 +50,13 @@ function formatDue(date: Date | null): string {
   return date.toLocaleDateString('en-AU', { day: 'numeric', month: 'short' });
 }
 
+function isOverdue(date: Date | null): boolean {
+  if (!date) return false;
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  return date < today;
+}
+
 function formatCompleted(date: Date): string {
   const diff  = Date.now() - date.getTime();
   const mins  = Math.floor(diff / 60000);
@@ -273,7 +280,15 @@ function TaskChip({ task, bgColor, highlighted, onComplete, onDelete, onPress }:
       </TouchableOpacity>
       <View style={s.taskChipMiddle}>
         <Text style={s.taskChipText} numberOfLines={2}>{task.label}</Text>
-        {task.dueDate && <Text style={s.taskChipDate}><Ionicons name="time-outline" size={10} /> {formatDue(task.dueDate)}</Text>}
+        {task.dueDate && (() => {
+          const overdue = isOverdue(task.dueDate);
+          return (
+            <Text style={overdue ? s.taskChipDateOverdue : s.taskChipDate}>
+              <Ionicons name={overdue ? 'alert-circle-outline' : 'time-outline'} size={10} />
+              {' '}{formatDue(task.dueDate)}
+            </Text>
+          );
+        })()}
       </View>
       <TouchableOpacity
         onPress={() =>
