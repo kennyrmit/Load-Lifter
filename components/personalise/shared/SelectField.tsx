@@ -1,9 +1,6 @@
-import { palette } from "@/constants/palette";
+import { DropdownPicker } from "@/components/shared/DropdownPicker";
 import type { DropdownOption } from "@/constants/personalise/shared/dropdownOption";
-import { Picker } from "@react-native-picker/picker";
 import type { StyleProp, ViewStyle } from "react-native";
-import { View } from "react-native";
-import { formStyles } from "./formStyles";
 import { QuestionColumn } from "./questionColumn";
 
 type selectFieldProps<Tvalue extends string | number> = {
@@ -24,32 +21,13 @@ export function SelectField<Tvalue extends string | number>({
   containerStyle,
 }: selectFieldProps<Tvalue>) {
   const field = (
-    <View style={[formStyles.pickerCard, containerStyle]}>
-      <Picker
-        dropdownIconColor={palette.primary}
-        mode="dropdown"
-        selectedValue={selectedValue}
-        onValueChange={(value) => onValueChange(value as Tvalue)}
-      >
-        {placeholderLabel && (
-          <Picker.Item
-            color={palette.muted}
-            style={formStyles.pickerItemText}
-            label={placeholderLabel}
-            value=""
-          />
-        )}
-        {options.map((option) => (
-          <Picker.Item
-            color={palette.primary}
-            style={formStyles.pickerItemText}
-            key={option.value}
-            label={option.label}
-            value={option.value}
-          />
-        ))}
-      </Picker>
-    </View>
+    <DropdownPicker
+      options={options}
+      selectedValue={selectedValue as string | number}
+      onValueChange={(v) => onValueChange(v as Tvalue)}
+      placeholderLabel={placeholderLabel}
+      style={containerStyle}
+    />
   );
 
   if (!question) {

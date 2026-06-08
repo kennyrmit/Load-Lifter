@@ -3,9 +3,9 @@ import { palette } from "@/constants/palette";
 import { taskCreationFrequencyOptions } from "@/constants/taskCreation/taskCreationOptions";
 import { useTaskContext, type QuadrantId } from "@/context/TaskContext";
 import DateTimePicker, { DateTimePickerAndroid, type DateTimePickerEvent } from "@react-native-community/datetimepicker";
-import { Picker } from "@react-native-picker/picker";
+import { DropdownPicker } from "@/components/shared/DropdownPicker";
 import { router, useLocalSearchParams } from "expo-router";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   Alert,
   KeyboardAvoidingView,
@@ -42,6 +42,7 @@ export default function ViewTasks() {
   const [editedDueDate,   setEditedDueDate]   = useState<Date | null>(task?.dueDate ?? null);
   const [editedQuadrant,  setEditedQuadrant]  = useState<QuadrantId>(task?.quadrant ?? "good-to-know");
   const [editedFrequency, setEditedFrequency] = useState<string>(task?.frequency ?? "one_off");
+  const scrollViewRef = useRef<ScrollView>(null);
 
   useEffect(() => {
     if (task) {
@@ -279,12 +280,12 @@ export default function ViewTasks() {
       >
         <KeyboardAvoidingView
           style={{ flex: 1 }}
-          behavior={Platform.OS === "ios" ? "padding" : undefined}
+          behavior={Platform.OS === "ios" ? "padding" : "height"}
         >
           <View style={styles.modalOverlay}>
             <View style={styles.modalContent}>
               <Text style={styles.modalTitle}>Edit task</Text>
-              <ScrollView showsVerticalScrollIndicator={true} keyboardShouldPersistTaps="handled">
+              <ScrollView ref={scrollViewRef} showsVerticalScrollIndicator={true} keyboardShouldPersistTaps="handled">
 
                 {/* Name */}
                 <Text style={styles.fieldLabel}>Name</Text>
@@ -311,33 +312,19 @@ export default function ViewTasks() {
 
                 {/* Quadrant */}
                 <Text style={styles.fieldLabel}>Quadrant</Text>
-                <View style={styles.pickerCard}>
-                  <Picker
-                    selectedValue={editedQuadrant}
-                    onValueChange={(v) => setEditedQuadrant(v as QuadrantId)}
-                    dropdownIconColor={palette.primary}
-                    mode="dropdown"
-                  >
-                    {QUADRANT_OPTIONS.map((opt) => (
-                      <Picker.Item key={opt.value} label={opt.label} value={opt.value} color={palette.primary} />
-                    ))}
-                  </Picker>
-                </View>
+                <DropdownPicker
+                  options={QUADRANT_OPTIONS}
+                  selectedValue={editedQuadrant}
+                  onValueChange={(v) => setEditedQuadrant(v as QuadrantId)}
+                />
 
                 {/* Frequency */}
                 <Text style={styles.fieldLabel}>Frequency</Text>
-                <View style={styles.pickerCard}>
-                  <Picker
-                    selectedValue={editedFrequency}
-                    onValueChange={(v) => setEditedFrequency(v)}
-                    dropdownIconColor={palette.primary}
-                    mode="dropdown"
-                  >
-                    {taskCreationFrequencyOptions.map((opt) => (
-                      <Picker.Item key={opt.value} label={opt.label} value={opt.value} color={palette.primary} />
-                    ))}
-                  </Picker>
-                </View>
+                <DropdownPicker
+                  options={taskCreationFrequencyOptions}
+                  selectedValue={editedFrequency}
+                  onValueChange={(v) => setEditedFrequency(v as string)}
+                />
 
                 {/* Notes */}
                 <Text style={styles.fieldLabel}>Notes</Text>
@@ -348,6 +335,9 @@ export default function ViewTasks() {
                   placeholder="Notes"
                   placeholderTextColor={palette.muted}
                   multiline
+                  onFocus={() =>
+                    setTimeout(() => scrollViewRef.current?.scrollToEnd({ animated: true }), 100)
+                  }
                 />
 
               </ScrollView>
@@ -574,12 +564,6 @@ const styles = StyleSheet.create({
     textDecorationLine: "underline",
     marginTop: 6,
     marginLeft: 4,
-  },
-  pickerCard: {
-    borderRadius: 16,
-    backgroundColor: palette.responseCard,
-    overflow: "hidden",
-    paddingHorizontal: 8,
   },
   modalButtons: {
     flexDirection: "row",

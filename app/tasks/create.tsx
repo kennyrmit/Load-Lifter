@@ -18,7 +18,7 @@ import DateTimePicker, {
   DateTimePickerAndroid,
   type DateTimePickerEvent,
 } from "@react-native-community/datetimepicker";
-import { Picker } from "@react-native-picker/picker";
+import { DropdownPicker } from "@/components/shared/DropdownPicker";
 import { router } from "expo-router";
 import { useEffect, useState } from "react";
 
@@ -162,6 +162,8 @@ export default function CreateTask() {
         style={{ flex: 1 }}
         contentContainerStyle={styles.formContent}
         showsVerticalScrollIndicator={false}
+        enableOnAndroid
+        extraScrollHeight={20}
       >
         {/* Intro section */}
         {firstName !== null && <TaskCreationIntro userName={firstName || "there"} />}
@@ -191,44 +193,22 @@ export default function CreateTask() {
 
         {/* Frequency - default to one_off */}
         <TaskCreationQuestionRow question={taskCreationCopy.frequencyPrompt}>
-          <View style={styles.pickerCard}>
-            <Picker
-              dropdownIconColor={palette.primary}
-              mode="dropdown"
-              selectedValue={frequency}
-              onValueChange={(value) => setFrequency(value as Frequency)}
-            >
-              {taskCreationFrequencyOptions.map((option) => (
-                <Picker.Item
-                  key={option.value}
-                  color={palette.primary}
-                  label={option.label}
-                  value={option.value}
-                />
-              ))}
-            </Picker>
-          </View>
+          <DropdownPicker
+            options={taskCreationFrequencyOptions}
+            selectedValue={frequency}
+            onValueChange={(v) => setFrequency(v as Frequency)}
+            style={styles.pickerCard}
+          />
         </TaskCreationQuestionRow>
 
         {/* Applies To - default to household */}
         <TaskCreationQuestionRow question={taskCreationCopy.appliesToPrompt}>
-          <View style={styles.pickerCard}>
-            <Picker
-              dropdownIconColor={palette.primary}
-              mode="dropdown"
-              selectedValue={appliesTo}
-              onValueChange={(value) => setAppliesTo(value as AppliesTo)}
-            >
-              {taskCreationAppliesToOptions.map((option) => (
-                <Picker.Item
-                  key={option.value}
-                  color={palette.primary}
-                  label={option.label}
-                  value={option.value}
-                />
-              ))}
-            </Picker>
-          </View>
+          <DropdownPicker
+            options={taskCreationAppliesToOptions}
+            selectedValue={appliesTo}
+            onValueChange={(v) => setAppliesTo(v as AppliesTo)}
+            style={styles.pickerCard}
+          />
         </TaskCreationQuestionRow>
 
         {/* Due Date - default to today */}
@@ -334,11 +314,6 @@ const styles = StyleSheet.create({
   },
   pickerCard: {
     minHeight: 75,
-    justifyContent: "center",
-    borderRadius: 16,
-    backgroundColor: palette.responseCard,
-    overflow: "hidden",
-    paddingHorizontal: 8,
   },
   responseText: {
     color: palette.primary,
