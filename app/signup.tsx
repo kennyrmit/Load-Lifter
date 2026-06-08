@@ -46,23 +46,28 @@ export default function SignUp() {
     }
 
     setLoading(true);
-    const { data, error } = await supabase.auth.signUp({
-      email,
-      password,
-      options: { data: { first_name: firstName, last_name: lastName } },
-    });
-    setLoading(false);
+    try {
+      const { data, error } = await supabase.auth.signUp({
+        email,
+        password,
+        options: { data: { first_name: firstName, last_name: lastName } },
+      });
 
-    if (error) {
-      setError(
-        error.message === "User already registered"
-          ? "This email is already registered. Try logging in instead."
-          : error.message
-      );
-    } else if (data.user?.identities?.length === 0) {
-      setError("This email is already registered. Try logging in instead.");
-    } else {
-      router.replace("/onboarding/welcome");
+      if (error) {
+        setError(
+          error.message === "User already registered"
+            ? "This email is already registered. Try logging in instead."
+            : error.message
+        );
+      } else if (data.user?.identities?.length === 0) {
+        setError("This email is already registered. Try logging in instead.");
+      } else {
+        router.replace("/onboarding/welcome");
+      }
+    } catch {
+      setError("Something went wrong. Please try again.");
+    } finally {
+      setLoading(false);
     }
   };
 

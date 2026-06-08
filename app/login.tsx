@@ -46,15 +46,19 @@ export default function Login() {
         return;
       }
       const userId = signInData.user.id;
-      const { data: profile } = await supabase
-        .from('profiles')
-        .select('onboarding_complete')
-        .eq('id', userId)
-        .single();
+      try {
+        const { data: profile } = await supabase
+          .from('profiles')
+          .select('onboarding_complete')
+          .eq('id', userId)
+          .single();
 
-      if (profile?.onboarding_complete) {
-        router.replace("/dashboard/dashboard");
-      } else {
+        if (profile?.onboarding_complete) {
+          router.replace("/dashboard/dashboard");
+        } else {
+          router.replace("/onboarding/welcome");
+        }
+      } catch {
         router.replace("/onboarding/welcome");
       }
     }

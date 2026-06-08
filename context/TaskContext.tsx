@@ -194,37 +194,41 @@ export function TaskProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const addTask = async (label: string, quadrant: QuadrantId, dueDate: Date | null) => {
-    const { data: { user } } = await supabase.auth.getUser();
-    if (!user) return;
+    try {
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) return;
 
-    const { data: newRow, error } = await supabase
-      .from('user_tasks')
-      .insert({
-        user_id:         user.id,
-        title:           label,
-        quadrant:        UI_TO_DB_QUADRANT[quadrant],
-        due_date:        dueDate ? toLocalDateString(dueDate) : null,
-        is_dismissed:    false,
-        library_task_id: null,
-        category_name:   null,
-        completed_at:    null,
-      })
-      .select('id, created_at')
-      .single();
+      const { data: newRow, error } = await supabase
+        .from('user_tasks')
+        .insert({
+          user_id:         user.id,
+          title:           label,
+          quadrant:        UI_TO_DB_QUADRANT[quadrant],
+          due_date:        dueDate ? toLocalDateString(dueDate) : null,
+          is_dismissed:    false,
+          library_task_id: null,
+          category_name:   null,
+          completed_at:    null,
+        })
+        .select('id, created_at')
+        .single();
 
-    if (error || !newRow) { console.error('addTask error:', error); return; }
+      if (error || !newRow) { console.error('addTask error:', error); return; }
 
-    setTasks(prev => [...prev, {
-      id:          String(newRow.id),
-      label,
-      quadrant,
-      dueDate,
-      createdAt:   new Date(newRow.created_at),
-      notes:       null,
-      frequency:   null,
-      appliesTo:   null,
-      completedAt: null,
-    }]);
+      setTasks(prev => [...prev, {
+        id:          String(newRow.id),
+        label,
+        quadrant,
+        dueDate,
+        createdAt:   new Date(newRow.created_at),
+        notes:       null,
+        frequency:   null,
+        appliesTo:   null,
+        completedAt: null,
+      }]);
+    } catch (err) {
+      console.error('addTask error:', err);
+    }
   };
 
   const updateTask = async (id: string, updates: TaskUpdates) => {
@@ -257,39 +261,43 @@ export function TaskProvider({ children }: { children: ReactNode }) {
     const nextDue = getNextDueDate(task.frequency, new Date());
     const shouldRegenerate = nextDue || REGENERATE_WITHOUT_DATE.has(task.frequency ?? '');
     if (shouldRegenerate) {
-      const { data: { user } } = await supabase.auth.getUser();
-      if (user) {
-        const regenQuadrant = resolveRegenQuadrant(task.quadrant, task.frequency, nextDue);
-        const { data: newRow, error: insertError } = await supabase
-          .from('user_tasks')
-          .insert({
-            user_id:         user.id,
-            title:           task.label,
-            notes:           task.notes,
-            quadrant:        UI_TO_DB_QUADRANT[regenQuadrant],
-            frequency:       task.frequency,
-            applies_to:      task.appliesTo,
-            due_date:        nextDue ? toLocalDateString(nextDue) : null,
-            is_dismissed:    false,
-            library_task_id: null,
-            category_name:   null,
-            completed_at:    null,
-          })
-          .select('id')
-          .single();
-        if (!insertError && newRow) {
-          setTasks(prev => [...prev, {
-            id:          String(newRow.id),
-            label:       task.label,
-            quadrant:    regenQuadrant,
-            dueDate:     nextDue,
-            createdAt:   new Date(),
-            notes:       task.notes,
-            frequency:   task.frequency,
-            appliesTo:   task.appliesTo,
-            completedAt: null,
-          }]);
+      try {
+        const { data: { user } } = await supabase.auth.getUser();
+        if (user) {
+          const regenQuadrant = resolveRegenQuadrant(task.quadrant, task.frequency, nextDue);
+          const { data: newRow, error: insertError } = await supabase
+            .from('user_tasks')
+            .insert({
+              user_id:         user.id,
+              title:           task.label,
+              notes:           task.notes,
+              quadrant:        UI_TO_DB_QUADRANT[regenQuadrant],
+              frequency:       task.frequency,
+              applies_to:      task.appliesTo,
+              due_date:        nextDue ? toLocalDateString(nextDue) : null,
+              is_dismissed:    false,
+              library_task_id: null,
+              category_name:   null,
+              completed_at:    null,
+            })
+            .select('id')
+            .single();
+          if (!insertError && newRow) {
+            setTasks(prev => [...prev, {
+              id:          String(newRow.id),
+              label:       task.label,
+              quadrant:    regenQuadrant,
+              dueDate:     nextDue,
+              createdAt:   new Date(),
+              notes:       task.notes,
+              frequency:   task.frequency,
+              appliesTo:   task.appliesTo,
+              completedAt: null,
+            }]);
+          }
         }
+      } catch (err) {
+        console.error('dismissOccurrence regen error:', err);
       }
     }
 
@@ -317,46 +325,50 @@ export function TaskProvider({ children }: { children: ReactNode }) {
     const isAsNeeded = REGENERATE_WITHOUT_DATE.has(task.frequency ?? '');
     const nextDue = getNextDueDate(task.frequency, completedAt);
     if (nextDue || isAsNeeded) {
-      const { data: { user } } = await supabase.auth.getUser();
-      if (user) {
-        const regenQuadrant = resolveRegenQuadrant(task.quadrant, task.frequency, nextDue);
-        const { data: newRow, error: insertError } = await supabase
-          .from('user_tasks')
-          .insert({
-            user_id:         user.id,
-            title:           task.label,
-            notes:           task.notes,
-            quadrant:        UI_TO_DB_QUADRANT[regenQuadrant],
-            frequency:       task.frequency,
-            applies_to:      task.appliesTo,
-            due_date:        nextDue ? toLocalDateString(nextDue) : null,
-            is_dismissed:    false,
-            library_task_id: null,
-            category_name:   null,
-            completed_at:    null,
-          })
-          .select('id')
-          .single();
-        if (!insertError && newRow) {
-          recurringChildId = String(newRow.id);
-
-          await supabase
+      try {
+        const { data: { user } } = await supabase.auth.getUser();
+        if (user) {
+          const regenQuadrant = resolveRegenQuadrant(task.quadrant, task.frequency, nextDue);
+          const { data: newRow, error: insertError } = await supabase
             .from('user_tasks')
-            .update({ recurring_child_id: newRow.id })
-            .eq('id', id);
+            .insert({
+              user_id:         user.id,
+              title:           task.label,
+              notes:           task.notes,
+              quadrant:        UI_TO_DB_QUADRANT[regenQuadrant],
+              frequency:       task.frequency,
+              applies_to:      task.appliesTo,
+              due_date:        nextDue ? toLocalDateString(nextDue) : null,
+              is_dismissed:    false,
+              library_task_id: null,
+              category_name:   null,
+              completed_at:    null,
+            })
+            .select('id')
+            .single();
+          if (!insertError && newRow) {
+            recurringChildId = String(newRow.id);
 
-          setTasks(prev => [...prev, {
-            id:          String(newRow.id),
-            label:       task.label,
-            quadrant:    regenQuadrant,
-            dueDate:     nextDue,
-            createdAt:   new Date(),
-            notes:       task.notes,
-            frequency:   task.frequency,
-            appliesTo:   task.appliesTo,
-            completedAt: null,
-          }]);
+            await supabase
+              .from('user_tasks')
+              .update({ recurring_child_id: newRow.id })
+              .eq('id', id);
+
+            setTasks(prev => [...prev, {
+              id:          String(newRow.id),
+              label:       task.label,
+              quadrant:    regenQuadrant,
+              dueDate:     nextDue,
+              createdAt:   new Date(),
+              notes:       task.notes,
+              frequency:   task.frequency,
+              appliesTo:   task.appliesTo,
+              completedAt: null,
+            }]);
+          }
         }
+      } catch (err) {
+        console.error('completeTask regen error:', err);
       }
     }
 

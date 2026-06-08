@@ -189,7 +189,11 @@ function AddTaskModal({ visible, onClose }: { visible: boolean; onClose: () => v
 
   const handleAdd = async () => {
     if (!quadrant || !label.trim()) return;
-    await addTask(label.trim(), quadrant, selDate);
+    try {
+      await addTask(label.trim(), quadrant, selDate);
+    } catch (err) {
+      console.error('handleAdd error:', err);
+    }
     reset(); onClose();
   };
 
@@ -314,7 +318,7 @@ function TaskChip({ task, bgColor, highlighted, onComplete, onPress }: {
   return (
     <>
       <TouchableOpacity onPress={onPress} activeOpacity={0.75} style={[s.taskChip, { backgroundColor: bgColor }, highlighted && s.taskChipHighlighted]}>
-        <TouchableOpacity onPress={onComplete} hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}>
+        <TouchableOpacity onPress={async () => { try { await onComplete(); } catch (err) { console.error('completeTask error:', err); } }} hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}>
           <Ionicons name="checkmark-circle-outline" size={18} color="rgba(0,0,0,0.45)" />
         </TouchableOpacity>
         <View style={s.taskChipMiddle}>
@@ -351,7 +355,10 @@ function TaskChip({ task, bgColor, highlighted, onComplete, onPress }: {
                   style={{ paddingVertical: 14, borderBottomWidth: 1, borderBottomColor: '#EDEDED', opacity: noOccurrenceDismiss ? 0.35 : 1 }}
                   activeOpacity={0.75}
                   disabled={noOccurrenceDismiss}
-                  onPress={async () => { setIsDismissOpen(false); await dismissOccurrence(task.id); }}
+                  onPress={async () => {
+                    setIsDismissOpen(false);
+                    try { await dismissOccurrence(task.id); } catch (err) { console.error('dismissOccurrence error:', err); }
+                  }}
                 >
                   <Text style={{ fontSize: 15, fontWeight: '600', color: colors.textPrimary, fontFamily: fonts.bodyMedium, marginBottom: 3 }}>Dismiss this occurrence</Text>
                   <Text style={{ fontSize: 13, color: colors.textSecondary, fontFamily: fonts.body, lineHeight: 18 }}>
@@ -363,7 +370,10 @@ function TaskChip({ task, bgColor, highlighted, onComplete, onPress }: {
             <TouchableOpacity
               style={{ paddingVertical: 14, borderBottomWidth: 1, borderBottomColor: '#EDEDED' }}
               activeOpacity={0.75}
-              onPress={async () => { setIsDismissOpen(false); await dismissTask(task.id); }}
+              onPress={async () => {
+                setIsDismissOpen(false);
+                try { await dismissTask(task.id); } catch (err) { console.error('dismissTask error:', err); }
+              }}
             >
               <Text style={{ fontSize: 15, fontWeight: '600', color: colors.textPrimary, fontFamily: fonts.bodyMedium, marginBottom: 3 }}>Dismiss permanently</Text>
               <Text style={{ fontSize: 13, color: colors.textSecondary, fontFamily: fonts.body, lineHeight: 18 }}>Removes this task entirely.</Text>
