@@ -80,7 +80,7 @@ export default function Changes() {
       if (!user) return;
       setUserId(user.id);
       load(user.id);
-    });
+    }).catch(err => console.error('getUser error:', err));
   }, [load]);
 
   const handleRemove = (section: EntitySection, entity: Entity) => {
@@ -94,15 +94,15 @@ export default function Changes() {
           style: "destructive",
           onPress: async () => {
             if (!userId) return;
-            const { error } = await supabase
-              .from(section.table)
-              .delete()
-              .eq("id", entity.id);
-            if (error) {
-              Alert.alert("Error", `Could not remove ${entity.name}.`);
-              return;
-            }
             try {
+              const { error } = await supabase
+                .from(section.table)
+                .delete()
+                .eq("id", entity.id);
+              if (error) {
+                Alert.alert("Error", `Could not remove ${entity.name}.`);
+                return;
+              }
               await generateEntityTasks(userId);
               load(userId);
             } catch {

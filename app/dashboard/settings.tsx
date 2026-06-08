@@ -43,7 +43,7 @@ export default function SettingsScreen() {
         const last  = session.user.user_metadata?.last_name  ?? '';
         setFullName([first, last].filter(Boolean).join(' '));
         setEmail(session.user.email ?? '');
-      });
+      }).catch(err => console.error('getSession error:', err));
     }, [])
   );
 
@@ -60,16 +60,21 @@ export default function SettingsScreen() {
 
   const confirmDelete = async () => {
     setIsDeleting(true);
-    const { error } = await supabase.rpc('delete_user');
-    if (error) {
+    try {
+      const { error } = await supabase.rpc('delete_user');
+      if (error) {
+        Alert.alert('Error', 'Could not delete your account. Please try again.');
+        return;
+      }
+      await supabase.auth.signOut();
+      router.replace('/');
+    } catch (err: any) {
+      Alert.alert('Error', err?.message ?? 'Could not delete your account. Please try again.');
+    } finally {
       setIsDeleting(false);
       setDeleteModalVisible(false);
       setDeleteConfirmText('');
-      Alert.alert('Error', 'Could not delete your account. Please try again.');
-      return;
     }
-    await supabase.auth.signOut();
-    router.replace('/');
   };
 
   const handleSignOut = () => {
@@ -82,8 +87,12 @@ export default function SettingsScreen() {
           text: 'Sign Out',
           style: 'destructive',
           onPress: async () => {
-            await supabase.auth.signOut();
-            router.replace('/');
+            try {
+              await supabase.auth.signOut();
+              router.replace('/');
+            } catch (err: any) {
+              Alert.alert('Error', err?.message ?? 'Could not sign out. Please try again.');
+            }
           },
         },
       ],

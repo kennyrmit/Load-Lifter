@@ -537,7 +537,7 @@ function CompletedPanel() {
             </View>
           </View>
           {!item.recurringChildId || !completedTasks.some(t => t.id === item.recurringChildId) ? (
-            <TouchableOpacity style={cp.undoBtn} onPress={() => undoTask(item.id)} activeOpacity={0.7}>
+            <TouchableOpacity style={cp.undoBtn} onPress={async () => { try { await undoTask(item.id); } catch (err) { console.error('undoTask error:', err); } }} activeOpacity={0.7}>
               <Ionicons name="arrow-undo-outline" size={13} color={colors.textSecondary} />
               <Text style={cp.undoText}>Undo</Text>
             </TouchableOpacity>

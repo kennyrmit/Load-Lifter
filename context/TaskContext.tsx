@@ -379,31 +379,35 @@ export function TaskProvider({ children }: { children: ReactNode }) {
   };
 
   const undoTask = async (id: string): Promise<void> => {
-    const task = completedTasks.find(t => t.id === id);
-    if (!task) return;
+    try {
+      const task = completedTasks.find(t => t.id === id);
+      if (!task) return;
 
-    if (task.recurringChildId) {
-      const { data: childRow } = await supabase
+      if (task.recurringChildId) {
+        const { data: childRow } = await supabase
+          .from('user_tasks')
+          .select('completed_at')
+          .eq('id', task.recurringChildId)
+          .single();
+
+        if (childRow?.completed_at) return;
+
+        await supabase.from('user_tasks').delete().eq('id', task.recurringChildId);
+        setTasks(prev => prev.filter(t => t.id !== task.recurringChildId));
+      }
+
+      const { error } = await supabase
         .from('user_tasks')
-        .select('completed_at')
-        .eq('id', task.recurringChildId)
-        .single();
+        .update({ completed_at: null })
+        .eq('id', id);
+      if (error) { console.error('undoTask error:', error); return; }
 
-      if (childRow?.completed_at) return;
-
-      await supabase.from('user_tasks').delete().eq('id', task.recurringChildId);
-      setTasks(prev => prev.filter(t => t.id !== task.recurringChildId));
+      setCompletedTasks(prev => prev.filter(t => t.id !== id));
+      const { completedAt: _c, recurringChildId: _r, ...restored } = task;
+      setTasks(prev => [{ ...restored, completedAt: null }, ...prev]);
+    } catch (err) {
+      console.error('undoTask error:', err);
     }
-
-    const { error } = await supabase
-      .from('user_tasks')
-      .update({ completed_at: null })
-      .eq('id', id);
-    if (error) { console.error('undoTask error:', error); return; }
-
-    setCompletedTasks(prev => prev.filter(t => t.id !== id));
-    const { completedAt: _c, recurringChildId: _r, ...restored } = task;
-    setTasks(prev => [{ ...restored, completedAt: null }, ...prev]);
   };
 
   return (
