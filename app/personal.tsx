@@ -3,6 +3,7 @@ import { fonts } from "@/constants/fonts";
 import { palette } from "@/constants/palette";
 import { Ionicons } from "@expo/vector-icons";
 import { router } from "expo-router";
+import { useState } from "react";
 import { Alert, Pressable, StyleSheet, Text, View } from "react-native";
 import { supabase } from "@/lib/supabase";
 import { generateTasksForUser } from "@/lib/generateTasks";
@@ -65,13 +66,19 @@ async function finishOnboarding(): Promise<string> {
 }
 
 export default function Personal() {
+  const [loading, setLoading] = useState(false);
+
   const handleFinish = async () => {
+    if (loading) return;
+    setLoading(true);
     try {
       const userId = await finishOnboarding();
       await generateTasksForUser(userId);
       router.replace("/dashboard/dashboard");
     } catch (e: any) {
       Alert.alert("Error", e?.message ?? "Something went wrong. Please try again.");
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -80,7 +87,8 @@ export default function Personal() {
       title="Let's make it personal"
       intro="Add names, ages and household details so your task list reflects your real life, not someone else's. Tap a category below to personalise your setup."
       footerText="You can come back and update these at any time."
-      nextButtonText="Next"
+      nextButtonText={loading ? "Saving…" : "Next"}
+      disabled={loading}
       onNext={handleFinish}
     >
       <View style={styles.categoriesList}>

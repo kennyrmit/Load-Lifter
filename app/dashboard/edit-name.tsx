@@ -24,7 +24,7 @@ export default function EditNameScreen() {
       if (!session) return;
       setFirstName(session.user.user_metadata?.first_name ?? '');
       setLastName(session.user.user_metadata?.last_name  ?? '');
-    });
+    }).catch(err => console.error('getSession error:', err));
   }, []);
 
   const handleSave = async () => {
@@ -37,15 +37,19 @@ export default function EditNameScreen() {
     }
 
     setSaving(true);
-    const { error } = await supabase.auth.updateUser({
-      data: { first_name: first, last_name: last },
-    });
-    setSaving(false);
-
-    if (error) {
-      Alert.alert('Could not save', error.message);
-    } else {
-      router.back();
+    try {
+      const { error } = await supabase.auth.updateUser({
+        data: { first_name: first, last_name: last },
+      });
+      if (error) {
+        Alert.alert('Could not save', error.message);
+      } else {
+        router.back();
+      }
+    } catch (err: any) {
+      Alert.alert('Could not save', err?.message ?? 'Something went wrong. Please try again.');
+    } finally {
+      setSaving(false);
     }
   };
 

@@ -73,8 +73,13 @@ export default function CreateTask() {
 
   useEffect(() => {
     async function loadFirstName() {
-      const { data: { session } } = await supabase.auth.getSession();
-      setFirstName(session?.user?.user_metadata?.first_name?.trim() ?? "");
+      try {
+        const { data: { session } } = await supabase.auth.getSession();
+        setFirstName(session?.user?.user_metadata?.first_name?.trim() ?? "");
+      } catch (err) {
+        console.error('loadFirstName error:', err);
+        setFirstName("");
+      }
     }
 
     loadFirstName();

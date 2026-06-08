@@ -43,22 +43,26 @@ export default function WhereYouLive() {
 
   useEffect(() => {
     async function loadProfile() {
-      const { data: { session } } = await supabase.auth.getSession();
-      if (!session) return;
+      try {
+        const { data: { session } } = await supabase.auth.getSession();
+        if (!session) return;
 
-      const { data } = await supabase
-        .from("profiles")
-        .select("home_type, owns_or_rents")
-        .eq("id", session.user.id)
-        .single();
+        const { data } = await supabase
+          .from("profiles")
+          .select("home_type, owns_or_rents")
+          .eq("id", session.user.id)
+          .single();
 
-      if (data) {
-        const ht = data.home_type ?? "";
-        const ho = data.owns_or_rents ?? "";
-        setHomeType(ht);
-        setHomeOwnership(ho);
-        setSavedHomeType(ht);
-        setSavedHomeOwnership(ho);
+        if (data) {
+          const ht = data.home_type ?? "";
+          const ho = data.owns_or_rents ?? "";
+          setHomeType(ht);
+          setHomeOwnership(ho);
+          setSavedHomeType(ht);
+          setSavedHomeOwnership(ho);
+        }
+      } catch (err) {
+        console.error('loadProfile error:', err);
       }
     }
 
@@ -84,6 +88,7 @@ export default function WhereYouLive() {
         .single();
 
       if (fetchError) throw fetchError;
+      if (!profile) throw new Error('Profile not found');
 
       await generateUserTasks(profileToOnboardingData(profile));
       await generateEntityTasks(userId);
