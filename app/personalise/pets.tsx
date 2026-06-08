@@ -127,7 +127,7 @@ export default function Pets() {
         const petNumber = index + 1;
 
         return (
-          <View key={petNumber} style={formStyles.itemBlock}>
+          <View key={`pet-${index}`} style={formStyles.itemBlock}>
             <QuestionColumn question={petsScreenCopy.petNameLabel(petNumber)}>
               <TextInput
                 style={formStyles.responseCard}

@@ -138,7 +138,7 @@ export default function Cars() {
         const carNumber = index + 1;
 
         return (
-          <View key={carNumber} style={formStyles.itemBlock}>
+          <View key={`car-${index}`} style={formStyles.itemBlock}>
             <QuestionColumn question={carsScreenCopy.carMakeLabel(carNumber)}>
               <TextInput
                 style={formStyles.responseCard}

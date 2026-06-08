@@ -5,7 +5,7 @@ import { useTaskContext, type QuadrantId } from "@/context/TaskContext";
 import DateTimePicker, { DateTimePickerAndroid, type DateTimePickerEvent } from "@react-native-community/datetimepicker";
 import { DropdownPicker } from "@/components/shared/DropdownPicker";
 import { router, useLocalSearchParams } from "expo-router";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   Alert,
   KeyboardAvoidingView,
@@ -43,6 +43,7 @@ export default function ViewTasks() {
   const [editedQuadrant,  setEditedQuadrant]  = useState<QuadrantId>(task?.quadrant ?? "good-to-know");
   const [editedFrequency, setEditedFrequency] = useState<string>(task?.frequency ?? "one_off");
   const scrollViewRef = useRef<ScrollView>(null);
+  const fallbackDate = useMemo(() => new Date(), []);
 
   useEffect(() => {
     if (task) {
@@ -116,10 +117,11 @@ export default function ViewTasks() {
   const markDone = async () => {
     try {
       await completeTask(task.id);
+      router.back();
     } catch (err) {
       console.error('markDone error:', err);
+      Alert.alert("Unable to complete task", "Something went wrong. Please try again.");
     }
-    router.back();
   };
 
   const handleSave = async () => {
@@ -132,10 +134,11 @@ export default function ViewTasks() {
         quadrant:  editedQuadrant,
         frequency: editedFrequency,
       });
+      setIsEditOpen(false);
     } catch (err) {
       console.error('handleSave error:', err);
+      Alert.alert("Unable to save", "Something went wrong saving your changes. Please try again.");
     }
-    setIsEditOpen(false);
   };
 
   const infoRows: { label: string; value: string }[] = [
@@ -234,10 +237,11 @@ export default function ViewTasks() {
                     setIsDismissOpen(false);
                     try {
                       await dismissOccurrence(task.id);
+                      router.back();
                     } catch (err) {
                       console.error('dismissOccurrence error:', err);
+                      Alert.alert("Unable to dismiss", "Something went wrong. Please try again.");
                     }
-                    router.back();
                   }}
                 >
                   <Text style={styles.dismissOptionLabel}>Dismiss this occurrence</Text>
@@ -252,10 +256,11 @@ export default function ViewTasks() {
                 setIsDismissOpen(false);
                 try {
                   await dismissTask(task.id);
+                  router.back();
                 } catch (err) {
                   console.error('dismissTask error:', err);
+                  Alert.alert("Unable to dismiss", "Something went wrong. Please try again.");
                 }
-                router.back();
               }}
             >
               <Text style={styles.dismissOptionLabel}>Dismiss permanently</Text>
@@ -372,7 +377,7 @@ export default function ViewTasks() {
                 </TouchableOpacity>
               </View>
               <DateTimePicker
-                value={editedDueDate ?? new Date()}
+                value={editedDueDate ?? fallbackDate}
                 mode="date"
                 display="spinner"
                 minimumDate={(() => { const t = new Date(); t.setHours(0,0,0,0); return t; })()}

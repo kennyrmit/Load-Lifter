@@ -23,17 +23,17 @@ export async function generateEntityTasks(userId: string): Promise<void> {
     // Filter out any sport records whose applies_to_id no longer exists.
     const validEntityIds = new Set([
         userId,
-        ...(childrenRes.data ?? []).map(e => e.id),
-        ...(partnerRes.data  ?? []).map(e => e.id),
+        ...(childrenRes.data ?? []).filter(e => e.id != null).map(e => e.id),
+        ...(partnerRes.data  ?? []).filter(e => e.id != null).map(e => e.id),
     ]);
-    const validSports = (sportsRes.data ?? []).filter(s => validEntityIds.has(s.applies_to_id));
+    const validSports = (sportsRes.data ?? []).filter(s => s.id != null && validEntityIds.has(s.applies_to_id));
 
     const entities: Record<string, EntityMap> = {
-        child:          (childrenRes.data ?? []).map(e => ({ id: e.id, name: e.name })),
-        pet:            (petsRes.data     ?? []).map(e => ({ id: e.id, name: e.name })),
-        car:            (carsRes.data     ?? []).map(e => ({ id: e.id, name: e.make })),
-        ageing_parent:  (parentsRes.data  ?? []).map(e => ({ id: e.id, name: e.name })),
-        sports_hobbies: validSports.map(e => ({ id: e.id, name: e.sport_name })),
+        child:          (childrenRes.data ?? []).filter(e => e.id != null).map(e => ({ id: String(e.id), name: e.name ?? '' })),
+        pet:            (petsRes.data     ?? []).filter(e => e.id != null).map(e => ({ id: String(e.id), name: e.name ?? '' })),
+        car:            (carsRes.data     ?? []).filter(e => e.id != null).map(e => ({ id: String(e.id), name: e.make ?? '' })),
+        ageing_parent:  (parentsRes.data  ?? []).filter(e => e.id != null).map(e => ({ id: String(e.id), name: e.name ?? '' })),
+        sports_hobbies: validSports.map(e => ({ id: String(e.id), name: e.sport_name ?? '' })),
     };
 
     // Delete all existing entity-linked tasks — safe to call multiple times

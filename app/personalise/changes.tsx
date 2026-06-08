@@ -18,8 +18,13 @@ type EntitySection = {
   entities: Entity[];
 };
 
+const safeRows = <T extends { id?: string | null }>(
+  result: PromiseSettledResult<{ data: T[] | null; error: unknown }>,
+): T[] =>
+  result.status === "fulfilled" ? (result.value.data ?? []).filter(e => e.id != null) : [];
+
 async function fetchEntities(userId: string): Promise<EntitySection[]> {
-  const [childrenRes, petsRes, carsRes, parentsRes, partnerRes] = await Promise.all([
+  const [childrenRes, petsRes, carsRes, parentsRes, partnerRes] = await Promise.allSettled([
     supabase.from("children").select("id, name").eq("user_id", userId),
     supabase.from("pets").select("id, name").eq("user_id", userId),
     supabase.from("cars").select("id, make").eq("user_id", userId),
@@ -33,35 +38,35 @@ async function fetchEntities(userId: string): Promise<EntitySection[]> {
       icon: "people-outline" as const,
       table: "children",
       nameField: "name",
-      entities: (childrenRes.data ?? []).map(e => ({ id: e.id, name: e.name })),
+      entities: safeRows(childrenRes).map(e => ({ id: String(e.id), name: e.name ?? "" })),
     },
     {
       label: "Pets",
       icon: "paw-outline" as const,
       table: "pets",
       nameField: "name",
-      entities: (petsRes.data ?? []).map(e => ({ id: e.id, name: e.name })),
+      entities: safeRows(petsRes).map(e => ({ id: String(e.id), name: e.name ?? "" })),
     },
     {
       label: "Cars",
       icon: "car-outline" as const,
       table: "cars",
       nameField: "make",
-      entities: (carsRes.data ?? []).map(e => ({ id: e.id, name: e.make })),
+      entities: safeRows(carsRes).map(e => ({ id: String(e.id), name: (e as { id?: string | null; make?: string | null }).make ?? "" })),
     },
     {
       label: "Ageing Parents",
       icon: "walk-outline" as const,
       table: "ageing_parents",
       nameField: "name",
-      entities: (parentsRes.data ?? []).map(e => ({ id: e.id, name: e.name })),
+      entities: safeRows(parentsRes).map(e => ({ id: String(e.id), name: e.name ?? "" })),
     },
     {
       label: "Partner",
       icon: "heart-outline" as const,
       table: "partner",
       nameField: "name",
-      entities: (partnerRes.data ?? []).map(e => ({ id: e.id, name: e.name })),
+      entities: safeRows(partnerRes).map(e => ({ id: String(e.id), name: e.name ?? "" })),
     },
   ];
 }
@@ -76,11 +81,13 @@ export default function Changes() {
   }, []);
 
   useEffect(() => {
+    let mounted = true;
     supabase.auth.getUser().then(({ data: { user } }) => {
-      if (!user) return;
+      if (!mounted || !user) return;
       setUserId(user.id);
       load(user.id);
     }).catch(err => console.error('getUser error:', err));
+    return () => { mounted = false; };
   }, [load]);
 
   const handleRemove = (section: EntitySection, entity: Entity) => {

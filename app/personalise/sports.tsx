@@ -46,9 +46,11 @@ export default function Sport() {
   };
 
   useEffect(() => {
+    let mounted = true;
     async function loadSportContext() {
       try {
         const session = await getOrCreateSession(supabase);
+        if (!mounted) return;
         const userId = session.user.id;
 
         const [{ data: children }, { data: partner }] = await Promise.all([
@@ -56,11 +58,14 @@ export default function Sport() {
           supabase.from("partner").select("id, name").eq("user_id", userId),
         ]);
 
+        if (!mounted) return;
+
         const dynamicOptions: DropdownOption[] = [
           { label: "Me", value: userId },
         ];
 
         children?.forEach((child) => {
+          if (!child.id || !child.name) return;
           dynamicOptions.push({
             label: child.name.trim(),
             value: child.id,
@@ -69,7 +74,7 @@ export default function Sport() {
 
         const partnerRecord = partner?.[0];
 
-        if (partnerRecord) {
+        if (partnerRecord?.id && partnerRecord?.name) {
           dynamicOptions.push({
             label: partnerRecord.name.trim(),
             value: partnerRecord.id,
@@ -78,11 +83,12 @@ export default function Sport() {
 
         setHouseholdOptions(dynamicOptions);
       } catch {
-        setHouseholdOptions([]);
+        if (mounted) setHouseholdOptions([]);
       }
     }
 
     void loadSportContext();
+    return () => { mounted = false; };
   }, []);
 
   async function handleSaveSport() {

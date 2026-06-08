@@ -149,7 +149,7 @@ export default function Children() {
         const childNumber = index + 1;
 
         return (
-          <View key={childNumber} style={formStyles.itemBlock}>
+          <View key={`child-${index}`} style={formStyles.itemBlock}>
             {/* Child name */}
             <QuestionColumn
               question={childrenScreenCopy.childNameLabel(childNumber)}

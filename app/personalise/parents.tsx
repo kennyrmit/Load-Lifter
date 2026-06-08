@@ -123,7 +123,7 @@ export default function Parents() {
         const parentNumber = index + 1;
 
         return (
-          <View key={parentNumber} style={formStyles.itemBlock}>
+          <View key={`parent-${index}`} style={formStyles.itemBlock}>
             <QuestionColumn
               question={parentsScreenCopy.parentNameLabel(parentNumber)}
             >

@@ -3,6 +3,12 @@ import { supabase } from '../lib/supabase';
 
 export type QuadrantId = 'do-now' | 'plan-ahead' | 'good-to-know' | 'for-later';
 
+const safeDate = (s: string | null | undefined): Date | null => {
+  if (!s) return null;
+  const d = new Date(s);
+  return isNaN(d.getTime()) ? null : d;
+};
+
 const DB_QUADRANT_MAP: Record<string, QuadrantId> = {
   do_now:    'do-now',
   do_soon:   'plan-ahead',
@@ -110,6 +116,7 @@ type TaskContextType = {
   completeTask: (id: string) => Promise<void>;
   undoTask: (id: string) => Promise<void>;
   refreshTasks: () => Promise<void>;
+  clearCompletedTasks: () => Promise<void>;
 };
 
 const TaskContext = createContext<TaskContextType | null>(null);
@@ -147,10 +154,10 @@ export function TaskProvider({ children }: { children: ReactNode }) {
         .filter(row => !row.completed_at)
         .map(row => ({
           id:          String(row.id),
-          label:       row.title,
+          label:       row.title ?? '',
           quadrant:    DB_QUADRANT_MAP[row.quadrant],
-          dueDate:     row.due_date   ? new Date(row.due_date + 'T00:00:00')   : null,
-          createdAt:   row.created_at ? new Date(row.created_at) : new Date(),
+          dueDate:     safeDate(row.due_date ? row.due_date + 'T00:00:00' : null),
+          createdAt:   safeDate(row.created_at) ?? new Date(),
           notes:       row.notes      ?? null,
           frequency:   row.frequency  ?? null,
           appliesTo:   row.applies_to ?? null,
@@ -162,14 +169,14 @@ export function TaskProvider({ children }: { children: ReactNode }) {
         .filter(row => row.completed_at)
         .map(row => ({
           id:          String(row.id),
-          label:       row.title,
+          label:       row.title ?? '',
           quadrant:    DB_QUADRANT_MAP[row.quadrant],
-          dueDate:     row.due_date   ? new Date(row.due_date + 'T00:00:00')   : null,
-          createdAt:   row.created_at ? new Date(row.created_at) : new Date(),
+          dueDate:     safeDate(row.due_date ? row.due_date + 'T00:00:00' : null),
+          createdAt:   safeDate(row.created_at) ?? new Date(),
           notes:            row.notes             ?? null,
           frequency:        row.frequency         ?? null,
           appliesTo:        row.applies_to        ?? null,
-          completedAt:      new Date(row.completed_at),
+          completedAt:      safeDate(row.completed_at) ?? new Date(),
           recurringChildId: row.recurring_child_id ? String(row.recurring_child_id) : undefined,
         }))
       );
@@ -410,8 +417,20 @@ export function TaskProvider({ children }: { children: ReactNode }) {
     }
   };
 
+  const clearCompletedTasks = useCallback(async () => {
+    const { data: { user }, error: authError } = await supabase.auth.getUser();
+    if (authError || !user) throw new Error('Not authenticated');
+    const { error } = await supabase
+      .from('user_tasks')
+      .delete()
+      .eq('user_id', user.id)
+      .not('completed_at', 'is', null);
+    if (error) throw error;
+    setCompletedTasks([]);
+  }, []);
+
   return (
-    <TaskContext.Provider value={{ tasks, completedTasks, isLoading, addTask, updateTask, deleteTask, dismissOccurrence, dismissTask, completeTask, undoTask, refreshTasks }}>
+    <TaskContext.Provider value={{ tasks, completedTasks, isLoading, addTask, updateTask, deleteTask, dismissOccurrence, dismissTask, completeTask, undoTask, refreshTasks, clearCompletedTasks }}>
       {children}
     </TaskContext.Provider>
   );

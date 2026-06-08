@@ -1,7 +1,7 @@
 import React, { useState, useMemo } from 'react';
 import { supabase } from '../../lib/supabase';
 import {
-  View, Text, ScrollView, TouchableOpacity, ActivityIndicator,
+  Alert, View, Text, ScrollView, TouchableOpacity, ActivityIndicator,
   Pressable, Modal, TextInput, KeyboardAvoidingView, Platform,
   FlatList, StyleSheet,
 } from 'react-native';
@@ -398,16 +398,18 @@ function QuadrantCard({ qid, tasks, searchQuery, onComplete, isExpanded, onExpan
   onComplete: (id: string) => void;
   isExpanded: boolean; onExpand: () => void; onCollapse: () => void;
 }) {
-  const meta = QUADRANTS.find(q => q.id === qid)!;
+  const meta = QUADRANTS.find(q => q.id === qid);
   const cardTasks = tasks.filter(t => getDisplayQuadrant(t) === qid);
   const q = searchQuery.trim().toLowerCase();
   const router = useRouter();
 
+  if (!meta) return null;
+
   // Float matching tasks to top when searching; float overdue to top otherwise
   const displayTasks = q.length > 0
     ? [...cardTasks].sort((a, b) => {
-        const aMatch = a.label.toLowerCase().includes(q) ? 0 : 1;
-        const bMatch = b.label.toLowerCase().includes(q) ? 0 : 1;
+        const aMatch = (a.label ?? '').toLowerCase().includes(q) ? 0 : 1;
+        const bMatch = (b.label ?? '').toLowerCase().includes(q) ? 0 : 1;
         return aMatch - bMatch;
       })
     : [...cardTasks].sort((a, b) => {
@@ -502,7 +504,32 @@ function SearchBar({ query, onChange, onClose }: { query: string; onChange: (v: 
 
 // ── Recently Completed inline panel ───────────────────────────────────────
 function CompletedPanel() {
-  const { completedTasks, undoTask } = useTaskContext();
+  const { completedTasks, undoTask, clearCompletedTasks } = useTaskContext();
+  const [isClearing, setIsClearing] = useState(false);
+
+  const handleClear = () => {
+    Alert.alert(
+      'Clear all completed',
+      'This will permanently delete all completed tasks.',
+      [
+        { text: 'Cancel', style: 'cancel' },
+        {
+          text: 'Clear',
+          style: 'destructive',
+          onPress: async () => {
+            setIsClearing(true);
+            try {
+              await clearCompletedTasks();
+            } catch {
+              Alert.alert('Error', 'Could not clear tasks. Please try again.');
+            } finally {
+              setIsClearing(false);
+            }
+          },
+        },
+      ],
+    );
+  };
 
   if (completedTasks.length === 0) {
     return (
@@ -521,7 +548,19 @@ function CompletedPanel() {
       keyExtractor={item => item.id}
       contentContainerStyle={{ padding: spacing.lg, gap: 10 }}
       scrollEnabled
-      ListHeaderComponent={<Text style={cp.retentionNote}>Completed tasks can be undone within 7 days.</Text>}
+      ListHeaderComponent={
+        <View style={cp.listHeader}>
+          <Text style={cp.retentionNote}>Clear to permanently remove completed tasks.</Text>
+          <TouchableOpacity
+            onPress={handleClear}
+            disabled={isClearing}
+            activeOpacity={0.7}
+            style={[cp.clearBtn, isClearing && { opacity: 0.4 }]}
+          >
+            <Text style={cp.clearBtnText}>{isClearing ? 'Clearing…' : 'Clear'}</Text>
+          </TouchableOpacity>
+        </View>
+      }
       renderItem={({ item }) => (
         <View style={cp.row}>
           <View style={[cp.circle, { backgroundColor: QUADRANT_COLORS[item.quadrant] }]}>
@@ -563,7 +602,10 @@ const cp = StyleSheet.create({
   time:       { fontSize: 11, color: colors.textMuted, fontFamily: fonts.body },
   undoBtn:    { flexDirection: 'row', alignItems: 'center', gap: 3, paddingHorizontal: 9, paddingVertical: 5, borderRadius: radius.full, borderWidth: 1, borderColor: '#DDDDE8', backgroundColor: colors.background, marginLeft: spacing.sm, flexShrink: 0 },
   undoText:      { fontSize: 11, fontWeight: '600', color: colors.textSecondary, fontFamily: fonts.body },
-  retentionNote: { fontSize: 12, color: colors.textMuted, fontFamily: fonts.body, fontStyle: 'italic', textAlign: 'center', marginTop: 8 },
+  listHeader:    { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 },
+  retentionNote: { fontSize: 12, color: colors.textMuted, fontFamily: fonts.body, fontStyle: 'italic', flexShrink: 1, marginRight: 8 },
+  clearBtn:     { paddingHorizontal: 12, paddingVertical: 5, borderRadius: 8, backgroundColor: '#EDEDED' },
+  clearBtnText: { fontSize: 12, fontFamily: fonts.body, color: colors.textSecondary },
 });
 
 // ── Tailor panel ──────────────────────────────────────────────────────────
