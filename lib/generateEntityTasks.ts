@@ -19,6 +19,18 @@ export async function generateEntityTasks(userId: string): Promise<void> {
         supabase.from('partner').select('id').eq('user_id', userId),
     ]);
 
+    // Guard: if any entity query failed, abort before deleting existing tasks
+    const entityQueryErrors: string[] = [];
+    if (childrenRes.error) entityQueryErrors.push(`children: ${childrenRes.error.message}`);
+    if (petsRes.error)     entityQueryErrors.push(`pets: ${petsRes.error.message}`);
+    if (carsRes.error)     entityQueryErrors.push(`cars: ${carsRes.error.message}`);
+    if (parentsRes.error)  entityQueryErrors.push(`ageing_parents: ${parentsRes.error.message}`);
+    if (sportsRes.error)   entityQueryErrors.push(`sport: ${sportsRes.error.message}`);
+    if (partnerRes.error)  entityQueryErrors.push(`partner: ${partnerRes.error.message}`);
+    if (entityQueryErrors.length > 0) {
+        throw new Error(`Entity query failed — ${entityQueryErrors.join('; ')}`);
+    }
+
     // Sports can be assigned to the user, a child, or a partner.
     // Filter out any sport records whose applies_to_id no longer exists.
     const validEntityIds = new Set([

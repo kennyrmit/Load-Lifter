@@ -455,7 +455,7 @@ function QuadrantCard({ qid, tasks, searchQuery, onComplete, isExpanded, onExpan
           <View style={s.taskChipList}>
             {visibleTasks.map(task => (
               <TaskChip key={task.id} task={task} bgColor={meta.taskBg}
-                highlighted={q.length > 0 && task.label.toLowerCase().includes(q)}
+                highlighted={q.length > 0 && (task.label ?? '').toLowerCase().includes(q)}
                 onComplete={() => onComplete(task.id)}
                 onPress={() => router.push(`/view-tasks?id=${task.id}`)}/>
             ))}
@@ -545,7 +545,7 @@ function CompletedPanel() {
     <FlatList
       style={{ flex: 1 }}
       data={completedTasks}
-      keyExtractor={item => item.id}
+      keyExtractor={item => item.id ?? `fallback-${Math.random()}`}
       contentContainerStyle={{ padding: spacing.lg, gap: 10 }}
       scrollEnabled
       ListHeaderComponent={
@@ -670,7 +670,7 @@ export default function DashboardScreen() {
 
   const sortedTasks = useMemo(() => {
     const copy = [...tasks];
-    if (sortMode === 'alpha')  return copy.sort((a, b) => a.label.localeCompare(b.label));
+    if (sortMode === 'alpha')  return copy.sort((a, b) => (a.label ?? '').localeCompare(b.label ?? ''));
     if (sortMode === 'urgent') return copy.sort((a, b) => {
       if (!a.dueDate && !b.dueDate) return 0;
       if (!a.dueDate) return 1; if (!b.dueDate) return -1;

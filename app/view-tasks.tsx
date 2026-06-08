@@ -42,7 +42,8 @@ export default function ViewTasks() {
   const [editedDueDate,   setEditedDueDate]   = useState<Date | null>(task?.dueDate ?? null);
   const [editedQuadrant,  setEditedQuadrant]  = useState<QuadrantId>(task?.quadrant ?? "good-to-know");
   const [editedFrequency, setEditedFrequency] = useState<string>(task?.frequency ?? "one_off");
-  const scrollViewRef = useRef<ScrollView>(null);
+  const scrollViewRef  = useRef<ScrollView>(null);
+  const notesScrollTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const fallbackDate = useMemo(() => new Date(), []);
 
   useEffect(() => {
@@ -281,7 +282,7 @@ export default function ViewTasks() {
         visible={isEditOpen}
         transparent
         animationType="slide"
-        onRequestClose={() => setIsEditOpen(false)}
+        onRequestClose={() => { if (notesScrollTimer.current) clearTimeout(notesScrollTimer.current); setIsEditOpen(false); }}
       >
         <KeyboardAvoidingView
           style={{ flex: 1 }}
@@ -340,9 +341,10 @@ export default function ViewTasks() {
                   placeholder="Notes"
                   placeholderTextColor={palette.muted}
                   multiline
-                  onFocus={() =>
-                    setTimeout(() => scrollViewRef.current?.scrollToEnd({ animated: true }), 100)
-                  }
+                  onFocus={() => {
+                    if (notesScrollTimer.current) clearTimeout(notesScrollTimer.current);
+                    notesScrollTimer.current = setTimeout(() => scrollViewRef.current?.scrollToEnd({ animated: true }), 100);
+                  }}
                 />
 
               </ScrollView>

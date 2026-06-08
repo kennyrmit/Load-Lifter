@@ -227,7 +227,7 @@ export function TaskProvider({ children }: { children: ReactNode }) {
         label,
         quadrant,
         dueDate,
-        createdAt:   new Date(newRow.created_at),
+        createdAt:   safeDate(newRow.created_at) ?? new Date(),
         notes:       null,
         frequency:   null,
         appliesTo:   null,

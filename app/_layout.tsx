@@ -54,7 +54,7 @@ export default function RootLayout() {
     const capture = (url: string) => {
       if (url.includes("auth/reset-password")) pendingAuthUrl.set(url);
     };
-    Linking.getInitialURL().then(url => { if (url) capture(url); });
+    Linking.getInitialURL().then(url => { if (url) capture(url); }).catch(err => console.warn('getInitialURL error:', err));
     const sub = Linking.addEventListener("url", ({ url }) => capture(url));
     return () => sub.remove();
   }, []);

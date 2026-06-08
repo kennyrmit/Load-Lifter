@@ -130,12 +130,12 @@ export default function Sport() {
           ? sportDetails.otherActivityName.trim()
           : selectedActivity;
       const normalizedNote = sportDetails.notes.trim();
-      const rows = {
+      const rows = [{
         user_id: userId,
         sport_name: normalizedSportName,
         note: normalizedNote || null,
         applies_to_id: sportDetails.appliesTo,
-      };
+      }];
 
       const { error: deleteError } = await supabase
         .from("sport")
