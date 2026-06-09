@@ -136,6 +136,7 @@ export default function ViewTasks() {
         frequency: editedFrequency,
       });
       setIsEditOpen(false);
+      setShowIOSPicker(false);
     } catch (err) {
       console.error('handleSave error:', err);
       Alert.alert("Unable to save", "Something went wrong saving your changes. Please try again.");
@@ -282,7 +283,7 @@ export default function ViewTasks() {
         visible={isEditOpen}
         transparent
         animationType="slide"
-        onRequestClose={() => { if (notesScrollTimer.current) clearTimeout(notesScrollTimer.current); setIsEditOpen(false); }}
+        onRequestClose={() => { if (notesScrollTimer.current) clearTimeout(notesScrollTimer.current); setIsEditOpen(false); setShowIOSPicker(false); }}
       >
         <KeyboardAvoidingView
           style={{ flex: 1 }}
@@ -359,7 +360,7 @@ export default function ViewTasks() {
                 </Pressable>
                 <Pressable
                   style={({ pressed }) => [styles.actionButton, styles.actionShare, pressed && styles.pressed]}
-                  onPress={() => setIsEditOpen(false)}
+                  onPress={() => { setIsEditOpen(false); setShowIOSPicker(false); }}
                 >
                   <Text style={styles.actionButtonText}>Cancel</Text>
                 </Pressable>
@@ -367,28 +368,28 @@ export default function ViewTasks() {
             </View>
           </View>
         </KeyboardAvoidingView>
-      </Modal>
 
-      {Platform.OS === 'ios' && (
-        <Modal visible={showIOSPicker} transparent animationType="slide">
-          <View style={{ flex: 1, justifyContent: 'flex-end', backgroundColor: 'rgba(0,0,0,0.3)' }}>
-            <View style={{ backgroundColor: '#fff', borderTopLeftRadius: 16, borderTopRightRadius: 16 }}>
-              <View style={{ flexDirection: 'row', justifyContent: 'flex-end', paddingHorizontal: 16, paddingTop: 12 }}>
-                <TouchableOpacity onPress={() => setShowIOSPicker(false)}>
-                  <Text style={{ color: '#5AB9A8', fontSize: 16, fontWeight: '600' }}>Done</Text>
-                </TouchableOpacity>
+        {Platform.OS === 'ios' && (
+          <Modal visible={showIOSPicker} transparent animationType="slide">
+            <View style={{ flex: 1, justifyContent: 'flex-end', backgroundColor: 'rgba(0,0,0,0.3)' }}>
+              <View style={{ backgroundColor: '#fff', borderTopLeftRadius: 16, borderTopRightRadius: 16 }}>
+                <View style={{ flexDirection: 'row', justifyContent: 'flex-end', paddingHorizontal: 16, paddingTop: 12 }}>
+                  <TouchableOpacity onPress={() => setShowIOSPicker(false)}>
+                    <Text style={{ color: '#5AB9A8', fontSize: 16, fontWeight: '600' }}>Done</Text>
+                  </TouchableOpacity>
+                </View>
+                <DateTimePicker
+                  value={editedDueDate ?? fallbackDate}
+                  mode="date"
+                  display="spinner"
+                  minimumDate={(() => { const t = new Date(); t.setHours(0,0,0,0); return t; })()}
+                  onChange={(_event, date) => { if (date) setEditedDueDate(date); }}
+                />
               </View>
-              <DateTimePicker
-                value={editedDueDate ?? fallbackDate}
-                mode="date"
-                display="spinner"
-                minimumDate={(() => { const t = new Date(); t.setHours(0,0,0,0); return t; })()}
-                onChange={(_event, date) => { if (date) setEditedDueDate(date); }}
-              />
             </View>
-          </View>
-        </Modal>
-      )}
+          </Modal>
+        )}
+      </Modal>
     </SafeAreaView>
   );
 }
