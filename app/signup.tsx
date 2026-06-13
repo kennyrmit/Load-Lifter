@@ -9,8 +9,7 @@ import { styles } from "./styles/index.styles";
 const TERMS_URL = "https://gettermscdn.com/view/Rfbmk/terms-of-service/en-au";
 const PRIVACY_URL = "https://gettermscdn.com/view/Rfbmk/privacy/en-au";
 
-// Note: email confirmation is disabled in development, so new accounts can sign in
-// immediately. It is re-enabled at client handover (see project handover notes).
+// Note: Currently doesn't verify email in Supabase, so users can sign up with any email and see onboarding. 
 
 export default function SignUp() {
   const router = useRouter();
