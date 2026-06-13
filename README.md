@@ -1,60 +1,78 @@
-# Load-Lifter-A-Mental-Load-Management-App
-An application designed to help users tackle their mental tasks through a digital interface.
+# Load Lifter
 
-Workflow Rules
-1. Branch off develop
-2. Open pull request → peer review
-3. Merge into develop
-4. Release cut to main at end of each iteration
-5. No direct pushes to main
+> *The mental load, handled.*
 
-# Welcome to your Expo app 👋
+A calm, supportive mobile app that reduces mental load by remembering household and
+family tasks and surfacing the right ones at the right time.
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+## Tech stack
 
-## Get started
+- **Frontend:** React Native (Expo, with Expo Router file-based routing)
+- **Backend / Auth / DB:** Supabase (PostgreSQL)
 
-1. Install dependencies
+## Prerequisites
 
+- Node.js LTS (v18+) and npm
+- Expo tooling is run via `npx` (no global install needed)
+- To run on a physical phone: the **Expo Go** app (iOS App Store / Google Play)
+
+## Getting started
+
+1. **Install dependencies**
    ```bash
    npm install
    ```
 
-2. Start the app
+2. **Add environment variables.** Create a file named exactly `.env` in the project root using url and key from Supabase
 
+   > Expo only auto-loads a file named `.env`. If it's missing, the app stops on startup
+   > with *"Missing EXPO_PUBLIC_SUPABASE_URL or EXPO_PUBLIC_SUPABASE_ANON_KEY"*.
+   > The key above is the **public** publishable/anon key and is safe to share; no
+   > service-role or private keys are included.
+
+3. **Start the app**
    ```bash
    npx expo start
    ```
+   Then press `w` for web, or scan the QR code with Expo Go on your phone (same Wi-Fi).
+   On a real device on a different network, use a tunnel: `npx expo start --tunnel`.
 
-In the output, you'll find options to open the app in a
+## Logging in
 
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
+There is no email verification step, so just register a new
+account on the Sign Up screen with any email and password.
 
-You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
+## Project structure
 
-## Get a fresh project
-
-When you're ready, run:
-
-```bash
-npm run reset-project
+```
+app/            file-based routes (login, signup, onboarding/, personalise/, dashboard/, tasks/)
+components/     reusable UI components
+context/        TaskContext — task state, lifecycle and recurring-task logic
+lib/            Supabase client + task generation from the task library
+services/       data-access helpers (auth, task creation)
+constants/      palette, fonts, screen copy, option lists
+styles/         shared StyleSheets
 ```
 
-This command will move the starter code to the **app-example** directory and create a blank **app** directory where you can start developing.
+## Iteration 1 → Iteration 2 (change log)
 
-## Learn more
+**Iteration 1** — functional slice: login/sign up, onboarding Q1/Q5/Q7, a lite dashboard
+(simplified placement, no quadrant logic), detailed task view, and create-task.
 
-To learn more about developing your project with Expo, look at the following resources:
+**Iteration 2** — full MVP, adding:
+- Full onboarding (Q2–Q4, Q6, Q8) with per-step validation
+- "Let's Make It Personal" + the Tailor My Tasks hub, with per-entity profiles
+  (children, pets, cars, partner, ageing parents, sports) and per-entity task generation
+- Full dashboard logic: quadrant placement (Do Now / Plan Ahead / For Later / Good to Know),
+  urgency & overdue rules, one-off vs recurring tasks, seasonal logic, "show more" caps
+- Task management: edit, recurring handling, snooze, dismiss occurrence / one-off,
+  recently-completed and undo
+- Password reset, account deletion, app-wide error handling and date-picker fixes
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+## Development workflow
 
-## Join the community
-
-Join our community of developers creating universal apps.
-
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+1. Branch off `develop`
+2. Open a pull request → peer review
+3. Merge into `develop`
+4. Release cut to `main` at the end of each iteration
+5. No direct pushes to `main`
