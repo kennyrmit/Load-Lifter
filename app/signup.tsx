@@ -1,3 +1,4 @@
+// Sign-up screen: collects name/email/password and creates a Supabase auth account.
 import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
 import { useState } from "react";
@@ -8,8 +9,8 @@ import { styles } from "./styles/index.styles";
 const TERMS_URL = "https://gettermscdn.com/view/Rfbmk/terms-of-service/en-au";
 const PRIVACY_URL = "https://gettermscdn.com/view/Rfbmk/privacy/en-au";
 
-//TODO: - Check verification of signup
-//      - Welcome email
+// Note: email confirmation is disabled in development, so new accounts can sign in
+// immediately. It is re-enabled at client handover (see project handover notes).
 
 export default function SignUp() {
   const router = useRouter();

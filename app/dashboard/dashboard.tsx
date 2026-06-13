@@ -1,3 +1,7 @@
+// Dashboard: the main screen after login. Renders the four task quadrants (Do Now / Plan Ahead
+// / Good to Know / For Later), the Tailor My Tasks hub, the recently-completed list and help.
+// Tasks come from TaskContext; getDisplayQuadrant below promotes due-soon tasks into "Do Now"
+// for display without changing their stored quadrant.
 import React, { useState, useMemo } from 'react';
 import { supabase } from '../../lib/supabase';
 import {
@@ -78,10 +82,13 @@ const ESCALATION_DAYS: Record<string, number> = {
   manual_reminder:        0,
 };
 
+// Computes which quadrant a task is *displayed* in (its stored quadrant may differ). A task
+// with a due date escalates into "do-now" once it falls within an escalation window that scales
+// with its frequency (ESCALATION_DAYS) — a weekly task escalates 1 day out, an annual one 30
+// days out. Frequencies with no natural window fall back to a 3-day minimum; undated tasks stay put.
 function getDisplayQuadrant(task: Task): QuadrantId {
   if (!task.dueDate) return task.quadrant;
   const frequencyThreshold = task.frequency ? (ESCALATION_DAYS[task.frequency] ?? 3) : 3;
-  // Any task with a due date escalates — use 3 days minimum for frequencies with no window
   const threshold = frequencyThreshold === 0 ? 3 : frequencyThreshold;
   const today = new Date();
   today.setHours(0, 0, 0, 0);
@@ -92,6 +99,7 @@ function getDisplayQuadrant(task: Task): QuadrantId {
   return task.quadrant;
 }
 
+// Relative "time ago" label for completed tasks (Just now / 5m ago / 2h ago / 3d ago / date).
 function formatCompleted(date: Date): string {
   const diff  = Date.now() - date.getTime();
   const mins  = Math.floor(diff / 60000);
@@ -668,6 +676,9 @@ export default function DashboardScreen() {
   const expandQuadrant = (qid: QuadrantId) => setExpandedQuadrant(qid);
   const collapseQuadrant = () => setExpandedQuadrant(null);
 
+  // Orders tasks for display per the chosen sort mode: alphabetical (A–Z), by urgency (soonest
+  // due first, undated last), or by most recently added (the default). Sorts a copy so the
+  // context's task array isn't mutated.
   const sortedTasks = useMemo(() => {
     const copy = [...tasks];
     if (sortMode === 'alpha')  return copy.sort((a, b) => (a.label ?? '').localeCompare(b.label ?? ''));

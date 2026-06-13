@@ -1,3 +1,8 @@
+// Generates per-entity tasks. For each library task scoped to a specific entity type
+// (child / pet / car / ageing_parent / sports_hobbies), this creates one user_task row per
+// matching entity the user has added (e.g. one "vet visit" task per pet). Re-runnable: it
+// clears the user's existing entity-linked tasks first, so adding/removing an entity stays
+// in sync without creating duplicates.
 import { supabase } from '@/lib/supabase';
 
 type EntityMap = { id: string; name: string }[];

@@ -1,14 +1,23 @@
+// Settings screen: profile info, app preferences, and account deletion (delete_user RPC).
+import { Ionicons } from '@expo/vector-icons';
+import { useFocusEffect, useRouter } from 'expo-router';
 import React, { useState } from 'react';
 import {
-  View, Text, ScrollView, TouchableOpacity,
-  StyleSheet, Alert, Modal, TextInput,
-  KeyboardAvoidingView, Platform, Pressable, ActivityIndicator,
+  ActivityIndicator,
+  Alert,
+  KeyboardAvoidingView,
+  Modal,
+  Platform, Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Ionicons } from '@expo/vector-icons';
-import { useRouter, useFocusEffect } from 'expo-router';
-import { colors, fonts, spacing, radius, shadows } from '../styles/dashboardStyles';
 import { supabase } from '../../lib/supabase';
+import { colors, fonts, radius, shadows, spacing } from '../styles/dashboardStyles';
 
 // ── Row component ──────────────────────────────────────────────────────────
 function InfoRow({ icon, label, value, showChevron }: { icon: keyof typeof Ionicons.glyphMap; label: string; value: string; showChevron?: boolean }) {
@@ -61,6 +70,9 @@ export default function SettingsScreen() {
   const confirmDelete = async () => {
     setIsDeleting(true);
     try {
+      // delete_user is a Supabase database function (RPC) that removes the auth user and all
+      // their rows server-side, the client can't delete an auth user directly. After it
+      // succeeds we sign out locally and return to the entry screen.
       const { error } = await supabase.rpc('delete_user');
       if (error) {
         Alert.alert('Error', 'Could not delete your account. Please try again.');

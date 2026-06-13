@@ -1,3 +1,4 @@
+// Onboarding Q7: age bracket (sets ageBracket; collected but not currently used in task logic).
 import { useOnboarding } from '@/lib/onboarding-context';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';

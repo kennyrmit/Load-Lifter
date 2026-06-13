@@ -1,8 +1,9 @@
+// Onboarding Q2: car responsibility (sets hasCar -> drives the show_if_cars flag).
+import { useOnboarding } from '@/lib/onboarding-context';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { useOnboarding } from '@/lib/onboarding-context';
 
 const OPTIONS = [
     { id: 'yes', label: 'Yes' },

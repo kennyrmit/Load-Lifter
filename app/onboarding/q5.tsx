@@ -1,3 +1,4 @@
+// Onboarding Q5: whether the user lives in Australia (sets livesInAustralia).
 import { useOnboarding } from '@/lib/onboarding-context';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';

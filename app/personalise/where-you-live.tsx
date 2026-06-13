@@ -1,3 +1,4 @@
+// Tailor My Tasks — Where You Live: update home type/ownership, then regenerate household tasks.
 import { PersonaliseScreenLayout } from "@/components/personalise/shared/PersonaliseScreenLayout";
 import { QuestionColumn } from "@/components/personalise/shared/questionColumn";
 import { SelectField } from "@/components/personalise/shared/SelectField";

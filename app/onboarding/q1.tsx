@@ -1,3 +1,5 @@
+// Onboarding Q1: who the user carries the mental load for (sets mentalLoadFor -> drives the
+// show_if_children / show_if_pets / show_if_ageing_parents visibility flags).
 import { useOnboarding } from '@/lib/onboarding-context';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';

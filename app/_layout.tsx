@@ -1,3 +1,4 @@
+// Root layout: app-wide providers, the ErrorBoundary, deep-link handling, and the navigation Stack.
 import { Stack, useRouter } from "expo-router";
 import { Component, ErrorInfo, ReactNode, useEffect } from "react";
 import * as Linking from "expo-linking";

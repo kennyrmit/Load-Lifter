@@ -1,6 +1,13 @@
+// Task generation from the task library. Each user's task list is derived from the
+// shared `task_library` table by matching its visibility flags (show_if_*) against the
+// user's situation. Two entry points:
+//   - generateUserTasks: runs from onboarding answers (OnboardingData).
+//   - generateTasksForUser: regenerates from a saved profile row (e.g. after Tailor My Tasks).
 import { supabase } from '@/lib/supabase';
 import type { OnboardingData } from '@/lib/onboarding-context';
 
+// Builds the task list straight from onboarding answers, then replaces any existing
+// generated tasks for the user.
 export async function generateUserTasks(data: OnboardingData): Promise<void> {
     const { data: { session } } = await supabase.auth.getSession();
     if (!session) throw new Error('No active session');
@@ -16,6 +23,8 @@ export async function generateUserTasks(data: OnboardingData): Promise<void> {
     const isFemale = data.gender === 'female';
     const isMale = data.gender === 'male';
 
+    // Translate the user's situation into a set of OR'd column filters. A library task is
+    // matched if it is always shown or any flag the user qualifies for is true.
     const filters = ['always_show.eq.true'];
     if (hasChildren) filters.push('show_if_children.eq.true');
     if (hasPets) filters.push('show_if_pets.eq.true');
@@ -63,6 +72,9 @@ export async function generateUserTasks(data: OnboardingData): Promise<void> {
     if (insertError) throw insertError;
 }
 
+// Regenerates tasks from the user's saved `profiles` row. Unlike generateUserTasks this
+// keeps existing tasks and only inserts library tasks the user doesn't already have
+// (deduped against user_tasks), so re-running it after a profile change is non-destructive.
 export async function generateTasksForUser(userId: string): Promise<void> {
     const { data: profile, error: profileError } = await supabase
         .from('profiles')

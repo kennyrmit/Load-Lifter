@@ -7,6 +7,8 @@ import type {
   UserTaskInsert,
 } from "@/types/taskCreation/taskCreationTypes";
 
+// Formats a Date as a YYYY-MM-DD date string using local date parts (not toISOString,
+// which would shift to UTC and can land on the wrong day for the user's timezone).
 function formatDateForDatabase(date: Date) {
   const year = date.getFullYear();
   const month = String(date.getMonth() + 1).padStart(2, "0");
@@ -14,6 +16,9 @@ function formatDateForDatabase(date: Date) {
   return `${year}-${month}-${day}`;
 }
 
+// Default quadrant for a user-created task, derived from how often it recurs:
+// weekly tasks are "ongoing", annual tasks are "for_later", and everything in between
+// (monthly/quarterly/6-monthly/one-off) defaults to "do_soon". Mirrors the library defaults.
 function getQuadrantForFrequency(frequency: Frequency): Quadrant {
   switch (frequency) {
     case "weekly":

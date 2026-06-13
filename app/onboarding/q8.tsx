@@ -1,3 +1,4 @@
+// Onboarding Q8: free-text "anything else you're carrying" (sets additionalNotes).
 import { useOnboarding } from "@/lib/onboarding-context";
 import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";

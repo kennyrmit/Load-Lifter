@@ -1,3 +1,7 @@
+// TaskContext: single source of truth for a user's tasks. Loads tasks from Supabase and
+// exposes the add/update/delete/complete/dismiss/undo actions used across the app. It also
+// handles recurring-task regeneration — completing or dismissing a recurring task spawns the
+// next occurrence — and translates between UI quadrant ids ('do-now') and DB values ('do_now').
 import React, { createContext, useContext, useState, useEffect, useCallback, useRef, ReactNode } from 'react';
 import { supabase } from '../lib/supabase';
 
@@ -44,10 +48,12 @@ function toLocalDateString(date: Date): string {
   return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
 }
 
+// Frequencies that recur on a fixed date schedule (used to compute the next due date)...
 const RECURRING_FREQUENCIES = new Set([
   'weekly', 'monthly', 'quarterly', 'every_6_months', 'annually',
 ]);
 
+// ...vs frequencies that regenerate but have no fixed next date (as-needed, seasonal, etc.).
 const REGENERATE_WITHOUT_DATE = new Set([
   'as_needed_user_decides',
   'seasonal_weather_based',
@@ -67,6 +73,9 @@ const REGEN_ESCALATION_DAYS: Partial<Record<string, number>> = {
   specific_date:          7,
 };
 
+// When a recurring task regenerates, decide which quadrant the next occurrence lands in.
+// Only "do-now" tasks are reconsidered: if the next due date is still further away than the
+// frequency's escalation threshold, it drops back to "plan-ahead"; otherwise it stays "do-now".
 function resolveRegenQuadrant(
   quadrant: QuadrantId,
   frequency: string | null,
@@ -128,6 +137,8 @@ export function TaskProvider({ children }: { children: ReactNode }) {
 
   const isRefreshing = useRef(false);
 
+  // Reloads the user's tasks from Supabase into state: active tasks plus anything completed in
+  // the last 7 days (for the "recently completed" list). Guards against overlapping refreshes.
   const refreshTasks = useCallback(async () => {
     if (isRefreshing.current) return;
     isRefreshing.current = true;
@@ -261,6 +272,8 @@ export function TaskProvider({ children }: { children: ReactNode }) {
     setTasks(prev => prev.filter(t => t.id !== id));
   };
 
+  // Dismiss a single occurrence: if the task recurs, spawn its next occurrence first (so the
+  // user keeps the series), then remove the current one. Dismissing a one-off just deletes it.
   const dismissOccurrence = async (id: string) => {
     const task = tasks.find(t => t.id === id);
     if (!task) return;
@@ -315,6 +328,8 @@ export function TaskProvider({ children }: { children: ReactNode }) {
     await deleteTask(id);
   };
 
+  // Mark a task complete. If it recurs, spawn the next occurrence and link it back via
+  // recurring_child_id so undo can also remove that spawned occurrence.
   const completeTask = async (id: string) => {
     const task = tasks.find(t => t.id === id);
     if (!task) return;
@@ -385,6 +400,8 @@ export function TaskProvider({ children }: { children: ReactNode }) {
     ]);
   };
 
+  // Reverse a completion: restore the task to active, and if completing it had spawned a next
+  // occurrence (recurring_child_id) that hasn't itself been completed, remove that spawned one.
   const undoTask = async (id: string): Promise<void> => {
     try {
       const task = completedTasks.find(t => t.id === id);

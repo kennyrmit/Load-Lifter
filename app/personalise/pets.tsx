@@ -1,3 +1,4 @@
+// Tailor My Tasks — Pets: add/edit pets so pet-scoped tasks generate per pet.
 import { QuestionColumn } from "@/components/personalise/shared/questionColumn";
 import { palette } from "@/constants/palette";
 import { supabase } from "@/lib/supabase";

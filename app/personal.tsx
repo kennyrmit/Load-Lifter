@@ -1,3 +1,5 @@
+// "Let's Make It Personal" hub: post-onboarding personalisation entry point that triggers
+// task generation for the user once their profile details are set.
 import { PersonaliseScreenLayout } from "@/components/personalise/shared/PersonaliseScreenLayout";
 import { fonts } from "@/constants/fonts";
 import { palette } from "@/constants/palette";

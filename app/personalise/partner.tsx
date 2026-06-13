@@ -1,3 +1,4 @@
+// Tailor My Tasks — Partner: add partner details for partner-scoped tasks.
 import { PersonaliseScreenLayout } from "@/components/personalise/shared/PersonaliseScreenLayout";
 import { SelectField } from "@/components/personalise/shared/SelectField";
 import { supabase } from "@/lib/supabase";

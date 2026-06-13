@@ -1,3 +1,4 @@
+// Tailor My Tasks — Children: add/edit children so child-scoped tasks generate per child.
 import { palette } from "@/constants/palette";
 import { childrenScreenCopy } from "@/constants/personalise/screenCopy/childrenCopy";
 import { supabase } from "@/lib/supabase";

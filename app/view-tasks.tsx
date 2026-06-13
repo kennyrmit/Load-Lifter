@@ -1,3 +1,4 @@
+// View Tasks screen: detailed task view with edit/save, snooze/dismiss, and supporting modals.
 import { fonts } from "@/constants/fonts";
 import { palette } from "@/constants/palette";
 import { taskCreationFrequencyOptions } from "@/constants/taskCreation/taskCreationOptions";
@@ -34,9 +35,12 @@ export default function ViewTasks() {
   const { tasks, completeTask, updateTask, dismissOccurrence, dismissTask } = useTaskContext();
   const task = tasks.find((t) => t.id === id);
 
+  // Modal visibility flags: the edit sheet, the dismiss-confirmation sheet, and (iOS only) the date picker.
   const [isEditOpen,    setIsEditOpen]    = useState(false);
   const [isDismissOpen, setIsDismissOpen] = useState(false);
   const [showIOSPicker, setShowIOSPicker] = useState(false);
+  // Draft copies of the task's fields. The Edit modal mutates these locally and only commits to
+  // the real task (via updateTask) on Save, so cancelling discards the changes.
   const [editedLabel,     setEditedLabel]     = useState(task?.label ?? "");
   const [editedNotes,     setEditedNotes]     = useState(task?.notes ?? "");
   const [editedDueDate,   setEditedDueDate]   = useState<Date | null>(task?.dueDate ?? null);
@@ -46,6 +50,8 @@ export default function ViewTasks() {
   const notesScrollTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const fallbackDate = useMemo(() => new Date(), []);
 
+  // Re-seed the draft fields whenever a different task is opened (id changes), so the edit form
+  // always reflects the task currently being viewed.
   useEffect(() => {
     if (task) {
       setEditedLabel(task.label ?? "");
@@ -81,6 +87,9 @@ export default function ViewTasks() {
     ? editedDueDate.toLocaleDateString("en-AU", { day: "numeric", month: "short", year: "numeric" })
     : "No due date";
 
+  // Cross-platform date picker: Android opens the native dialog imperatively, while iOS has no
+  // imperative API so we toggle an inline picker rendered in the JSX (showIOSPicker). Both clamp
+  // to today as the minimum so a task can't be given a past due date.
   const openDatePicker = () => {
     const today = new Date();
     today.setHours(0, 0, 0, 0);

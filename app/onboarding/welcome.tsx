@@ -1,3 +1,4 @@
+// Onboarding welcome screen: intro shown before the question flow begins.
 import { useRouter } from 'expo-router';
 import { Image, StyleSheet, Text, TouchableOpacity } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';

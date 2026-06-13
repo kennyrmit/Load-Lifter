@@ -1,3 +1,4 @@
+// Create New Task screen: form for adding a custom user task (name, frequency, applies-to, due date).
 import { TaskCreationIntro } from "@/components/taskCreation/TaskCreationIntro";
 import { TaskCreationQuestionRow } from "@/components/taskCreation/TaskCreationQuestionRow";
 import { fonts } from "@/constants/fonts";

@@ -1,4 +1,5 @@
 import { generateEntityTasks } from "@/lib/generateEntityTasks";
+// Tailor My Tasks — Sports & Hobbies: add activities so sports-scoped tasks generate per activity.
 import { PersonaliseScreenLayout } from "@/components/personalise/shared/PersonaliseScreenLayout";
 import { QuestionColumn } from "@/components/personalise/shared/questionColumn";
 import { SelectField } from "@/components/personalise/shared/SelectField";

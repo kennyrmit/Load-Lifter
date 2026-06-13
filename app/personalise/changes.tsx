@@ -1,12 +1,13 @@
+// Tailor My Tasks - Changes to People & Pets: remove a person/pet/car to hide their tasks.
 import { PersonaliseScreenLayout } from "@/components/personalise/shared/PersonaliseScreenLayout";
+import { fonts } from "@/constants/fonts";
+import { palette } from "@/constants/palette";
 import { generateEntityTasks } from "@/lib/generateEntityTasks";
 import { supabase } from "@/lib/supabase";
 import { Ionicons } from "@expo/vector-icons";
 import { router } from "expo-router";
 import { useCallback, useEffect, useState } from "react";
 import { Alert, StyleSheet, Text, TouchableOpacity, View } from "react-native";
-import { palette } from "@/constants/palette";
-import { fonts } from "@/constants/fonts";
 
 type Entity = { id: string; name: string };
 

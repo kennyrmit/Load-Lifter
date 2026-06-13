@@ -17,6 +17,5 @@ export const taskCreationCopy = {
   requiredTaskName: "Task name is required.",
   noInternet: "No internet connection",
   saveFailed: "Something went wrong. Please try again.",
-  // clear: "Clear",
   done: "Done",
 } as const;

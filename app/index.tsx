@@ -1,3 +1,5 @@
+// App entry point: routes to login, onboarding, or the dashboard based on the user's
+// session and whether they have completed onboarding.
 import { useRouter } from "expo-router";
 import { useEffect, useState } from "react";
 import { Image, Text, TouchableOpacity, View } from "react-native";

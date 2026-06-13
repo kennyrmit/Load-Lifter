@@ -1,3 +1,4 @@
+// Login screen: email/password sign-in, plus the password-reset request modal.
 import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
 import { useState } from "react";
@@ -19,6 +20,9 @@ export default function Login() {
   const handleResetPassword = async () => {
     if (!resetEmail) return;
     setResetLoading(true);
+    // Sends Supabase's password-reset email. redirectTo is the app's custom deep-link scheme
+    // (loadlifter://, registered in app.json), so tapping the emailed link opens the in-app
+    // reset-password screen rather than a web page.
     const { error } = await supabase.auth.resetPasswordForEmail(resetEmail.trim(), {
       redirectTo: 'loadlifter://auth/reset-password',
     });

@@ -1,3 +1,4 @@
+// Help screen: expandable FAQ / how-to content for using the app.
 import React, { useState, useRef } from 'react';
 import {
   View, Text, ScrollView, TouchableOpacity,

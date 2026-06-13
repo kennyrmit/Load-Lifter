@@ -2,6 +2,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+// Onboarding Q4: own vs rent (sets homeOwnership -> drives show_if_homeowner / show_if_renter).
 import { useOnboarding } from '@/lib/onboarding-context';
 
 const OPTIONS = [

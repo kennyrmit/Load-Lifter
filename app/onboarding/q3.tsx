@@ -1,8 +1,9 @@
+// Onboarding Q3: home type (sets homeType -> drives unit-owner and pool task flags).
+import { useOnboarding } from '@/lib/onboarding-context';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { useOnboarding } from '@/lib/onboarding-context';
 
 const OPTIONS = [
     { id: 'unit', label: 'Unit' },
